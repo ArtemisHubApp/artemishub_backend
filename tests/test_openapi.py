@@ -24,6 +24,10 @@ ERROS = {
     ("POST", "/v1/conversas/{conversa_id}/mensagens"): {
         *("401", "403", "404", "409", "422", "503"),
     },
+    ("POST", "/v1/curriculo/leitura"): {"401", "403", "413", "415", "422", "503"},
+    ("PUT", "/v1/curriculo"): {"401", "403", "422", "503"},
+    ("GET", "/v1/curriculo"): {"401", "404", "503"},
+    ("DELETE", "/v1/curriculo"): {"401", "403", "404", "503"},
 }
 DOCUMENTO = json.loads(documento())
 OPERACOES = {

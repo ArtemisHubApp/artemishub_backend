@@ -40,7 +40,7 @@ async def test_migracao_sobe_desce_e_bate_com_os_modelos(criar_banco_vazio):
     alembic = config_alembic(url)
 
     await asyncio.to_thread(command.upgrade, alembic, "head")
-    assert await nomes_de_tabelas(url) == {"usuarias", "conversas", "mensagens"}
+    assert await nomes_de_tabelas(url) == {"usuarias", "conversas", "mensagens", "curriculos"}
 
     await asyncio.to_thread(command.downgrade, alembic, "base")
     assert await nomes_de_tabelas(url) == set()

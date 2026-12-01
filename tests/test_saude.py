@@ -16,6 +16,8 @@ def test_config_le_as_variaveis_do_ambiente(monkeypatch):
     monkeypatch.setenv("ARTEMIS_JWT_SEGREDO", SEGREDO)
     monkeypatch.setenv("ARTEMIS_AGENTS_URL", "http://agentes")
     monkeypatch.setenv("ARTEMIS_AGENTS_TOKEN", "token")
+    monkeypatch.setenv("ARTEMIS_LEITOR_URL", "http://leitor")
+    monkeypatch.setenv("ARTEMIS_LEITOR_TOKEN", "token-do-leitor")
     monkeypatch.setenv("ARTEMIS_ORIGEM", "https://artemis.example.com")
     config = Config.de_ambiente()
     assert (config.database_url, config.jwt_segredo) == ("postgresql+asyncpg://u:p@h/d", SEGREDO)
@@ -38,7 +40,14 @@ def test_segredo_vazio_conta_como_ausente(monkeypatch, valor):
 
 @pytest.mark.parametrize(
     "variavel",
-    ["DATABASE_URL", "ARTEMIS_AGENTS_URL", "ARTEMIS_AGENTS_TOKEN", "ARTEMIS_ORIGEM"],
+    [
+        "DATABASE_URL",
+        "ARTEMIS_AGENTS_URL",
+        "ARTEMIS_AGENTS_TOKEN",
+        "ARTEMIS_LEITOR_URL",
+        "ARTEMIS_LEITOR_TOKEN",
+        "ARTEMIS_ORIGEM",
+    ],
 )
 def test_variavel_ausente_e_nomeada_no_erro(monkeypatch, variavel):
     for nome, valor in [
@@ -46,6 +55,8 @@ def test_variavel_ausente_e_nomeada_no_erro(monkeypatch, variavel):
         ("ARTEMIS_JWT_SEGREDO", "x"),
         ("ARTEMIS_AGENTS_URL", "x"),
         ("ARTEMIS_AGENTS_TOKEN", "x"),
+        ("ARTEMIS_LEITOR_URL", "x"),
+        ("ARTEMIS_LEITOR_TOKEN", "x"),
         ("ARTEMIS_ORIGEM", "x"),
     ]:
         monkeypatch.setenv(nome, valor)
@@ -60,10 +71,14 @@ def test_segredos_nao_aparecem_no_repr():
         jwt_segredo="segredo-jwt-" + "x" * 32,
         agents_url="http://agentes",
         agents_token="token-agentes",
+        leitor_url="http://leitor",
+        leitor_token="token-do-leitor",
         origem="https://artemis.example.com",
     )
     texto = repr(config)
-    assert not any(s in texto for s in ["senha-do-banco", "segredo-jwt", "token-agentes"])
+    assert not any(
+        s in texto for s in ["senha-do-banco", "segredo-jwt", "token-agentes", "token-do-leitor"]
+    )
 
 
 def test_app_de_ambiente_nao_sobe_sem_segredo(monkeypatch):
@@ -74,7 +89,14 @@ def test_app_de_ambiente_nao_sobe_sem_segredo(monkeypatch):
 
 @pytest.mark.parametrize("tamanho", [1, 31])
 def test_segredo_curto_nao_sobe_e_nao_aparece_no_erro(monkeypatch, tamanho):
-    for nome in ("DATABASE_URL", "ARTEMIS_AGENTS_URL", "ARTEMIS_AGENTS_TOKEN", "ARTEMIS_ORIGEM"):
+    for nome in (
+        "DATABASE_URL",
+        "ARTEMIS_AGENTS_URL",
+        "ARTEMIS_AGENTS_TOKEN",
+        "ARTEMIS_LEITOR_URL",
+        "ARTEMIS_LEITOR_TOKEN",
+        "ARTEMIS_ORIGEM",
+    ):
         monkeypatch.setenv(nome, "x")
     monkeypatch.setenv("ARTEMIS_JWT_SEGREDO", "z" * tamanho)
     with pytest.raises(ValueError, match="32") as erro:

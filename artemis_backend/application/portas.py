@@ -12,6 +12,7 @@ from artemis_backend.domain.conversa import (
     PosicaoNaLista,
     Troca,
 )
+from artemis_backend.domain.curriculo import Curriculo, LeituraDeCurriculo, Origem, TipoDeArquivo
 
 
 class AgentesIndisponiveis(Exception):
@@ -99,3 +100,23 @@ class RepositorioPerguntas(Protocol):
         self, usuaria_id: uuid.UUID, conversa_id: uuid.UUID, respondendo_desde: datetime
     ) -> None:
         """Solta a trava só se ela ainda é a obtida em `respondendo_desde`."""
+
+
+class LeitorIndisponivel(Exception):
+    """O leitor não respondeu a tempo, está ocupado ou respondeu fora do contrato."""
+
+
+class Leitor(Protocol):
+    async def ler(self, conteudo: bytes, tipo: TipoDeArquivo) -> LeituraDeCurriculo:
+        """Levanta LeitorIndisponivel ou ArquivoRecusado("tipo") se o arquivo é ilegível."""
+
+
+class RepositorioCurriculos(Protocol):
+    async def obter(self, usuaria_id: uuid.UUID) -> Curriculo | None: ...
+
+    async def salvar(
+        self, usuaria_id: uuid.UUID, texto: str, origem: Origem, modelo: str
+    ) -> Curriculo:
+        """Substitui o currículo anterior."""
+
+    async def apagar(self, usuaria_id: uuid.UUID) -> bool: ...

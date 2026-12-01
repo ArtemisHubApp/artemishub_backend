@@ -23,6 +23,8 @@ def ambiente(monkeypatch):
         "ARTEMIS_JWT_SEGREDO": "s" * 32,
         "ARTEMIS_AGENTS_URL": "x",
         "ARTEMIS_AGENTS_TOKEN": "x",
+        "ARTEMIS_LEITOR_URL": "x",
+        "ARTEMIS_LEITOR_TOKEN": "x",
         "ARTEMIS_ORIGEM": "http://localhost:5173",
     }.items():
         monkeypatch.setenv(nome, valor)
