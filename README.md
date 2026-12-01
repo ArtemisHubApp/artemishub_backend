@@ -73,7 +73,7 @@ A API não sobe com um valor fora disso.
 
 | Rota | Resposta |
 |---|---|
-| `GET /v1/consentimento` | 200 com `{"texto": ...}`. Pública, para ser lida antes do cadastro. O texto cita o Google Gemini e o Langfuse, que recebem o texto das perguntas e o nome com que a usuária quer ser chamada, e diz que o Langfuse recebe um código que identifica a conta sem o e-mail |
+| `GET /v1/consentimento` | 200 com `{"texto": ...}`. Pública, para ser lida antes do cadastro. O texto diz o que vai para o Google Gemini (as perguntas) e para o Langfuse (perguntas, respostas, informações tiradas delas, identificador da conversa e o código da conta, sem e-mail), e que o nome poderá ser enviado aos dois |
 | `GET /v1/conta` | Exige sessão. 200 com `{"id": ..., "nome": ..., "email": ...}` da própria usuária; 401 sem sessão válida |
 | `PATCH /v1/conta` | Exige sessão (com cookie, `Origin` igual a `ARTEMIS_ORIGEM`, senão 403). Corpo `{"nome": ...}` com as mesmas regras do cadastro; 200 com a conta; 422 se o nome for inválido. Só muda a conta da dona do token; `id` e e-mail do corpo são ignorados |
 | `DELETE /v1/conta` | Exige sessão. 204 e apaga a conta, as conversas, as mensagens e o cookie, sem volta; 401 sem sessão válida, inclusive numa segunda exclusão da mesma conta. O e-mail pode ser cadastrado de novo, sem as conversas antigas |
