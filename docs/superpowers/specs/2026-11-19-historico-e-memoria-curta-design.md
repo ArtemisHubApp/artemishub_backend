@@ -27,7 +27,7 @@ A usuária precisa ter acesso ao histórico das mensagens que trocou com a Artem
 
 - O texto antigo de uma conversa mudar números ou fontes de uma resposta nova.
 - Memória **entre** conversas: o Artemis "lembrar" de uma conversa em outra.
-- E-mail ou outro identificador da usuária chegar ao Langfuse ou ao LLM, ou o texto de uma conversa ser usado em outra. (O texto da pergunta, inclusive um salário escrito nela, vai para o LLM e para o trace no Langfuse: decisão da Amanda em 24/11, sem máscara.)
+- E-mail ou outro identificador da usuária chegar ao Langfuse ou ao LLM, ou o texto de uma conversa ser usado em outra. (O texto da pergunta, inclusive um salário escrito nela, vai para o LLM e para o trace no Langfuse: decisão da Amanda em 24/11, sem máscara.) **Mudou em 01/12 (decisão da Amanda, backend#34):** o Langfuse passa a receber um pseudônimo da usuária (`usuaria_ref`), para a observabilidade por usuária; id e e-mail continuam fora, e o LLM não o recebe.
 - Uma usuária conseguir ler ou apagar conversa de outra.
 
 ## Abordagens consideradas

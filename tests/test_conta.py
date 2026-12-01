@@ -18,6 +18,7 @@ TEXTO_DO_CONSENTIMENTO = (
     "Guardamos suas conversas para você consultar depois. O texto das perguntas e o nome "
     "com que você quer ser chamada são enviados "
     "ao Google Gemini, para gerar a resposta, e ao Langfuse, para acompanhar a qualidade. "
+    "O Langfuse também recebe um código que identifica sua conta sem o seu e-mail. "
     "No plano gratuito do Gemini, o Google pode usar esse texto para melhorar os produtos "
     "dele. Você pode apagar conversas e a conta quando quiser; os registros no Langfuse "
     "permanecem."
