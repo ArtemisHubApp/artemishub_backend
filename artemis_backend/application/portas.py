@@ -37,8 +37,12 @@ class Agentes(Protocol):
         historico: list[Troca],
         lembranca: dict[str, Any] | None,
         usuaria_ref: str,
+        curriculo: str | None = None,
     ) -> RespostaAgentes:
-        """Levanta AgentesIndisponiveis. Nunca recebe e-mail nem id da usuária, só o pseudônimo."""
+        """Levanta AgentesIndisponiveis. Nunca recebe e-mail nem id da usuária, só o pseudônimo.
+
+        `curriculo` é o texto já mascarado, e só vem nas conversas que o usam.
+        """
 
 
 class RepositorioConversas(Protocol):
@@ -58,6 +62,11 @@ class RepositorioConversas(Protocol):
         self, usuaria_id: uuid.UUID, conversa_id: uuid.UUID
     ) -> ConversaComMensagens | None:
         """Mensagens em ordem cronológica, a pergunta antes da resposta nos empates."""
+
+    async def usar_curriculo(
+        self, usuaria_id: uuid.UUID, conversa_id: uuid.UUID, usar: bool
+    ) -> Conversa | None:
+        """None se a conversa não existe. Levanta SemCurriculo ao ligar sem currículo guardado."""
 
     async def apagar(self, usuaria_id: uuid.UUID, conversa_id: uuid.UUID) -> bool:
         """Apaga a conversa e as mensagens; False se não existe (ou já foi apagada)."""

@@ -84,6 +84,7 @@ class AgentesHttp:
         historico: list[Troca],
         lembranca: dict[str, Any] | None,
         usuaria_ref: str | None = None,
+        curriculo: str | None = None,
     ) -> RespostaAgentes:
         pedido = {
             "usuaria_ref": usuaria_ref,
@@ -92,6 +93,8 @@ class AgentesHttp:
             "historico": [{"pergunta": t.pergunta, "resposta": t.resposta} for t in historico],
             "lembranca": lembranca,
         }
+        if curriculo is not None:  # sem currículo, o pedido fica igual ao de antes
+            pedido["curriculo"] = {"texto": curriculo, "objetivo": None}
         resposta = await self._enviar(pedido)
         if resposta.status_code != httpx.codes.OK:
             raise self._indisponiveis(f"status {resposta.status_code}")

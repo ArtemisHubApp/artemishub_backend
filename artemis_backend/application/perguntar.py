@@ -75,6 +75,7 @@ class ServicoPerguntas:
                 historico=memoria_curta(list(iniciada.anteriores)),
                 lembranca=iniciada.lembranca,
                 usuaria_ref=self._referencia(usuaria_id),
+                curriculo=iniciada.curriculo,
             )
         except AgentesIndisponiveis:
             return _INDISPONIVEL

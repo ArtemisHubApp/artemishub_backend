@@ -86,6 +86,10 @@
               }
             ],
             "title": "Titulo"
+          },
+          "usa_curriculo": {
+            "title": "Usa Curriculo",
+            "type": "boolean"
           }
         },
         "required": [
@@ -93,6 +97,7 @@
           "titulo",
           "criada_em",
           "atualizada_em",
+          "usa_curriculo",
           "mensagens"
         ],
         "title": "ConversaDetalheSaida",
@@ -125,13 +130,18 @@
               }
             ],
             "title": "Titulo"
+          },
+          "usa_curriculo": {
+            "title": "Usa Curriculo",
+            "type": "boolean"
           }
         },
         "required": [
           "id",
           "titulo",
           "criada_em",
-          "atualizada_em"
+          "atualizada_em",
+          "usa_curriculo"
         ],
         "title": "ConversaSaida",
         "type": "object"
@@ -467,6 +477,19 @@
           "retirar"
         ],
         "title": "PedidoCurriculo",
+        "type": "object"
+      },
+      "PedidoDaConversa": {
+        "properties": {
+          "usa_curriculo": {
+            "title": "Usa Curriculo",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "usa_curriculo"
+        ],
+        "title": "PedidoDaConversa",
         "type": "object"
       },
       "PedidoLogin": {
@@ -1331,6 +1354,116 @@
           }
         ],
         "summary": "Detalhar",
+        "tags": [
+          "conversas"
+        ]
+      },
+      "patch": {
+        "description": "Liga ou desliga o currículo nesta conversa.",
+        "operationId": "ajustar_v1_conversas__conversa_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "conversa_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Conversa Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDaConversa"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversaSaida"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Sem sessão válida"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Origem não permitida"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Conversa não encontrada"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Não há currículo guardado para ligar"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeValidacao"
+                }
+              }
+            },
+            "description": "Pedido inválido"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Banco indisponível"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Ajustar",
         "tags": [
           "conversas"
         ]

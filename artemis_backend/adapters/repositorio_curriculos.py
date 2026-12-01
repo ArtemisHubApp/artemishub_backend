@@ -1,9 +1,10 @@
 import uuid
 
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from artemis_backend.adapters.tabelas import Conversa as LinhaConversa
 from artemis_backend.adapters.tabelas import Curriculo as Linha
 from artemis_backend.domain.curriculo import Curriculo, Origem
 
@@ -42,7 +43,12 @@ class RepositorioCurriculosSql:
 
     async def apagar(self, usuaria_id: uuid.UUID) -> bool:
         comando = delete(Linha).where(Linha.usuaria_id == usuaria_id).returning(Linha.usuaria_id)
-        async with self._sessoes() as sessao:
+        desligar = (
+            update(LinhaConversa)
+            .where(LinhaConversa.usuaria_id == usuaria_id, LinhaConversa.usa_curriculo)
+            .values(usa_curriculo=False)
+        )
+        async with self._sessoes() as sessao, sessao.begin():
             apagado = await sessao.scalar(comando)
-            await sessao.commit()
+            await sessao.execute(desligar)
         return apagado is not None

@@ -22,10 +22,10 @@ CONSENTIMENTO = (
     "conta sem o seu e-mail. O nome com que você quer ser chamada poderá ser enviado aos "
     "dois, para a Artemis chamar você por ele. No plano gratuito do Gemini, o Google pode "
     "usar o texto enviado para melhorar os produtos dele. Você pode apagar conversas e a "
-    "conta quando quiser; os registros no Langfuse permanecem. "
-    "Se você enviar um currículo, guardamos só o texto que você conferir, sem e-mail, telefone, "
-    "CPF e CEP; o arquivo é descartado na hora. Esse texto vai ao Google Gemini e ao Langfuse "
-    "quando você conversa sobre o currículo."
+    "conta quando quiser; os registros no Langfuse permanecem. Se você enviar um currículo, "
+    "guardamos só o texto que você conferir, sem e-mail, telefone, CPF e CEP; o arquivo é "
+    "descartado na hora. Ele vem ligado nas conversas novas: o texto pode ir ao Google Gemini e "
+    "ao Langfuse a cada pergunta, até você desligar na conversa ou apagar o currículo."
 )
 
 

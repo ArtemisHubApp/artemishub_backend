@@ -4,7 +4,7 @@ from datetime import UTC, datetime, timedelta
 from artemis_backend.adapters.tabelas import Mensagem
 
 INICIO = datetime(2026, 11, 24, 12, 0, tzinfo=UTC)
-CAMPOS_DA_CONVERSA = {"id", "titulo", "criada_em", "atualizada_em"}
+CAMPOS_DA_CONVERSA = {"id", "titulo", "criada_em", "atualizada_em", "usa_curriculo"}
 TEXTO_INDISPONIVEL = "Não consegui responder agora, tente de novo"
 LEMBRANCA = {
     "salario": True,

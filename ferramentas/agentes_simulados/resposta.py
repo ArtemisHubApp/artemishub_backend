@@ -17,7 +17,10 @@ _TEXTO_BLOQUEADA = "[SIMULADO] Esta resposta de teste foi bloqueada."
 _TEXTO_ESCOPO = "[SIMULADO] Esta pergunta de teste está fora do escopo da Artemis."
 
 
-def responder(pergunta: str) -> dict[str, Any]:
+_AVISO_DO_CURRICULO = "[SIMULADO] Recebi o seu currículo (os agentes de verdade ainda não o leem)."
+
+
+def responder(pergunta: str, com_curriculo: bool = False) -> dict[str, Any]:
     bloqueada = _BLOQUEADA in pergunta
     fora_de_escopo = _ESCOPO in pergunta
     if bloqueada:
@@ -25,7 +28,7 @@ def responder(pergunta: str) -> dict[str, Any]:
     elif fora_de_escopo:
         texto = _TEXTO_ESCOPO
     else:
-        texto = _TEXTO
+        texto = f"{_AVISO_DO_CURRICULO}\n\n{_TEXTO}" if com_curriculo else _TEXTO
     return {
         "resposta": texto,
         "aprovada": not (bloqueada or fora_de_escopo),
