@@ -13,6 +13,8 @@ _CONFIG = Config(
     jwt_segredo="exportacao-do-openapi-sem-segredo",
     agents_url="http://localhost",
     agents_token="exportacao",
+    leitor_url="http://leitor.invalid",
+    leitor_token="sem-uso",
     origem="http://localhost",
 )
 

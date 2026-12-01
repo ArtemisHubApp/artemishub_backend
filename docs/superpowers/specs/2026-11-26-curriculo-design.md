@@ -111,6 +111,8 @@ sequenceDiagram
 
 ### 5. Conversa sobre o currículo
 
+> **Mudança de 01/12/2026, decidida pela Amanda:** não existe um tipo de conversa separado; tudo acontece no mesmo chat. Cada conversa tem `usa_curriculo`: nasce ligado quando já há currículo guardado, as anteriores continuam sem, a usuária liga e desliga em cada uma (aviso visível na tela) e apagar o currículo desliga todas. Consequência de privacidade, aceita: nas conversas ligadas o texto mascarado vai ao LLM e ao Langfuse em toda pergunta, e o consentimento diz isso. Os três primeiros itens abaixo ficam substituídos por esta nota.
+
 - **Conversa sobre o currículo é um tipo de conversa**, criado a partir da tela "Meu currículo". Só esse tipo manda o currículo aos agents; conversas comuns nunca mandam.
 - Se ela substituir ou apagar o currículo, as conversas antigas sobre ele continuam no histórico, mas novas perguntas nelas usam o currículo atual (ou avisam que não há currículo).
 - O pedido `responder v1` ganha um campo opcional com o texto mascarado do currículo e o objetivo profissional, só nas conversas desse tipo. O contrato muda no `contratos/responder.v1.schema.json` e na agents#36.

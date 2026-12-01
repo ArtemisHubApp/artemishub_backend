@@ -1,8 +1,15 @@
 """Validação do pedido, igual a `pedido` em contratos/responder.v1.schema.json."""
 
+import re
 from typing import Any
 
 _PERGUNTA_MAXIMA = 1000
+_SESSAO_MAXIMA = 200
+_NOME_MAXIMO = 80
+_REFERENCIA = re.compile(r"[0-9a-f]{64}")
+_OPCIONAIS = {"nome", "usuaria_ref", "curriculo"}
+_CURRICULO_MAXIMO = 30_000
+_OBJETIVO_MAXIMO = 300
 _TROCAS_MAXIMAS = 3
 _CAMPOS = {"pergunta", "sessao", "historico", "lembranca"}
 _CAMPOS_DA_TROCA = {"pergunta", "resposta"}
@@ -12,9 +19,13 @@ _TEXTOS_DA_LEMBRANCA = {"cbo_familia": 20, "cbo_familia_nome": 200, "ocupacao": 
 
 def pedido_valido(valor: Any) -> bool:
     return (
-        _tem_so(valor, _CAMPOS)
+        isinstance(valor, dict)
+        and _CAMPOS <= set(valor) <= _CAMPOS | _OPCIONAIS
+        and (valor.get("nome") is None or _texto(valor["nome"], maximo=_NOME_MAXIMO))
+        and (valor.get("usuaria_ref") is None or _referencia(valor["usuaria_ref"]))
+        and (valor.get("curriculo") is None or _curriculo(valor["curriculo"]))
         and _texto(valor["pergunta"], minimo=1, maximo=_PERGUNTA_MAXIMA)
-        and _texto(valor["sessao"], minimo=1)
+        and _texto(valor["sessao"], minimo=1, maximo=_SESSAO_MAXIMA)
         and isinstance(valor["historico"], list)
         and len(valor["historico"]) <= _TROCAS_MAXIMAS
         and all(_troca(troca) for troca in valor["historico"])
@@ -32,6 +43,18 @@ def _texto(valor: Any, minimo: int = 0, maximo: int | None = None) -> bool:
         and len(valor) >= minimo
         and (maximo is None or len(valor) <= maximo)
         and not any(c == "\x00" or "\ud800" <= c <= "\udfff" for c in valor)
+    )
+
+
+def _referencia(valor: Any) -> bool:
+    return isinstance(valor, str) and _REFERENCIA.fullmatch(valor) is not None
+
+
+def _curriculo(valor: Any) -> bool:
+    return (
+        _tem_so(valor, {"texto", "objetivo"})
+        and _texto(valor["texto"], minimo=1, maximo=_CURRICULO_MAXIMO)
+        and (valor["objetivo"] is None or _texto(valor["objetivo"], maximo=_OBJETIVO_MAXIMO))
     )
 
 

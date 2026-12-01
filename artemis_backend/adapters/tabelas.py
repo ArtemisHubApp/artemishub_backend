@@ -40,6 +40,7 @@ class Conversa(Base):
     criada_em: Mapped[datetime] = _agora()
     atualizada_em: Mapped[datetime] = _agora()
     lembranca: Mapped[dict | None] = mapped_column(JSONB)
+    usa_curriculo: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
     # Trava de uma resposta por vez na conversa.
     respondendo_desde: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
@@ -64,3 +65,22 @@ class Mensagem(Base):
     pergunta_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("mensagens.id", ondelete=_CASCATA)
     )
+
+
+class Curriculo(Base):
+    """Só o texto conferido e mascarado; o arquivo nunca é guardado."""
+
+    __tablename__ = "curriculos"
+    __table_args__ = (
+        CheckConstraint(
+            "origem IN ('pdf_texto', 'pdf_escaneado', 'foto')", name="ck_curriculos_origem"
+        ),
+    )
+
+    usuaria_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("usuarias.id", ondelete=_CASCATA), primary_key=True
+    )
+    texto: Mapped[str] = mapped_column(Text)
+    origem: Mapped[str] = mapped_column(Text)
+    modelo: Mapped[str] = mapped_column(Text)
+    atualizado_em: Mapped[datetime] = _agora()

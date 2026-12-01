@@ -4,7 +4,7 @@
 
 Este repositório contém a **API** do Artemis: a camada que conecta a interface web aos agentes de IA e à base de conhecimento, além de cuidar das regras de negócio, da autenticação e da persistência dos dados.
 
-> 🚧 **Em desenvolvimento.** Hoje existem `GET /health`, o cadastro com consentimento (`POST /v1/auth/cadastro`), o login (`POST /v1/auth/login`), o banco Postgres (tabelas `usuarias`, `conversas` e `mensagens`), as migrações e as rotas de conversas (criar, listar, abrir, apagar uma ou todas e perguntar), todas protegidas por sessão (token ou cookie). A pergunta chama o serviço de agentes por HTTP, mas o contrato ainda é um rascunho ([artemishub_agents#36](https://github.com/ArtemisHubApp/artemishub_agents/issues/36)) e o endpoint de lá ainda não existe: nos testes os agentes são simulados. Também existem `GET /v1/consentimento`, a troca do nome (`PATCH /v1/conta`) e a exclusão da conta (`DELETE /v1/conta`). O texto do consentimento ainda precisa ser revisado pela equipe no ADR de LGPD. O compose com Postgres e backend é a [backend#11](https://github.com/ArtemisHubApp/artemishub_backend/issues/11) e ainda não existe.
+> 🚧 **Em desenvolvimento.** Hoje existem `GET /health`, o cadastro com consentimento (`POST /v1/auth/cadastro`), o login (`POST /v1/auth/login`), o banco Postgres (tabelas `usuarias`, `conversas` e `mensagens`), as migrações e as rotas de conversas (criar, listar, abrir, apagar uma ou todas e perguntar), todas protegidas por sessão (token ou cookie). A pergunta chama o serviço de agentes por HTTP, pelo contrato v1; o servidor real é a [artemishub_agents#36](https://github.com/ArtemisHubApp/artemishub_agents/issues/36) e nos testes os agentes são simulados. Também existem `GET /v1/consentimento`, a troca do nome (`PATCH /v1/conta`) e a exclusão da conta (`DELETE /v1/conta`). O texto do consentimento ainda precisa ser revisado pela equipe no ADR de LGPD. O compose com Postgres e backend é a [backend#11](https://github.com/ArtemisHubApp/artemishub_backend/issues/11) e ainda não existe.
 
 ## 🎯 Responsabilidades
 
@@ -73,7 +73,7 @@ A API não sobe com um valor fora disso.
 
 | Rota | Resposta |
 |---|---|
-| `GET /v1/consentimento` | 200 com `{"texto": ...}`. Pública, para ser lida antes do cadastro. O texto cita o Google Gemini e o Langfuse, que recebem o texto das perguntas e o nome com que a usuária quer ser chamada |
+| `GET /v1/consentimento` | 200 com `{"texto": ...}`. Pública, para ser lida antes do cadastro. O texto diz o que vai para o Google Gemini (as perguntas) e para o Langfuse (perguntas, respostas, informações tiradas delas, identificador da conversa e o código da conta, sem e-mail), e que o nome poderá ser enviado aos dois |
 | `GET /v1/conta` | Exige sessão. 200 com `{"id": ..., "nome": ..., "email": ...}` da própria usuária; 401 sem sessão válida |
 | `PATCH /v1/conta` | Exige sessão (com cookie, `Origin` igual a `ARTEMIS_ORIGEM`, senão 403). Corpo `{"nome": ...}` com as mesmas regras do cadastro; 200 com a conta; 422 se o nome for inválido. Só muda a conta da dona do token; `id` e e-mail do corpo são ignorados |
 | `DELETE /v1/conta` | Exige sessão. 204 e apaga a conta, as conversas, as mensagens e o cookie, sem volta; 401 sem sessão válida, inclusive numa segunda exclusão da mesma conta. O e-mail pode ser cadastrado de novo, sem as conversas antigas |
@@ -93,11 +93,37 @@ Exigem sessão, por `Authorization: Bearer <token>` ou cookie (401 sem sessão v
 | `DELETE /v1/conversas/{id}` | 204 e apaga as mensagens, sem volta; 404 se não existe ou já foi apagada |
 | `POST /v1/conversas/{id}/mensagens` | corpo `{"pergunta": "..."}` (até 1.000 caracteres, com espaços das pontas removidos ao guardar); 201 com `pergunta` e `resposta`, cada uma com os campos das mensagens acima; 404 (também se a conversa for apagada durante a resposta); 409 com `{"detail": ..., "codigo": ...}`: `ocupada` se já há uma pergunta em andamento (a nova não é gravada) ou `expirada` se ela passou de 60 s e outra tomou o lugar (a pergunta fica no histórico, a resposta é descartada); 422 para pergunta vazia, longa ou com caractere inválido |
 
-A Artemis recebe até 3 trocas anteriores aprovadas da mesma conversa, a lembrança guardada e o id da conversa, nunca o e-mail nem o id da usuária. Se os agentes falharem ou passarem de 60 s no total, a resposta é 201 com "Não consegui responder agora, tente de novo" e `aprovada` falso, sem nova tentativa. A trava da conversa expira em 60 s, então uma queda da API não a deixa presa. O contrato com os agentes fica em [contratos/responder.v1.schema.json](contratos/responder.v1.schema.json).
+A Artemis recebe até 3 trocas anteriores aprovadas da mesma conversa, a lembrança guardada, o id da conversa e a `usuaria_ref`, nunca o e-mail nem o id da usuária. A `usuaria_ref` é um pseudônimo (HMAC do id, com chave derivada de `ARTEMIS_JWT_SEGREDO`) que os agents usam como `user_id` no Langfuse; trocar o segredo troca o pseudônimo. Se os agentes falharem ou passarem de 60 s no total, a resposta é 201 com "Não consegui responder agora, tente de novo" e `aprovada` falso, sem nova tentativa. A trava da conversa expira em 60 s, então uma queda da API não a deixa presa. O contrato com os agentes fica em [contratos/responder.v1.schema.json](contratos/responder.v1.schema.json).
 
 Se o banco recusar, cair ou não responder (5 s para conectar, 10 s por comando), a API responde 503.
 
 As datas saem em UTC (`...Z`). Endereço com barra no fim responde 404, sem redirecionar.
+
+### Currículo (envio por PDF ou foto)
+
+| Rota | O que faz |
+|---|---|
+| `POST /v1/curriculo/leitura` | `multipart`, campo `arquivo` (PDF, JPEG ou PNG, até 10 MB; PDF até 5 páginas). Devolve `{texto, origem, modelo, trechos}` para conferir; nada é gravado. 413, 415 (tipo ou ilegível), 503 (leitor ocupado ou fora) |
+| `PUT /v1/curriculo` | `{texto, origem, modelo, retirar}`. Guarda o texto sem e-mail, telefone, CPF e CEP e sem os trechos de `retirar` (até 20) |
+| `GET /v1/curriculo` | O currículo guardado, ou 404 |
+| `DELETE /v1/curriculo` | Apaga |
+
+**No chat.** O currículo vale no mesmo chat, sem tipo de conversa:
+
+- Conversa criada quando já há currículo guardado nasce com `usa_curriculo: true`; as anteriores continuam `false`.
+- `PATCH /v1/conversas/{id}` com `{"usa_curriculo": true|false}` liga ou desliga (409 ao ligar sem currículo). Não muda a ordem da lista.
+- Depois de salvar um currículo enviado pelo clipe, o frontend liga a conversa atual com esse `PATCH`.
+- A tela mostra o aviso "usando seu currículo" quando `usa_curriculo` é `true`.
+- Apagar o currículo desliga todas as conversas.
+
+O frontend deve mandar em `retirar` os trechos de e-mail, telefone, CPF e CEP que a leitura marcou: o OCR de foto às vezes lê o e-mail de um jeito que a máscara não reconhece inteiro.
+
+Para ler de verdade é preciso o serviço `leitor` do `artemishub_agents` (`ARTEMIS_LEITOR_URL` e `ARTEMIS_LEITOR_TOKEN`), a partir de um clone dele:
+
+```bash
+docker build -f leitor.Dockerfile -t artemis-leitor .
+docker run --rm -e ARTEMIS_LEITOR_TOKEN=<o mesmo do .env> -p 127.0.0.1:8002:8000 artemis-leitor
+```
 
 ### Agentes simulados e OpenAPI, para o frontend
 
@@ -107,6 +133,8 @@ Para desenvolver sem o serviço real, ponha no `.env` `ARTEMIS_AGENTS_URL=http:/
 uv run --env-file .env python -m ferramentas.agentes_simulados --porta 8001
 uv run --env-file .env uvicorn artemis_backend.main:app_de_ambiente --factory
 ```
+
+Com o serviço real (`artemishub_agents`, API na porta 8011), o `ARTEMIS_AGENTS_TOKEN` precisa ser o mesmo dos agents e ter 16 caracteres ou mais.
 
 O simulador só atende em 127.0.0.1, exige o token e começa toda resposta com "[SIMULADO]". Um trecho na pergunta escolhe o modo: `#lento` (5 s), `#erro` (500), `#bloqueada` e `#escopo`. Fica fora do pacote de produção.
 

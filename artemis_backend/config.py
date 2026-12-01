@@ -8,6 +8,8 @@ _VARIAVEIS = (
     "DATABASE_URL",
     "ARTEMIS_AGENTS_URL",
     "ARTEMIS_AGENTS_TOKEN",
+    "ARTEMIS_LEITOR_URL",
+    "ARTEMIS_LEITOR_TOKEN",
     "ARTEMIS_ORIGEM",
 )
 
@@ -44,6 +46,8 @@ class Config:
     jwt_segredo: str = field(repr=False)
     agents_url: str
     agents_token: str = field(repr=False)
+    leitor_url: str
+    leitor_token: str = field(repr=False)
     origem: str
     cookie_seguro: bool = True
 
@@ -73,6 +77,8 @@ class Config:
             jwt_segredo=valores["ARTEMIS_JWT_SEGREDO"],
             agents_url=valores["ARTEMIS_AGENTS_URL"],
             agents_token=valores["ARTEMIS_AGENTS_TOKEN"],
+            leitor_url=valores["ARTEMIS_LEITOR_URL"],
+            leitor_token=valores["ARTEMIS_LEITOR_TOKEN"],
             origem=valores["ARTEMIS_ORIGEM"],
             cookie_seguro=_BOOLEANOS[cookie_seguro],
         )

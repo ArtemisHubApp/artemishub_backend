@@ -86,6 +86,10 @@
               }
             ],
             "title": "Titulo"
+          },
+          "usa_curriculo": {
+            "title": "Usa Curriculo",
+            "type": "boolean"
           }
         },
         "required": [
@@ -93,6 +97,7 @@
           "titulo",
           "criada_em",
           "atualizada_em",
+          "usa_curriculo",
           "mensagens"
         ],
         "title": "ConversaDetalheSaida",
@@ -125,15 +130,54 @@
               }
             ],
             "title": "Titulo"
+          },
+          "usa_curriculo": {
+            "title": "Usa Curriculo",
+            "type": "boolean"
           }
         },
         "required": [
           "id",
           "titulo",
           "criada_em",
-          "atualizada_em"
+          "atualizada_em",
+          "usa_curriculo"
         ],
         "title": "ConversaSaida",
+        "type": "object"
+      },
+      "CurriculoSaida": {
+        "properties": {
+          "atualizado_em": {
+            "format": "date-time",
+            "title": "Atualizado Em",
+            "type": "string"
+          },
+          "modelo": {
+            "title": "Modelo",
+            "type": "string"
+          },
+          "origem": {
+            "enum": [
+              "pdf_texto",
+              "pdf_escaneado",
+              "foto"
+            ],
+            "title": "Origem",
+            "type": "string"
+          },
+          "texto": {
+            "title": "Texto",
+            "type": "string"
+          }
+        },
+        "required": [
+          "texto",
+          "origem",
+          "modelo",
+          "atualizado_em"
+        ],
+        "title": "CurriculoSaida",
         "type": "object"
       },
       "DetalheDeValidacao": {
@@ -220,6 +264,42 @@
           "detail"
         ],
         "title": "ErroDeValidacao",
+        "type": "object"
+      },
+      "LeituraSaida": {
+        "properties": {
+          "modelo": {
+            "title": "Modelo",
+            "type": "string"
+          },
+          "origem": {
+            "enum": [
+              "pdf_texto",
+              "pdf_escaneado",
+              "foto"
+            ],
+            "title": "Origem",
+            "type": "string"
+          },
+          "texto": {
+            "title": "Texto",
+            "type": "string"
+          },
+          "trechos": {
+            "items": {
+              "$ref": "#/components/schemas/TrechoSaida"
+            },
+            "title": "Trechos",
+            "type": "array"
+          }
+        },
+        "required": [
+          "texto",
+          "origem",
+          "modelo",
+          "trechos"
+        ],
+        "title": "LeituraSaida",
         "type": "object"
       },
       "LoginSaida": {
@@ -359,6 +439,59 @@
         "title": "PedidoCadastro",
         "type": "object"
       },
+      "PedidoCurriculo": {
+        "properties": {
+          "modelo": {
+            "maxLength": 100,
+            "pattern": "^[^\\x00]*$",
+            "title": "Modelo",
+            "type": "string"
+          },
+          "origem": {
+            "enum": [
+              "pdf_texto",
+              "pdf_escaneado",
+              "foto"
+            ],
+            "title": "Origem",
+            "type": "string"
+          },
+          "retirar": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Retirar",
+            "type": "array"
+          },
+          "texto": {
+            "maxLength": 30000,
+            "title": "Texto",
+            "type": "string"
+          }
+        },
+        "required": [
+          "texto",
+          "origem",
+          "modelo",
+          "retirar"
+        ],
+        "title": "PedidoCurriculo",
+        "type": "object"
+      },
+      "PedidoDaConversa": {
+        "properties": {
+          "usa_curriculo": {
+            "title": "Usa Curriculo",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "usa_curriculo"
+        ],
+        "title": "PedidoDaConversa",
+        "type": "object"
+      },
       "PedidoLogin": {
         "properties": {
           "email": {
@@ -435,6 +568,32 @@
           "status"
         ],
         "title": "Saude",
+        "type": "object"
+      },
+      "TrechoSaida": {
+        "properties": {
+          "categoria": {
+            "enum": [
+              "email",
+              "telefone",
+              "cpf",
+              "cep",
+              "nome",
+              "endereco"
+            ],
+            "title": "Categoria",
+            "type": "string"
+          },
+          "texto": {
+            "title": "Texto",
+            "type": "string"
+          }
+        },
+        "required": [
+          "categoria",
+          "texto"
+        ],
+        "title": "TrechoSaida",
         "type": "object"
       }
     },
@@ -1198,6 +1357,116 @@
         "tags": [
           "conversas"
         ]
+      },
+      "patch": {
+        "description": "Liga ou desliga o currículo nesta conversa.",
+        "operationId": "ajustar_v1_conversas__conversa_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "conversa_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Conversa Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDaConversa"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversaSaida"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Sem sessão válida"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Origem não permitida"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Conversa não encontrada"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Não há currículo guardado para ligar"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeValidacao"
+                }
+              }
+            },
+            "description": "Pedido inválido"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Banco indisponível"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Ajustar",
+        "tags": [
+          "conversas"
+        ]
       }
     },
     "/v1/conversas/{conversa_id}/mensagens": {
@@ -1308,6 +1577,312 @@
         "summary": "Perguntar",
         "tags": [
           "conversas"
+        ]
+      }
+    },
+    "/v1/curriculo": {
+      "delete": {
+        "operationId": "apagar_v1_curriculo_delete",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Sem sessão válida"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Origem não permitida"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Currículo não encontrado"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Banco indisponível"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Apagar",
+        "tags": [
+          "curriculo"
+        ]
+      },
+      "get": {
+        "operationId": "ver_v1_curriculo_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurriculoSaida"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Sem sessão válida"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Currículo não encontrado"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Banco indisponível"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Ver",
+        "tags": [
+          "curriculo"
+        ]
+      },
+      "put": {
+        "description": "Guarda o texto conferido, sempre mascarado; substitui o anterior.",
+        "operationId": "salvar_v1_curriculo_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoCurriculo"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurriculoSaida"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Sem sessão válida"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Origem não permitida"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeValidacao"
+                }
+              }
+            },
+            "description": "Pedido inválido"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Banco indisponível"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Salvar",
+        "tags": [
+          "curriculo"
+        ]
+      }
+    },
+    "/v1/curriculo/leitura": {
+      "post": {
+        "description": "Lê o arquivo e devolve o texto para conferir. Nada é gravado.",
+        "operationId": "ler_v1_curriculo_leitura_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "arquivo": {
+                    "format": "binary",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "arquivo"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeituraSaida"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Sem sessão válida"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Origem não permitida"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Arquivo maior que 10 MB"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Tipo não aceito (PDF, JPEG ou PNG) ou arquivo ilegível"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeValidacao"
+                }
+              }
+            },
+            "description": "Pedido inválido"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Leitor de currículo ou banco indisponível"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Ler",
+        "tags": [
+          "curriculo"
         ]
       }
     }

@@ -11,6 +11,7 @@ COLUNAS_DA_CONVERSA = (
     LinhaConversa.titulo,
     LinhaConversa.criada_em,
     LinhaConversa.atualizada_em,
+    LinhaConversa.usa_curriculo,
 )
 
 ORDEM_DAS_MENSAGENS = (
@@ -26,6 +27,7 @@ def para_conversa(linha) -> Conversa:
         titulo=linha.titulo,
         criada_em=linha.criada_em,
         atualizada_em=linha.atualizada_em,
+        usa_curriculo=linha.usa_curriculo,
     )
 
 

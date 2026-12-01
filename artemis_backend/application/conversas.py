@@ -31,6 +31,14 @@ class ServicoConversas:
             raise ConversaInexistente
         return historico
 
+    async def usar_curriculo(
+        self, usuaria_id: uuid.UUID, conversa_id: uuid.UUID, usar: bool
+    ) -> Conversa:
+        conversa = await self._repositorio.usar_curriculo(usuaria_id, conversa_id, usar)
+        if conversa is None:
+            raise ConversaInexistente
+        return conversa
+
     async def apagar(self, usuaria_id: uuid.UUID, conversa_id: uuid.UUID) -> None:
         if not await self._repositorio.apagar(usuaria_id, conversa_id):
             raise ConversaInexistente

@@ -12,6 +12,7 @@ from artemis_backend.domain.conversa import (
     PosicaoNaLista,
     Troca,
 )
+from artemis_backend.domain.curriculo import Curriculo, LeituraDeCurriculo, Origem, TipoDeArquivo
 
 
 class AgentesIndisponiveis(Exception):
@@ -35,8 +36,13 @@ class Agentes(Protocol):
         sessao: str,
         historico: list[Troca],
         lembranca: dict[str, Any] | None,
+        usuaria_ref: str,
+        curriculo: str | None = None,
     ) -> RespostaAgentes:
-        """Levanta AgentesIndisponiveis. Nunca recebe e-mail nem id da usuária."""
+        """Levanta AgentesIndisponiveis. Nunca recebe e-mail nem id da usuária, só o pseudônimo.
+
+        `curriculo` é o texto já mascarado, e só vem nas conversas que o usam.
+        """
 
 
 class RepositorioConversas(Protocol):
@@ -56,6 +62,11 @@ class RepositorioConversas(Protocol):
         self, usuaria_id: uuid.UUID, conversa_id: uuid.UUID
     ) -> ConversaComMensagens | None:
         """Mensagens em ordem cronológica, a pergunta antes da resposta nos empates."""
+
+    async def usar_curriculo(
+        self, usuaria_id: uuid.UUID, conversa_id: uuid.UUID, usar: bool
+    ) -> Conversa | None:
+        """None se a conversa não existe. Levanta SemCurriculo ao ligar sem currículo guardado."""
 
     async def apagar(self, usuaria_id: uuid.UUID, conversa_id: uuid.UUID) -> bool:
         """Apaga a conversa e as mensagens; False se não existe (ou já foi apagada)."""
@@ -98,3 +109,23 @@ class RepositorioPerguntas(Protocol):
         self, usuaria_id: uuid.UUID, conversa_id: uuid.UUID, respondendo_desde: datetime
     ) -> None:
         """Solta a trava só se ela ainda é a obtida em `respondendo_desde`."""
+
+
+class LeitorIndisponivel(Exception):
+    """O leitor não respondeu a tempo, está ocupado ou respondeu fora do contrato."""
+
+
+class Leitor(Protocol):
+    async def ler(self, conteudo: bytes, tipo: TipoDeArquivo) -> LeituraDeCurriculo:
+        """Levanta LeitorIndisponivel ou ArquivoRecusado("tipo") se o arquivo é ilegível."""
+
+
+class RepositorioCurriculos(Protocol):
+    async def obter(self, usuaria_id: uuid.UUID) -> Curriculo | None: ...
+
+    async def salvar(
+        self, usuaria_id: uuid.UUID, texto: str, origem: Origem, modelo: str
+    ) -> Curriculo:
+        """Substitui o currículo anterior."""
+
+    async def apagar(self, usuaria_id: uuid.UUID) -> bool: ...

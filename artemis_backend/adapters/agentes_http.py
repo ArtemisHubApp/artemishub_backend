@@ -51,7 +51,7 @@ class _Resposta(_Contrato):
     bloqueada: bool
     fora_de_escopo: bool
     lembranca: _Lembranca | None
-    trace_id: Curto
+    trace_id: Curto | None  # nulo quando os agentes estão sem Langfuse
     passos: list[Texto]
 
 
@@ -83,13 +83,18 @@ class AgentesHttp:
         sessao: str,
         historico: list[Troca],
         lembranca: dict[str, Any] | None,
+        usuaria_ref: str | None = None,
+        curriculo: str | None = None,
     ) -> RespostaAgentes:
         pedido = {
+            "usuaria_ref": usuaria_ref,
             "pergunta": pergunta,
             "sessao": sessao,
             "historico": [{"pergunta": t.pergunta, "resposta": t.resposta} for t in historico],
             "lembranca": lembranca,
         }
+        if curriculo is not None:  # sem currículo, o pedido fica igual ao de antes
+            pedido["curriculo"] = {"texto": curriculo, "objetivo": None}
         resposta = await self._enviar(pedido)
         if resposta.status_code != httpx.codes.OK:
             raise self._indisponiveis(f"status {resposta.status_code}")

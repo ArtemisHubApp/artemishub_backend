@@ -15,6 +15,7 @@ def test_env_example_nao_traz_segredo_utilizavel():
     valores = ler_env_example()
     assert valores["ARTEMIS_JWT_SEGREDO"] == ""
     assert valores["ARTEMIS_AGENTS_TOKEN"] == ""
+    assert valores["ARTEMIS_LEITOR_TOKEN"] == ""
 
 
 def test_env_example_sobe_so_com_os_segredos_preenchidos(monkeypatch):

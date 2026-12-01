@@ -20,6 +20,8 @@ class AgentesFake:
 
     def __init__(self) -> None:
         self.chamadas: list[tuple] = []
+        self.referencias: list[str] = []
+        self.curriculos: list[str | None] = []
         self.resposta = resposta_dos_agentes()
         self.erro: Exception | None = None
         self.chamado = asyncio.Event()
@@ -32,8 +34,12 @@ class AgentesFake:
     def liberar(self) -> None:
         self._livre.set()
 
-    async def responder(self, pergunta, sessao, historico, lembranca) -> RespostaAgentes:
+    async def responder(
+        self, pergunta, sessao, historico, lembranca, usuaria_ref, curriculo=None
+    ) -> RespostaAgentes:
         self.chamadas.append((pergunta, sessao, historico, lembranca))
+        self.referencias.append(usuaria_ref)
+        self.curriculos.append(curriculo)
         self.chamado.set()
         await self._livre.wait()
         if self.erro:
