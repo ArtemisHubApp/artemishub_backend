@@ -40,6 +40,7 @@ class Conversa(Base):
     criada_em: Mapped[datetime] = _agora()
     atualizada_em: Mapped[datetime] = _agora()
     lembranca: Mapped[dict | None] = mapped_column(JSONB)
+    usa_curriculo: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
     # Trava de uma resposta por vez na conversa.
     respondendo_desde: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 

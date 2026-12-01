@@ -28,6 +28,7 @@ ERROS = {
     ("PUT", "/v1/curriculo"): {"401", "403", "422", "503"},
     ("GET", "/v1/curriculo"): {"401", "404", "503"},
     ("DELETE", "/v1/curriculo"): {"401", "403", "404", "503"},
+    ("PATCH", "/v1/conversas/{conversa_id}"): {"401", "403", "404", "409", "422", "503"},
 }
 DOCUMENTO = json.loads(documento())
 OPERACOES = {

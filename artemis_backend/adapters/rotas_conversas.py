@@ -2,7 +2,7 @@ import dataclasses
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query, Request, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 from fastapi.exceptions import RequestValidationError
 
 from artemis_backend.adapters.autenticacao import Usuaria, token_invalido
@@ -17,14 +17,16 @@ from artemis_backend.adapters.esquemas_conversas import (
     ConversaDetalheSaida,
     ConversaSaida,
     PaginaDeConversasSaida,
+    PedidoDaConversa,
 )
-from artemis_backend.adapters.esquemas_de_erro import erros
+from artemis_backend.adapters.esquemas_de_erro import Erro, erros
 from artemis_backend.application.conversas import ServicoConversas
 from artemis_backend.domain.conversa import (
     PAGINA_MAXIMA,
     PAGINA_PADRAO,
     ConversaInexistente,
     PosicaoNaLista,
+    SemCurriculo,
     UsuariaInexistente,
 )
 
@@ -85,6 +87,26 @@ async def detalhar(conversa_id: uuid.UUID, usuaria_id: Usuaria, servico: Servico
     except ConversaInexistente:
         raise nao_encontrada() from None
     return {**dataclasses.asdict(historico.conversa), "mensagens": historico.mensagens}
+
+
+@roteador.patch(
+    "/{conversa_id}",
+    response_model=ConversaSaida,
+    responses={
+        **erros(401, 403, 404, 422, 503),
+        409: {"model": Erro, "description": "Não há currículo guardado para ligar"},
+    },
+)
+async def ajustar(
+    conversa_id: uuid.UUID, pedido: PedidoDaConversa, usuaria_id: Usuaria, servico: Servico
+):
+    """Liga ou desliga o currículo nesta conversa."""
+    try:
+        return await servico.usar_curriculo(usuaria_id, conversa_id, pedido.usa_curriculo)
+    except ConversaInexistente:
+        raise nao_encontrada() from None
+    except SemCurriculo:
+        raise HTTPException(409, "Envie um currículo antes de usá-lo na conversa") from None
 
 
 @roteador.delete("", status_code=status.HTTP_204_NO_CONTENT, responses=erros(401, 403, 503))

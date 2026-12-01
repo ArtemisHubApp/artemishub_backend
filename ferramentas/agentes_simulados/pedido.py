@@ -5,14 +5,20 @@ from typing import Any
 _PERGUNTA_MAXIMA = 1000
 _TROCAS_MAXIMAS = 3
 _CAMPOS = {"pergunta", "sessao", "historico", "lembranca"}
+_OPCIONAL = "curriculo"
+_CURRICULO_MAXIMO = 30_000
+_OBJETIVO_MAXIMO = 300
 _CAMPOS_DA_TROCA = {"pergunta", "resposta"}
 _BOOLEANOS_DA_LEMBRANCA = ("salario", "direitos")
 _TEXTOS_DA_LEMBRANCA = {"cbo_familia": 20, "cbo_familia_nome": 200, "ocupacao": 200, "uf": 2}
 
 
 def pedido_valido(valor: Any) -> bool:
+    if not isinstance(valor, dict) or set(valor) - {_OPCIONAL} != _CAMPOS:
+        return False
+    curriculo = valor.get(_OPCIONAL)
     return (
-        _tem_so(valor, _CAMPOS)
+        (curriculo is None or _curriculo(curriculo))
         and _texto(valor["pergunta"], minimo=1, maximo=_PERGUNTA_MAXIMA)
         and _texto(valor["sessao"], minimo=1)
         and isinstance(valor["historico"], list)
@@ -32,6 +38,14 @@ def _texto(valor: Any, minimo: int = 0, maximo: int | None = None) -> bool:
         and len(valor) >= minimo
         and (maximo is None or len(valor) <= maximo)
         and not any(c == "\x00" or "\ud800" <= c <= "\udfff" for c in valor)
+    )
+
+
+def _curriculo(valor: Any) -> bool:
+    return (
+        _tem_so(valor, {"texto", "objetivo"})
+        and _texto(valor["texto"], minimo=1, maximo=_CURRICULO_MAXIMO)
+        and (valor["objetivo"] is None or _texto(valor["objetivo"], maximo=_OBJETIVO_MAXIMO))
     )
 
 

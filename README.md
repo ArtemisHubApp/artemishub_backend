@@ -108,6 +108,14 @@ As datas saem em UTC (`...Z`). Endereço com barra no fim responde 404, sem redi
 | `GET /v1/curriculo` | O currículo guardado, ou 404 |
 | `DELETE /v1/curriculo` | Apaga |
 
+**No chat.** O currículo vale no mesmo chat, sem tipo de conversa:
+
+- Conversa criada quando já há currículo guardado nasce com `usa_curriculo: true`; as anteriores continuam `false`.
+- `PATCH /v1/conversas/{id}` com `{"usa_curriculo": true|false}` liga ou desliga (409 ao ligar sem currículo). Não muda a ordem da lista.
+- Depois de salvar um currículo enviado pelo clipe, o frontend liga a conversa atual com esse `PATCH`.
+- A tela mostra o aviso "usando seu currículo" quando `usa_curriculo` é `true`.
+- Apagar o currículo desliga todas as conversas.
+
 O frontend deve mandar em `retirar` os trechos de e-mail, telefone, CPF e CEP que a leitura marcou: o OCR de foto às vezes lê o e-mail de um jeito que a máscara não reconhece inteiro.
 
 Para ler de verdade é preciso o serviço `leitor` do `artemishub_agents` (`ARTEMIS_LEITOR_URL` e `ARTEMIS_LEITOR_TOKEN`), a partir de um clone dele:

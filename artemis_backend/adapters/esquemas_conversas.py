@@ -2,7 +2,15 @@ import uuid
 from datetime import UTC, datetime
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field, PlainSerializer, StrictStr, WithJsonSchema, field_validator
+from pydantic import (
+    BaseModel,
+    Field,
+    PlainSerializer,
+    StrictBool,
+    StrictStr,
+    WithJsonSchema,
+    field_validator,
+)
 
 from artemis_backend.domain.conversa import PERGUNTA_MAXIMA
 
@@ -23,6 +31,11 @@ class ConversaSaida(BaseModel):
     titulo: str | None
     criada_em: DataUtc
     atualizada_em: DataUtc
+    usa_curriculo: bool
+
+
+class PedidoDaConversa(BaseModel):
+    usa_curriculo: StrictBool
 
 
 class PaginaDeConversasSaida(BaseModel):

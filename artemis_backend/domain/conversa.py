@@ -18,6 +18,10 @@ class ConversaInexistente(Exception):
     """Não existe conversa com esse id para essa usuária (inclui a que é de outra)."""
 
 
+class SemCurriculo(Exception):
+    """Não há currículo guardado para ligar na conversa."""
+
+
 class ConversaOcupada(Exception):
     """Já há uma pergunta em andamento; a nova não foi gravada."""
 
@@ -54,6 +58,7 @@ class Conversa:
     titulo: str | None
     criada_em: datetime
     atualizada_em: datetime
+    usa_curriculo: bool = False
 
     @property
     def posicao(self) -> "PosicaoNaLista":
@@ -91,6 +96,7 @@ class PerguntaIniciada:
     anteriores: tuple[Mensagem, ...]
     lembranca: dict[str, Any] | None
     respondendo_desde: datetime
+    curriculo: str | None = None  # texto mascarado, só se a conversa usa o currículo
 
 
 @dataclass(frozen=True)

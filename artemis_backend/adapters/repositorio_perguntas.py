@@ -8,6 +8,7 @@ from sqlalchemy.sql.dml import Update
 
 from artemis_backend.adapters.linhas_de_conversa import ORDEM_DAS_MENSAGENS, para_mensagem
 from artemis_backend.adapters.tabelas import Conversa as LinhaConversa
+from artemis_backend.adapters.tabelas import Curriculo as LinhaCurriculo
 from artemis_backend.adapters.tabelas import Mensagem as LinhaMensagem
 from artemis_backend.domain.conversa import (
     PAPEL_ARTEMIS,
@@ -54,7 +55,11 @@ class RepositorioPerguntasSql:
                 atualizada_em=_INSTANTE,
                 titulo=func.coalesce(LinhaConversa.titulo, titulo),
             )
-            .returning(LinhaConversa.respondendo_desde, LinhaConversa.lembranca)
+            .returning(
+                LinhaConversa.respondendo_desde,
+                LinhaConversa.lembranca,
+                LinhaConversa.usa_curriculo,
+            )
         )
         # A conversa já foi conferida e está travada nesta transação; o filtro pela dona segue
         # valendo em toda consulta.
@@ -81,7 +86,14 @@ class RepositorioPerguntasSql:
                 await self._sem_trava(sessao, usuaria_id, conversa_id, ConversaOcupada)
             anteriores = tuple(para_mensagem(m) for m in await sessao.scalars(ler_anteriores))
             pergunta = para_mensagem((await sessao.scalars(gravar)).one())
-        return PerguntaIniciada(pergunta, anteriores, trava.lembranca, trava.respondendo_desde)
+            curriculo = None
+            if trava.usa_curriculo:
+                curriculo = await sessao.scalar(
+                    select(LinhaCurriculo.texto).where(LinhaCurriculo.usuaria_id == usuaria_id)
+                )
+        return PerguntaIniciada(
+            pergunta, anteriores, trava.lembranca, trava.respondendo_desde, curriculo
+        )
 
     async def concluir_pergunta(
         self,

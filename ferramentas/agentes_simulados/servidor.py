@@ -56,7 +56,8 @@ class _Atendente(BaseHTTPRequestHandler):
         try:
             corpo = self._ler_corpo()
             self._conferir_acesso()
-            pergunta = self._ler_pergunta(corpo)
+            pedido = self._ler_pedido(corpo)
+            pergunta = pedido["pergunta"]
             if LENTO in pergunta:
                 self.server.esperar(_ESPERA_LENTA)
             if ERRO in pergunta:
@@ -64,7 +65,7 @@ class _Atendente(BaseHTTPRequestHandler):
         except _Recusa as recusa:
             self._enviar(recusa.status, {"detail": recusa.motivo})
         else:
-            self._enviar(200, responder(pergunta))
+            self._enviar(200, responder(pergunta, pedido.get("curriculo") is not None))
 
     def log_message(self, format: str, *args: Any) -> None:
         """Nada do pedido vai para o terminal."""
@@ -93,14 +94,14 @@ class _Atendente(BaseHTTPRequestHandler):
         ):
             raise _Recusa(401, "Token de serviço inválido")
 
-    def _ler_pergunta(self, corpo: bytes) -> str:
+    def _ler_pedido(self, corpo: bytes) -> dict[str, Any]:
         try:
             pedido = json.loads(corpo)
         except (ValueError, RecursionError):
             pedido = None
         if not pedido_valido(pedido):
             raise _Recusa(422, "Pedido fora do contrato")
-        return pedido["pergunta"]
+        return pedido
 
     def _enviar(self, status: int, conteudo: dict[str, Any]) -> None:
         corpo = json.dumps(conteudo, ensure_ascii=False).encode()

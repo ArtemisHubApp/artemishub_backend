@@ -67,6 +67,7 @@ class ServicoPerguntas:
                 sessao=str(conversa_id),
                 historico=memoria_curta(list(iniciada.anteriores)),
                 lembranca=iniciada.lembranca,
+                curriculo=iniciada.curriculo,
             )
         except AgentesIndisponiveis:
             return _INDISPONIVEL
