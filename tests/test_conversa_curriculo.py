@@ -136,7 +136,7 @@ async def test_pedido_aos_agentes_segue_o_contrato(curriculo):
         return httpx.Response(200, json=resposta)
 
     cliente = AgentesHttp("http://a.invalid", "t", transporte=httpx.MockTransport(atender))
-    obtida = await cliente.responder("Olá?", "s", [], None, curriculo)
+    obtida = await cliente.responder("Olá?", "s", [], None, curriculo=curriculo)
 
     assert isinstance(obtida, RespostaAgentes)
     [pedido] = pedidos

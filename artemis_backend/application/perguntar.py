@@ -1,6 +1,7 @@
 import asyncio
 import logging
 import uuid
+from collections.abc import Callable
 from datetime import datetime
 
 from artemis_backend.application.portas import (
@@ -33,9 +34,15 @@ _INDISPONIVEL = RespostaAgentes(
 
 
 class ServicoPerguntas:
-    def __init__(self, repositorio: RepositorioPerguntas, agentes: Agentes) -> None:
+    def __init__(
+        self,
+        repositorio: RepositorioPerguntas,
+        agentes: Agentes,
+        referencia: Callable[[uuid.UUID], str],
+    ) -> None:
         self._repositorio = repositorio
         self._agentes = agentes
+        self._referencia = referencia
         # Referência forte: o laço de eventos só guarda referência fraca das tarefas.
         self._liberacoes: set[asyncio.Task[None]] = set()
 
@@ -48,7 +55,7 @@ class ServicoPerguntas:
             usuaria_id, conversa_id, uuid.uuid4(), pergunta, titulo_da_conversa(pergunta)
         )
         try:
-            obtida = await self._responder(conversa_id, iniciada)
+            obtida = await self._responder(usuaria_id, conversa_id, iniciada)
             resposta = await self._concluir(usuaria_id, conversa_id, iniciada, obtida)
         except (ConversaInexistente, RespostaExpirada):
             raise  # a trava já não é desta pergunta
@@ -59,7 +66,7 @@ class ServicoPerguntas:
         return iniciada.pergunta, resposta
 
     async def _responder(
-        self, conversa_id: uuid.UUID, iniciada: PerguntaIniciada
+        self, usuaria_id: uuid.UUID, conversa_id: uuid.UUID, iniciada: PerguntaIniciada
     ) -> RespostaAgentes:
         try:
             return await self._agentes.responder(
@@ -67,6 +74,7 @@ class ServicoPerguntas:
                 sessao=str(conversa_id),
                 historico=memoria_curta(list(iniciada.anteriores)),
                 lembranca=iniciada.lembranca,
+                usuaria_ref=self._referencia(usuaria_id),
                 curriculo=iniciada.curriculo,
             )
         except AgentesIndisponiveis:
