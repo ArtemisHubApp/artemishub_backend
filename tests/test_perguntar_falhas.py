@@ -44,7 +44,7 @@ async def test_rota_com_agentes_http_respondendo_500(app, perguntar, mensagens, 
         "http://agentes.invalid", "token", transporte=httpx.MockTransport(atender)
     )
     repositorio = RepositorioPerguntasSql(criar_fabrica_de_sessoes(app.state.motor))
-    app.state.perguntas = ServicoPerguntas(repositorio, agentes_http)
+    app.state.perguntas = ServicoPerguntas(repositorio, agentes_http, lambda _: "0" * 64)
     r = await perguntar()
     await agentes_http.fechar()
 

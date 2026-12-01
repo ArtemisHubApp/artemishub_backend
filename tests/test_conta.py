@@ -15,12 +15,14 @@ from tests.apoio.valores import ANA, BIA, NOME_DE_TESTE, SENHA_DE_TESTE
 
 MENSAGENS_NO_VOLUME = 60_000
 TEXTO_DO_CONSENTIMENTO = (
-    "Guardamos suas conversas para você consultar depois. O texto das perguntas e o nome "
-    "com que você quer ser chamada são enviados "
-    "ao Google Gemini, para gerar a resposta, e ao Langfuse, para acompanhar a qualidade. "
-    "No plano gratuito do Gemini, o Google pode usar esse texto para melhorar os produtos "
-    "dele. Você pode apagar conversas e a conta quando quiser; os registros no Langfuse "
-    "permanecem."
+    "Guardamos suas conversas para você consultar depois. O texto das suas perguntas é "
+    "enviado ao Google Gemini, para gerar a resposta. Para acompanhar a qualidade, o "
+    "Langfuse recebe suas perguntas, as respostas da Artemis, informações tiradas delas "
+    "(como ocupação e estado), o identificador da conversa e um código que identifica sua "
+    "conta sem o seu e-mail. O nome com que você quer ser chamada poderá ser enviado aos "
+    "dois, para a Artemis chamar você por ele. No plano gratuito do Gemini, o Google pode "
+    "usar o texto enviado para melhorar os produtos dele. Você pode apagar conversas e a "
+    "conta quando quiser; os registros no Langfuse permanecem."
 )
 
 

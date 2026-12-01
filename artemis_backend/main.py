@@ -1,5 +1,6 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from functools import partial
 
 from fastapi import FastAPI
 from pydantic import BaseModel
@@ -22,6 +23,7 @@ from artemis_backend.application.conversas import ServicoConversas
 from artemis_backend.application.perguntar import ServicoPerguntas
 from artemis_backend.application.portas import Agentes
 from artemis_backend.config import Config
+from artemis_backend.domain.rastreio import referencia_para_rastreio
 
 
 class Saude(BaseModel):
@@ -56,7 +58,11 @@ def criar_app(config: Config, agentes: Agentes | None = None) -> FastAPI:
     )
     app.state.agentes = agentes or proprios
     app.state.conversas = ServicoConversas(RepositorioConversasSql(sessoes))
-    app.state.perguntas = ServicoPerguntas(RepositorioPerguntasSql(sessoes), app.state.agentes)
+    app.state.perguntas = ServicoPerguntas(
+        RepositorioPerguntasSql(sessoes),
+        app.state.agentes,
+        partial(referencia_para_rastreio, segredo=config.jwt_segredo),
+    )
     app.include_router(rotas_auth)
     app.include_router(rotas_conversas)
     app.include_router(rotas_perguntas)
