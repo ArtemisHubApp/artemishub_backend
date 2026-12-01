@@ -36,8 +36,9 @@ class Agentes(Protocol):
         sessao: str,
         historico: list[Troca],
         lembranca: dict[str, Any] | None,
+        usuaria_ref: str,
     ) -> RespostaAgentes:
-        """Levanta AgentesIndisponiveis. Nunca recebe e-mail nem id da usuária."""
+        """Levanta AgentesIndisponiveis. Nunca recebe e-mail nem id da usuária, só o pseudônimo."""
 
 
 class RepositorioConversas(Protocol):

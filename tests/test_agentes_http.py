@@ -56,6 +56,7 @@ VALIDAS = [
     com_lembranca(cbo_familia=None, cbo_familia_nome=None, uf=None, ocupacao="dev"),
     com(resposta="á" * 20_000),
     com(trace_id=""),
+    com(trace_id=None),
 ]
 INVALIDAS = [
     *(sem(campo) for campo in VALIDA),
@@ -72,7 +73,7 @@ INVALIDAS = [
     com(aprovada=1),
     com(bloqueada=0),
     com(fora_de_escopo=None),
-    com(trace_id=None),
+    com(trace_id=1),
     com(trace_id="t\x00"),
     com(trace_id="x" * 201),
     com(passos=None),
@@ -230,6 +231,7 @@ async def test_pedido_segue_o_contrato():
             {"pergunta": "p3", "resposta": "r3"},
         ],
         "lembranca": LEMBRANCA,
+        "usuaria_ref": None,
     }
     for pedido in pedidos:
         validador("pedido").validate(pedido)

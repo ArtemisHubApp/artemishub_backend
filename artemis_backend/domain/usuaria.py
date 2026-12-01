@@ -15,14 +15,17 @@ _FORMATO_EMAIL = re.compile(r"[^\s@\x00]+@[^\s@\x00]+\.[^\s@\x00]+")
 
 # A equipe revisa o texto no ADR de LGPD.
 CONSENTIMENTO = (
-    "Guardamos suas conversas para você consultar depois. O texto das perguntas e o nome "
-    "com que você quer ser chamada são enviados "
-    "ao Google Gemini, para gerar a resposta, e ao Langfuse, para acompanhar a qualidade. "
-    "No plano gratuito do Gemini, o Google pode usar esse texto para melhorar os produtos "
-    "dele. Você pode apagar conversas e a conta quando quiser; os registros no Langfuse "
-    "permanecem. Se você enviar um currículo, guardamos só o texto que você conferir, sem "
-    "e-mail, telefone, CPF e CEP; o arquivo é descartado na hora. Esse texto vai ao Google "
-    "Gemini e ao Langfuse quando você conversa sobre o currículo."
+    "Guardamos suas conversas para você consultar depois. O texto das suas perguntas é "
+    "enviado ao Google Gemini, para gerar a resposta. Para acompanhar a qualidade, o "
+    "Langfuse recebe suas perguntas, as respostas da Artemis, informações tiradas delas "
+    "(como ocupação e estado), o identificador da conversa e um código que identifica sua "
+    "conta sem o seu e-mail. O nome com que você quer ser chamada poderá ser enviado aos "
+    "dois, para a Artemis chamar você por ele. No plano gratuito do Gemini, o Google pode "
+    "usar o texto enviado para melhorar os produtos dele. Você pode apagar conversas e a "
+    "conta quando quiser; os registros no Langfuse permanecem. "
+    "Se você enviar um currículo, guardamos só o texto que você conferir, sem e-mail, telefone, "
+    "CPF e CEP; o arquivo é descartado na hora. Esse texto vai ao Google Gemini e ao Langfuse "
+    "quando você conversa sobre o currículo."
 )
 
 
