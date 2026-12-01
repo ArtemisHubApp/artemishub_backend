@@ -20,7 +20,9 @@ CONSENTIMENTO = (
     "ao Google Gemini, para gerar a resposta, e ao Langfuse, para acompanhar a qualidade. "
     "No plano gratuito do Gemini, o Google pode usar esse texto para melhorar os produtos "
     "dele. Você pode apagar conversas e a conta quando quiser; os registros no Langfuse "
-    "permanecem."
+    "permanecem. Se você enviar um currículo, guardamos só o texto que você conferir, sem "
+    "e-mail, telefone, CPF e CEP; o arquivo é descartado na hora. Esse texto vai ao Google "
+    "Gemini e ao Langfuse quando você conversa sobre o currículo."
 )
 
 

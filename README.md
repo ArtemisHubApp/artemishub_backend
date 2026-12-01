@@ -99,6 +99,24 @@ Se o banco recusar, cair ou não responder (5 s para conectar, 10 s por comando)
 
 As datas saem em UTC (`...Z`). Endereço com barra no fim responde 404, sem redirecionar.
 
+### Currículo (envio por PDF ou foto)
+
+| Rota | O que faz |
+|---|---|
+| `POST /v1/curriculo/leitura` | `multipart`, campo `arquivo` (PDF, JPEG ou PNG, até 10 MB; PDF até 5 páginas). Devolve `{texto, origem, modelo, trechos}` para conferir; nada é gravado. 413, 415 (tipo ou ilegível), 503 (leitor ocupado ou fora) |
+| `PUT /v1/curriculo` | `{texto, origem, modelo, retirar}`. Guarda o texto sem e-mail, telefone, CPF e CEP e sem os trechos de `retirar` (até 20) |
+| `GET /v1/curriculo` | O currículo guardado, ou 404 |
+| `DELETE /v1/curriculo` | Apaga |
+
+O frontend deve mandar em `retirar` os trechos de e-mail, telefone, CPF e CEP que a leitura marcou: o OCR de foto às vezes lê o e-mail de um jeito que a máscara não reconhece inteiro.
+
+Para ler de verdade é preciso o serviço `leitor` do `artemishub_agents` (`ARTEMIS_LEITOR_URL` e `ARTEMIS_LEITOR_TOKEN`), a partir de um clone dele:
+
+```bash
+docker build -f leitor.Dockerfile -t artemis-leitor .
+docker run --rm -e ARTEMIS_LEITOR_TOKEN=<o mesmo do .env> -p 127.0.0.1:8002:8000 artemis-leitor
+```
+
 ### Agentes simulados e OpenAPI, para o frontend
 
 Para desenvolver sem o serviço real, ponha no `.env` `ARTEMIS_AGENTS_URL=http://127.0.0.1:8001` e qualquer valor em `ARTEMIS_AGENTS_TOKEN`, e rode em dois terminais:
