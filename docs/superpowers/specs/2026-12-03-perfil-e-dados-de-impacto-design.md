@@ -1,7 +1,7 @@
 # Design: perfil da usuária e dados de impacto (onboarding)
 
 **Issue:** artemishub_backend#42, primeira entrega da artemishub_backend#40 (S2, risco R3). Tela: artemishub_frontend#23, com desenho em `artemishub_frontend/docs/superpowers/specs/2026-12-03-onboarding-design.md`. ADR-016: artemishub_docs#86. Retenção e texto final do consentimento: artemishub_docs#51.
-**Data:** 03/12/2026. **Estado:** aguarda aprovação da Amanda.
+**Data:** 03/12/2026. **Estado:** aprovado pela Amanda em 03/12/2026.
 
 ## Por que
 
