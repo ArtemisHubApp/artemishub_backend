@@ -27,7 +27,7 @@ LEMBRANCA = {
     "ocupacao": None,
     "uf": "SP",
 }
-# SHA-256 de contratos/responder.v1.schema.json no artemishub_agents (feat/85, com os campos
+# SHA-256 de contratos/responder.v1.schema.json no artemishub_agents (com os campos
 # `pergunta_pendente` e `salario_informado`). Os agents ficam em outro repo e o CI não o tem:
 # ao mudar o schema lá, copie para cá e atualize este valor no mesmo PR.
 SHA256_DO_SCHEMA_DOS_AGENTS = "a6bc793dafbc71ad74cd5f8be927213e764a87b3f22866e69a7c838c9fa810a1"

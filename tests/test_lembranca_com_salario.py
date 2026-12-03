@@ -1,7 +1,9 @@
+import json
 import logging
 
 import httpx
 import pytest
+import pytest_asyncio
 from sqlalchemy import text
 
 from artemis_backend.adapters.agentes_http import AgentesHttp
@@ -34,25 +36,6 @@ async def salarios_guardados(sessao) -> int:
     return await sessao.scalar(consulta)
 
 
-async def test_lembranca_com_campos_novos_e_guardada_e_reenviada_aos_agents(
-    perguntar, sessao, conversa, agentes
-):
-    agentes.resposta = resposta_dos_agentes(lembranca=COM_SALARIO)
-    await perguntar("primeira")
-    assert (await linha(sessao, conversa)).lembranca == COM_SALARIO
-    await perguntar("segunda")
-    assert agentes.chamadas[-1][3] == COM_SALARIO
-
-
-async def test_lembranca_antiga_sem_campos_novos_e_reenviada_igual(
-    perguntar, sessao, conversa, agentes
-):
-    await mudar(sessao, conversa, lembranca=LEMBRANCA)
-    await perguntar()
-    assert agentes.chamadas[-1][3] == LEMBRANCA
-    assert (await linha(sessao, conversa)).lembranca == LEMBRANCA
-
-
 async def test_salario_lembrado_some_ao_apagar_a_conversa_e_a_conta(
     cliente, entrar_como, sessao, agentes
 ):
@@ -80,25 +63,111 @@ def _com_agentes_http(app, corpo, status=200):
     return agentes_http
 
 
-async def test_salario_lembrado_nao_aparece_no_log(app, perguntar, sessao, conversa, caplog):
+class _Agentes:
+    """Agentes de mentira atrás do `AgentesHttp` de verdade: guarda os pedidos e serve os corpos."""
+
+    def __init__(self, app, *corpos) -> None:
+        self.pedidos: list[dict] = []
+        self._corpos = list(corpos)
+        self.http = AgentesHttp(
+            "http://agentes.invalid", "token", transporte=httpx.MockTransport(self._atender)
+        )
+        repositorio = RepositorioPerguntasSql(criar_fabrica_de_sessoes(app.state.motor))
+        app.state.perguntas = ServicoPerguntas(repositorio, self.http, lambda _: "0" * 64)
+
+    def _atender(self, pedido: httpx.Request) -> httpx.Response:
+        self.pedidos.append(json.loads(pedido.content))
+        return httpx.Response(200, json=self._corpos.pop(0))
+
+    @property
+    def lembrancas_enviadas(self) -> list:
+        return [p["lembranca"] for p in self.pedidos]
+
+
+def com_lembranca(lembranca) -> dict:
+    return {**CORPO_DOS_AGENTES, "lembranca": lembranca}
+
+
+@pytest_asyncio.fixture
+async def fechar_agentes():
+    abertos: list[_Agentes] = []
+    yield abertos
+    for agentes in abertos:
+        await agentes.http.fechar()
+
+
+async def test_lembranca_com_campos_novos_passa_pelo_adaptador_e_volta_aos_agents(
+    app, perguntar, sessao, conversa, fechar_agentes
+):
+    agentes = _Agentes(app, com_lembranca(COM_SALARIO), com_lembranca(COM_SALARIO))
+    fechar_agentes.append(agentes)
+    await perguntar("primeira")
+    assert (await linha(sessao, conversa)).lembranca == COM_SALARIO
+    await perguntar("segunda")
+    assert agentes.lembrancas_enviadas == [None, COM_SALARIO]
+
+
+async def test_lembranca_antiga_sem_campos_novos_fica_sem_eles_e_e_reenviada_igual(
+    app, perguntar, sessao, conversa, fechar_agentes
+):
+    agentes = _Agentes(app, com_lembranca(LEMBRANCA), com_lembranca(LEMBRANCA))
+    fechar_agentes.append(agentes)
+    await perguntar("primeira")
+    assert (await linha(sessao, conversa)).lembranca == LEMBRANCA
+    await perguntar("segunda")
+    assert agentes.lembrancas_enviadas[1] == LEMBRANCA
+    assert not {"pergunta_pendente", "salario_informado"} & set(agentes.lembrancas_enviadas[1])
+
+
+async def test_lembranca_sem_os_campos_substitui_a_guardada_e_apaga_o_salario(
+    app, perguntar, sessao, conversa, fechar_agentes
+):
+    agentes = _Agentes(
+        app, com_lembranca(COM_SALARIO), com_lembranca(LEMBRANCA), com_lembranca(LEMBRANCA)
+    )
+    fechar_agentes.append(agentes)
+    await perguntar("primeira")
+    await perguntar("segunda")
+    assert (await linha(sessao, conversa)).lembranca == LEMBRANCA
+    await perguntar("terceira")
+    assert agentes.lembrancas_enviadas == [None, COM_SALARIO, LEMBRANCA]
+    assert await salarios_guardados(sessao) == 0
+
+
+async def test_nulo_explicito_nos_campos_novos_e_guardado_como_nulo(
+    app, perguntar, sessao, conversa, fechar_agentes
+):
+    nulos = {**LEMBRANCA, "pergunta_pendente": None, "salario_informado": None}
+    agentes = _Agentes(app, com_lembranca(nulos), com_lembranca(nulos))
+    fechar_agentes.append(agentes)
+    await perguntar("primeira")
+    assert (await linha(sessao, conversa)).lembranca == nulos
+    await perguntar("segunda")
+    assert agentes.lembrancas_enviadas[1] == nulos
+
+
+async def test_salario_lembrado_nao_aparece_no_log(
+    app, perguntar, sessao, conversa, caplog, fechar_agentes
+):
     caplog.set_level(logging.DEBUG)
-    http = _com_agentes_http(app, CORPO_DOS_AGENTES)
-    r = await perguntar()
-    assert r.status_code == 201
+    ok = com_lembranca(COM_SALARIO)
+    invalida = com_lembranca({**COM_SALARIO, "salario_informado": -SALARIO})
+    agentes = _Agentes(app, ok, ok, invalida)
+    fechar_agentes.append(agentes)
+    assert (await perguntar()).status_code == 201
     assert (await linha(sessao, conversa)).lembranca["salario_informado"] == SALARIO
     await perguntar()  # reenvia o salário aos agents
-    invalida = {**CORPO_DOS_AGENTES, "lembranca": {**COM_SALARIO, "salario_informado": -SALARIO}}
-    http._cliente._transport = httpx.MockTransport(lambda _: httpx.Response(200, json=invalida))
     terceira = await perguntar()
     assert terceira.json()["resposta"]["aprovada"] is False  # resposta fora do contrato
-    await http.fechar()
+    assert "Agentes indisponíveis" in caplog.text  # prova que o log está sendo capturado
     assert "7777" not in caplog.text
 
 
 @pytest.mark.parametrize("corpo", [b'{"pergunta": ""}', b'{"texto": "x"}', b'{"pergunta": "x'])
-async def test_salario_lembrado_nao_aparece_no_erro_422_nem_500(
+async def test_422_e_500_nao_ecoam_o_salario_guardado(
     cliente, ana, conversa, sessao, agentes, caplog, corpo
 ):
+    # Só guarda contra eco do jsonb guardado: o salário não está no pedido nem na exceção.
     caplog.set_level(logging.DEBUG)
     await mudar(sessao, conversa, lembranca=COM_SALARIO)
     cabecalho = {**ana, "Content-Type": "application/json"}

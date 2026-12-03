@@ -19,14 +19,14 @@ Os agents passam a devolver dois campos opcionais em `lembranca`: `pergunta_pend
 
 **Arquivos:** `artemis_backend/adapters/agentes_http.py`, `contratos/responder.v1.schema.json` (cópia), `tests/test_agentes_http.py`, `tests/apoio/contrato.py` (amostras, se precisar), `ferramentas/agentes_simulados/pedido.py` e `resposta.py`, testes dos agentes simulados.
 
-- [ ] Testes primeiro: `test_resposta_com_campos_novos_da_lembranca_e_aceita`, `test_resposta_sem_campos_novos_continua_aceita`, `test_pergunta_pendente_desconhecida_e_recusada`, `test_salario_informado_invalido_e_recusado` (zero, negativo, NaN, infinito, texto, booleano), `test_chave_desconhecida_na_lembranca_continua_recusada`, `test_schema_copiado_e_identico_ao_dos_agents`, `test_agentes_simulados_aceitam_e_devolvem_os_campos_novos`.
-- [ ] Implementar com `Field(gt=0, allow_inf_nan=False)` no salário e `Literal` na pendência, mantendo `strict=True` e `extra="forbid"`; copiar o schema; ajustar os agentes simulados.
-- [ ] Commit: `feat: lembrança aceita pergunta_pendente e salario_informado dos agents (#39)`.
+- [x] Testes primeiro: `test_resposta_com_campos_novos_da_lembranca_e_aceita`, `test_resposta_sem_campos_novos_continua_aceita`, `test_pergunta_pendente_desconhecida_e_recusada`, `test_salario_informado_invalido_e_recusado` (zero, negativo, NaN, infinito, texto, booleano), `test_chave_desconhecida_na_lembranca_continua_recusada`, `test_schema_copiado_e_identico_ao_dos_agents`, `test_agentes_simulados_aceitam_e_devolvem_os_campos_novos`.
+- [x] Implementar com `Field(gt=0, allow_inf_nan=False)` no salário e `Literal` na pendência, mantendo `strict=True` e `extra="forbid"`; copiar o schema; ajustar os agentes simulados.
+- [x] Commit: `feat: lembrança aceita pergunta_pendente e salario_informado dos agents (#39)`.
 
 ### Task 2: persistência ponta a ponta, apagar com a conversa e documentação
 
 **Arquivos:** `tests/` (conversas e perguntas), `AGENTS.md`.
 
-- [ ] Testes: `test_lembranca_com_campos_novos_e_guardada_e_reenviada_aos_agents` (agentes simulados registram o pedido seguinte), `test_lembranca_antiga_sem_campos_novos_e_reenviada_igual`, `test_salario_lembrado_some_ao_apagar_a_conversa_e_a_conta`, `test_salario_lembrado_nao_aparece_no_log` (caplog) e `test_salario_lembrado_nao_aparece_no_erro_422_nem_500`.
-- [ ] Documentar em `AGENTS.md` (contrato com os agents e a lembrança com salário, retenção igual à da conversa); ajustar o que falta para o conjunto passar.
-- [ ] Commit: `test: lembrança com salário é guardada, reenviada e apagada com a conversa (#39)`.
+- [x] Testes: `test_lembranca_com_campos_novos_e_guardada_e_reenviada_aos_agents` (agentes simulados registram o pedido seguinte), `test_lembranca_antiga_sem_campos_novos_e_reenviada_igual`, `test_salario_lembrado_some_ao_apagar_a_conversa_e_a_conta`, `test_salario_lembrado_nao_aparece_no_log` (caplog) e `test_salario_lembrado_nao_aparece_no_erro_422_nem_500`.
+- [x] Documentar em `AGENTS.md` (contrato com os agents e a lembrança com salário, retenção igual à da conversa); ajustar o que falta para o conjunto passar.
+- [x] Commit: `test: lembrança com salário é guardada, reenviada e apagada com a conversa (#39)`.
