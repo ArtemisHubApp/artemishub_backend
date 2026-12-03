@@ -1,6 +1,6 @@
 import asyncio
 import logging
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 import httpx
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, ValidationError
@@ -43,6 +43,10 @@ class _Lembranca(_Contrato):
     cbo_familia_nome: Curto | None
     ocupacao: Curto | None
     uf: Annotated[Texto, Field(max_length=2)] | None
+    # Opcionais: lembrança antiga (ou agents com ARTEMIS_LEMBRANCA_ESTENDIDA desligada) não os traz.
+    pergunta_pendente: Literal["cargo", "uf", "cargo_uf"] | None = None
+    # Dado pessoal: só vai para o jsonb da conversa e de volta aos agents; nunca para log nem erro.
+    salario_informado: Annotated[float, Field(gt=0, allow_inf_nan=False)] | None = None
 
 
 class _Resposta(_Contrato):
@@ -103,7 +107,7 @@ class AgentesHttp:
         except ValidationError:
             # A mensagem do pydantic pode citar o conteúdo recebido.
             raise self._indisponiveis("resposta fora do contrato") from None
-        return RespostaAgentes(**lida.model_dump(exclude={"passos"}))
+        return RespostaAgentes(**lida.model_dump(exclude={"passos"}, exclude_unset=True))
 
     async def fechar(self) -> None:
         await self._cliente.aclose()

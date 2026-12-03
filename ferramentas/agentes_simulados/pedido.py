@@ -1,5 +1,6 @@
 """Validação do pedido, igual a `pedido` em contratos/responder.v1.schema.json."""
 
+import math
 import re
 from typing import Any
 
@@ -15,6 +16,8 @@ _CAMPOS = {"pergunta", "sessao", "historico", "lembranca"}
 _CAMPOS_DA_TROCA = {"pergunta", "resposta"}
 _BOOLEANOS_DA_LEMBRANCA = ("salario", "direitos")
 _TEXTOS_DA_LEMBRANCA = {"cbo_familia": 20, "cbo_familia_nome": 200, "ocupacao": 200, "uf": 2}
+_PENDENCIAS = ("cargo", "uf", "cargo_uf")
+_OPCIONAIS_DA_LEMBRANCA = {"pergunta_pendente", "salario_informado"}
 
 
 def pedido_valido(valor: Any) -> bool:
@@ -62,9 +65,22 @@ def _troca(valor: Any) -> bool:
     return _tem_so(valor, _CAMPOS_DA_TROCA) and all(_texto(texto) for texto in valor.values())
 
 
-def _lembranca(valor: Any) -> bool:
+def _salario(valor: Any) -> bool:
     return (
-        _tem_so(valor, {*_BOOLEANOS_DA_LEMBRANCA, *_TEXTOS_DA_LEMBRANCA})
+        isinstance(valor, int | float)
+        and not isinstance(valor, bool)
+        and math.isfinite(valor)
+        and valor > 0
+    )
+
+
+def _lembranca(valor: Any) -> bool:
+    obrigatorios = {*_BOOLEANOS_DA_LEMBRANCA, *_TEXTOS_DA_LEMBRANCA}
+    return (
+        isinstance(valor, dict)
+        and obrigatorios <= set(valor) <= obrigatorios | _OPCIONAIS_DA_LEMBRANCA
+        and (valor.get("pergunta_pendente") is None or valor["pergunta_pendente"] in _PENDENCIAS)
+        and (valor.get("salario_informado") is None or _salario(valor["salario_informado"]))
         and all(isinstance(valor[campo], bool) for campo in _BOOLEANOS_DA_LEMBRANCA)
         and all(
             valor[campo] is None or _texto(valor[campo], maximo=maximo)

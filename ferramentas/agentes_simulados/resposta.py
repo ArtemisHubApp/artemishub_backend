@@ -6,6 +6,17 @@ LENTO = "#lento"
 ERRO = "#erro"
 _BLOQUEADA = "#bloqueada"
 _ESCOPO = "#escopo"
+_LEMBRANCA = "#lembranca"
+_LEMBRANCA_SIMULADA = {
+    "salario": True,
+    "direitos": False,
+    "cbo_familia": None,
+    "cbo_familia_nome": None,
+    "ocupacao": None,
+    "uf": None,
+    "pergunta_pendente": "uf",
+    "salario_informado": 1234.5,  # fictício
+}
 
 _TEXTO = (
     "[SIMULADO] Esta é uma resposta de teste, sem dados reais. Ela só mostra como a conversa "
@@ -34,7 +45,7 @@ def responder(pergunta: str, com_curriculo: bool = False) -> dict[str, Any]:
         "aprovada": not (bloqueada or fora_de_escopo),
         "bloqueada": bloqueada,
         "fora_de_escopo": fora_de_escopo,
-        "lembranca": None,
+        "lembranca": dict(_LEMBRANCA_SIMULADA) if _LEMBRANCA in pergunta else None,
         "trace_id": "simulado",
         "passos": ["simulado"],
     }
