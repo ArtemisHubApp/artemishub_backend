@@ -52,17 +52,6 @@ async def test_salario_lembrado_some_ao_apagar_a_conversa_e_a_conta(
     assert await salarios_guardados(sessao) == 0
 
 
-def _com_agentes_http(app, corpo, status=200):
-    agentes_http = AgentesHttp(
-        "http://agentes.invalid",
-        "token",
-        transporte=httpx.MockTransport(lambda _: httpx.Response(status, json=corpo)),
-    )
-    repositorio = RepositorioPerguntasSql(criar_fabrica_de_sessoes(app.state.motor))
-    app.state.perguntas = ServicoPerguntas(repositorio, agentes_http, lambda _: "0" * 64)
-    return agentes_http
-
-
 class _Agentes:
     """Agentes de mentira atrás do `AgentesHttp` de verdade: guarda os pedidos e serve os corpos."""
 
