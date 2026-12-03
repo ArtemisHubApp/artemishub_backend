@@ -12,12 +12,14 @@ from artemis_backend.adapters.leitor_http import LeitorHttp
 from artemis_backend.adapters.repositorio_contas import RepositorioContasSql
 from artemis_backend.adapters.repositorio_conversas import RepositorioConversasSql
 from artemis_backend.adapters.repositorio_curriculos import RepositorioCurriculosSql
+from artemis_backend.adapters.repositorio_impacto import RepositorioDadosDeImpactoSql
 from artemis_backend.adapters.repositorio_perfis import RepositorioPerfisSql
 from artemis_backend.adapters.repositorio_perguntas import RepositorioPerguntasSql
 from artemis_backend.adapters.rotas_auth import roteador as rotas_auth
 from artemis_backend.adapters.rotas_conta import roteador as rotas_conta
 from artemis_backend.adapters.rotas_conversas import roteador as rotas_conversas
 from artemis_backend.adapters.rotas_curriculo import roteador as rotas_curriculo
+from artemis_backend.adapters.rotas_impacto import roteador as rotas_impacto
 from artemis_backend.adapters.rotas_perfil import roteador as rotas_perfil
 from artemis_backend.adapters.rotas_perguntas import roteador as rotas_perguntas
 from artemis_backend.adapters.seguranca import EmissorJwt, HasherArgon2, RelogioDoSistema
@@ -26,6 +28,7 @@ from artemis_backend.adapters.validacao import responder_422_sem_eco
 from artemis_backend.application.contas import ServicoContas
 from artemis_backend.application.conversas import ServicoConversas
 from artemis_backend.application.curriculos import ServicoCurriculos
+from artemis_backend.application.impacto import ServicoDadosDeImpacto
 from artemis_backend.application.perfis import ServicoPerfis
 from artemis_backend.application.perguntar import ServicoPerguntas
 from artemis_backend.application.portas import Agentes, Leitor
@@ -79,12 +82,14 @@ def criar_app(
         RepositorioCurriculosSql(sessoes), leitor or proprio_leitor
     )
     app.state.perfis = ServicoPerfis(RepositorioPerfisSql(sessoes))
+    app.state.impacto = ServicoDadosDeImpacto(RepositorioDadosDeImpactoSql(sessoes))
     app.include_router(rotas_auth)
     app.include_router(rotas_curriculo)
     app.include_router(rotas_conversas)
     app.include_router(rotas_perguntas)
     app.include_router(rotas_conta)
     app.include_router(rotas_perfil)
+    app.include_router(rotas_impacto)
     app.add_middleware(ProtegeErros)
     # Por último para ficar por fora e alcançar as respostas do ProtegeErros.
     app.add_middleware(SemCache)

@@ -1,9 +1,11 @@
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StrictStr, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictStr, field_validator, model_validator
 
 from artemis_backend.adapters.esquemas_conversas import DataUtc
+from artemis_backend.domain import impacto
 from artemis_backend.domain import perfil as p
+from artemis_backend.domain.impacto import DadosDeImpacto
 from artemis_backend.domain.perfil import Perfil
 
 Situacao = Literal[p.SITUACOES]
@@ -79,3 +81,58 @@ class PerfilSaida(BaseModel):
             onboarding=perfil.onboarding,
             atualizado_em=perfil.atualizado_em,
         )
+
+
+FaixaDeIdade = Literal[impacto.FAIXAS_DE_IDADE]
+CorOuRaca = Literal[impacto.CORES_OU_RACAS]
+Genero = Literal[impacto.GENEROS]
+
+
+class PedidoDadosDeImpacto(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    faixa_idade: FaixaDeIdade | None = None
+    cor_raca: CorOuRaca | None = None
+    genero: Genero | None = None
+    consentimento_versao: StrictStr = Field(max_length=20)
+
+    @model_validator(mode="after")
+    def _alguma_resposta(self) -> "PedidoDadosDeImpacto":
+        if self.faixa_idade is None and self.cor_raca is None and self.genero is None:
+            raise ValueError("responda ao menos uma")
+        return self
+
+
+class ConsentimentoDeImpacto(BaseModel):
+    versao: str
+    texto: str
+
+
+class DadosDeImpactoSaida(BaseModel):
+    compartilhado: bool
+    faixa_idade: FaixaDeIdade | None
+    cor_raca: CorOuRaca | None
+    genero: Genero | None
+    consentiu_em: DataUtc | None
+    consentimento: ConsentimentoDeImpacto
+
+    @classmethod
+    def de(cls, dados: DadosDeImpacto | None) -> "DadosDeImpactoSaida":
+        consentimento = ConsentimentoDeImpacto(
+            versao=impacto.VERSAO_DO_CONSENTIMENTO, texto=impacto.TEXTO_DO_CONSENTIMENTO
+        )
+        return cls(
+            compartilhado=dados is not None,
+            faixa_idade=dados.faixa_idade if dados else None,
+            cor_raca=dados.cor_raca if dados else None,
+            genero=dados.genero if dados else None,
+            consentiu_em=dados.consentiu_em if dados else None,
+            consentimento=consentimento,
+        )
+
+
+class ErroDeConsentimento(BaseModel):
+    """409: o texto da autorização mudou; a tela relê e pede a autorização de novo."""
+
+    detail: str
+    codigo: Literal["consentimento_desatualizado"]
