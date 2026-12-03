@@ -13,6 +13,7 @@ from artemis_backend.domain.conversa import (
     Troca,
 )
 from artemis_backend.domain.curriculo import Curriculo, LeituraDeCurriculo, Origem, TipoDeArquivo
+from artemis_backend.domain.perfil import Perfil
 
 
 class AgentesIndisponiveis(Exception):
@@ -129,3 +130,15 @@ class RepositorioCurriculos(Protocol):
         """Substitui o currículo anterior."""
 
     async def apagar(self, usuaria_id: uuid.UUID) -> bool: ...
+
+
+class RepositorioPerfis(Protocol):
+    """Um perfil por usuária; toda consulta filtra por `usuaria_id`."""
+
+    async def obter(self, usuaria_id: uuid.UUID) -> Perfil | None: ...
+
+    async def salvar(self, usuaria_id: uuid.UUID, perfil: Perfil) -> Perfil:
+        """Substitui as respostas; o `onboarding` guardado só avança. Levanta TokenInvalido."""
+
+    async def apagar_respostas(self, usuaria_id: uuid.UUID) -> None:
+        """Zera as respostas e marca o onboarding como concluído, para ele não voltar."""
