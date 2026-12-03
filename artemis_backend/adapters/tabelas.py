@@ -3,7 +3,7 @@ from datetime import datetime
 from typing import Any
 
 from sqlalchemy import Boolean, CheckConstraint, DateTime, ForeignKey, Index, Text, func, text
-from sqlalchemy.dialects.postgresql import JSONB, UUID
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB, UUID
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 _CASCATA = "CASCADE"
@@ -84,3 +84,37 @@ class Curriculo(Base):
     origem: Mapped[str] = mapped_column(Text)
     modelo: Mapped[str] = mapped_column(Text)
     atualizado_em: Mapped[datetime] = _agora()
+
+
+class Perfil(Base):
+    """Esquema fechado do onboarding; os CHECK estão na migração 0007."""
+
+    __tablename__ = "perfis"
+
+    usuaria_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("usuarias.id", ondelete=_CASCATA), primary_key=True
+    )
+    situacao: Mapped[list[str]] = mapped_column(ARRAY(Text), server_default=text("'{}'"))
+    formacao: Mapped[str | None] = mapped_column(Text)
+    areas: Mapped[list[str]] = mapped_column(ARRAY(Text), server_default=text("'{}'"))
+    cargo: Mapped[str | None] = mapped_column(Text)
+    experiencia: Mapped[str | None] = mapped_column(Text)
+    uf: Mapped[str | None] = mapped_column(Text)
+    alvo: Mapped[str | None] = mapped_column(Text)
+    onboarding: Mapped[str | None] = mapped_column(Text)
+    atualizado_em: Mapped[datetime] = _agora()
+
+
+class DadosDeImpacto(Base):
+    """Fora do perfil e nunca enviados aos agents (ADR-016)."""
+
+    __tablename__ = "dados_de_impacto"
+
+    usuaria_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("usuarias.id", ondelete=_CASCATA), primary_key=True
+    )
+    faixa_idade: Mapped[str | None] = mapped_column(Text)
+    cor_raca: Mapped[str | None] = mapped_column(Text)
+    genero: Mapped[str | None] = mapped_column(Text)
+    consentimento_versao: Mapped[str] = mapped_column(Text)
+    consentiu_em: Mapped[datetime] = _agora()
