@@ -29,6 +29,12 @@ ERROS = {
     ("GET", "/v1/curriculo"): {"401", "404", "503"},
     ("DELETE", "/v1/curriculo"): {"401", "403", "404", "503"},
     ("PATCH", "/v1/conversas/{conversa_id}"): {"401", "403", "404", "409", "422", "503"},
+    ("GET", "/v1/perfil"): {"401", "503"},
+    ("PUT", "/v1/perfil"): {"401", "403", "422", "503"},
+    ("DELETE", "/v1/perfil"): {"401", "403", "503"},
+    ("GET", "/v1/dados-de-impacto"): {"401", "503"},
+    ("PUT", "/v1/dados-de-impacto"): {"401", "403", "409", "422", "503"},
+    ("DELETE", "/v1/dados-de-impacto"): {"401", "403", "503"},
 }
 DOCUMENTO = json.loads(documento())
 OPERACOES = {
@@ -77,6 +83,9 @@ def test_erros_tem_o_corpo_real(rota):
             assert DOCUMENTO["components"]["schemas"]["ErroDeConflito"]["properties"]["codigo"][
                 "enum"
             ] == ["ocupada", "expirada"]
+        elif status == "409" and rota[1] == "/v1/dados-de-impacto":
+            assert set(corpo["properties"]) == {"detail", "codigo"}
+            assert corpo["properties"]["codigo"]["const"] == "consentimento_desatualizado"
         else:
             assert list(corpo["properties"]) == ["detail"]
             assert corpo["properties"]["detail"]["type"] == (
