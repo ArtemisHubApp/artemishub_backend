@@ -88,3 +88,14 @@ async def test_controle_positivo_a_violacao_de_unicidade_poe_o_email_no_log(post
     await banco.rollback()
 
     assert email in await logs_ate_o_marcador(postgres)
+
+
+async def test_dados_de_impacto_fora_do_log_do_postgres(cliente, ana, postgres):
+    corpo = {
+        "faixa_idade": "de_25_a_34",
+        "cor_raca": "parda",
+        "genero": "mulher_cis",
+        "consentimento_versao": "2026-12-03",
+    }
+    assert (await cliente.put("/v1/dados-de-impacto", headers=ana, json=corpo)).status_code == 200
+    assert "parda" not in await logs_ate_o_marcador(postgres)
