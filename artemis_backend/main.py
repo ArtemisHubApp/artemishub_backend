@@ -17,6 +17,7 @@ from artemis_backend.adapters.repositorio_curriculos import RepositorioCurriculo
 from artemis_backend.adapters.repositorio_impacto import RepositorioDadosDeImpactoSql
 from artemis_backend.adapters.repositorio_perfis import RepositorioPerfisSql
 from artemis_backend.adapters.repositorio_perguntas import RepositorioPerguntasSql
+from artemis_backend.adapters.repositorio_planos import RepositorioPlanosSql
 from artemis_backend.adapters.repositorio_rede import RepositorioRedeSql
 from artemis_backend.adapters.rotas_auth import roteador as rotas_auth
 from artemis_backend.adapters.rotas_conta import roteador as rotas_conta
@@ -26,6 +27,7 @@ from artemis_backend.adapters.rotas_impacto import roteador as rotas_impacto
 from artemis_backend.adapters.rotas_mercado import roteador as rotas_mercado
 from artemis_backend.adapters.rotas_perfil import roteador as rotas_perfil
 from artemis_backend.adapters.rotas_perguntas import roteador as rotas_perguntas
+from artemis_backend.adapters.rotas_plano import roteador as rotas_plano
 from artemis_backend.adapters.rotas_rede import roteador as rotas_rede
 from artemis_backend.adapters.seguranca import EmissorJwt, HasherArgon2, RelogioDoSistema
 from artemis_backend.adapters.sem_cache import SemCache
@@ -36,6 +38,7 @@ from artemis_backend.application.curriculos import ServicoCurriculos
 from artemis_backend.application.impacto import ServicoDadosDeImpacto
 from artemis_backend.application.perfis import ServicoPerfis
 from artemis_backend.application.perguntar import ServicoPerguntas
+from artemis_backend.application.planos import ServicoPlanos
 from artemis_backend.application.portas import Agentes, Leitor, Mercado
 from artemis_backend.application.rede import ServicoRede
 from artemis_backend.config import Config
@@ -96,6 +99,7 @@ def criar_app(
         RepositorioCurriculosSql(sessoes), leitor or proprio_leitor
     )
     app.state.perfis = ServicoPerfis(RepositorioPerfisSql(sessoes))
+    app.state.planos = ServicoPlanos(RepositorioPlanosSql(sessoes))
     app.state.impacto = ServicoDadosDeImpacto(RepositorioDadosDeImpactoSql(sessoes))
     app.state.mercado = mercado or proprio_mercado
     app.state.rede = ServicoRede(RepositorioRedeSql(sessoes), recodificar)
@@ -105,6 +109,7 @@ def criar_app(
     app.include_router(rotas_perguntas)
     app.include_router(rotas_conta)
     app.include_router(rotas_perfil)
+    app.include_router(rotas_plano)
     app.include_router(rotas_impacto)
     app.include_router(rotas_mercado)
     app.include_router(rotas_rede)

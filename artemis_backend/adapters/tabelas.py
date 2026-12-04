@@ -202,3 +202,17 @@ class SalvaDaRede(Base):
         ForeignKey("usuarias.id", ondelete=_CASCATA), primary_key=True
     )
     criada_em: Mapped[datetime] = _agora()
+
+
+class EtapaDoAlvo(Base):
+    """Estado de uma etapa do roadmap; os CHECK estão na migração 0010."""
+
+    __tablename__ = "etapas_do_alvo"
+
+    usuaria_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("usuarias.id", ondelete=_CASCATA), primary_key=True
+    )
+    alvo: Mapped[str] = mapped_column(Text, primary_key=True)
+    etapa: Mapped[str] = mapped_column(Text, primary_key=True)
+    estado: Mapped[str] = mapped_column(Text)
+    atualizado_em: Mapped[datetime] = _agora()

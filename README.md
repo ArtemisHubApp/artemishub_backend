@@ -164,6 +164,15 @@ O espaço de troca entre as usuárias: publicação com texto (até 1000 caracte
 
 **Imagem.** PNG, JPEG ou WebP, conferidos pelos primeiros bytes (a extensão não vale), até 5 MB e 25 milhões de pixels. O backend aplica a rotação do EXIF, reduz o lado maior para 2000 px e guarda só a imagem recodificada em WebP, sem metadados (GPS, câmera, data). O arquivo enviado é lido só em memória e nunca é guardado. O texto volta como foi escrito: quem mostra escapa o HTML. Moderação, denúncia e bloqueio ainda não existem ([desenho](https://github.com/ArtemisHubApp/artemishub_frontend/blob/staging/docs/superpowers/specs/2026-12-04-rede-artemis-design.md)).
 
+### Plano do Início (RF-16)
+
+| Rota | O que faz |
+|---|---|
+| `GET /v1/plano` | `{etapas: [{alvo, etapa, estado, atualizado_em}]}`, só as etapas com estado guardado, por alvo e na ordem do roadmap. Etapa ausente vale `nao_iniciada` |
+| `PUT /v1/plano/{alvo}/{etapa}` | `{estado}` (`nao_iniciada`, `em_andamento` ou `concluida`); grava e devolve a etapa. 422 para alvo, etapa ou estado fora da lista, etapa de outro alvo ou campo extra |
+
+Etapas por alvo: `valor` = `faixa`, `argumentos`, `treino`; `oportunidade` = `curriculo`, `bolsas`, `candidatura`; `proximo_passo` = `destino`, `caminhos`, `primeiro_passo` (`domain/plano.py` e `CHECK` da migração 0008). Trocar de alvo não apaga o progresso do anterior. Apagar o perfil não apaga as etapas; apagar a conta apaga. Só guarda códigos fechados e a data: nenhum dado pessoal novo.
+
 ### Agentes simulados e OpenAPI, para o frontend
 
 Para desenvolver sem o serviço real, ponha no `.env` `ARTEMIS_AGENTS_URL=http://127.0.0.1:8001` e qualquer valor em `ARTEMIS_AGENTS_TOKEN`, e rode em dois terminais:
