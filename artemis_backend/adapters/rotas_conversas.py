@@ -3,15 +3,12 @@ import uuid
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
-from fastapi.exceptions import RequestValidationError
 
 from artemis_backend.adapters.autenticacao import Usuaria, token_invalido
 from artemis_backend.adapters.conversa_inexistente import nao_encontrada
 from artemis_backend.adapters.cursor import (
-    CURSOR_MAXIMO,
-    CursorInvalido,
     escrever_cursor,
-    ler_cursor,
+    posicao_do_cursor,
 )
 from artemis_backend.adapters.esquemas_conversas import (
     ConversaDetalheSaida,
@@ -40,23 +37,11 @@ def _servico(request: Request) -> ServicoConversas:
 Servico = Annotated[ServicoConversas, Depends(_servico)]
 
 
-def _posicao_do_cursor(
-    cursor: Annotated[str | None, Query(max_length=CURSOR_MAXIMO)] = None,
-) -> PosicaoNaLista | None:
-    if cursor is None:
-        return None
-    try:
-        return ler_cursor(cursor)
-    except CursorInvalido:
-        erro = {"loc": ("query", "cursor"), "msg": "Cursor inválido", "type": "cursor_invalido"}
-        raise RequestValidationError([erro]) from None
-
-
 @roteador.get("", response_model=PaginaDeConversasSaida, responses=erros(401, 422, 503))
 async def listar(
     usuaria_id: Usuaria,
     servico: Servico,
-    depois_de: Annotated[PosicaoNaLista | None, Depends(_posicao_do_cursor)],
+    depois_de: Annotated[PosicaoNaLista | None, Depends(posicao_do_cursor)],
     limite: Annotated[int, Query(ge=1, le=PAGINA_MAXIMA)] = PAGINA_PADRAO,
 ):
     pagina = await servico.listar(usuaria_id, limite, depois_de)
