@@ -38,9 +38,28 @@ class TextoInvalido(ValueError):
     """Texto vazio, longo demais ou com caractere de controle."""
 
 
+# Controles que aparecem em texto de verdade: quebra de linha e tabulação.
+_CONTROLES_ACEITOS = frozenset("\n\t")
+# Invisíveis que fazem parte de palavras e emojis: ZWNJ, ZWJ (👩‍💻), hífen opcional e as
+# marcas das bandeiras regionais (🏴 + U+E0020 a U+E007F). Os outros Cf (direção do texto,
+# espaço de largura zero, BOM) escondem ou embaralham o que a outra vê, e são recusados.
+_INVISIVEIS_ACEITOS = frozenset("\u200c\u200d\u00ad") | frozenset(map(chr, range(0xE0020, 0xE0080)))
+
+
+def _proibido(c: str) -> bool:
+    categoria = unicodedata.category(c)
+    if categoria == "Cc":
+        return c not in _CONTROLES_ACEITOS
+    return categoria == "Cf" and c not in _INVISIVEIS_ACEITOS
+
+
 def normalizar_texto(texto: str, maximo: int) -> str:
-    """Tira espaços em volta (as quebras internas ficam); recusa vazio, longo e controle."""
-    if any(c != "\n" and unicodedata.category(c) in {"Cc", "Cf"} for c in texto):
+    """Tira espaços em volta (as quebras internas ficam); recusa vazio, longo e controle.
+
+    O multipart do navegador manda as quebras como \\r\\n: viram \\n antes de contar.
+    """
+    texto = texto.replace("\r\n", "\n").replace("\r", "\n")
+    if any(_proibido(c) for c in texto):
         raise TextoInvalido("caractere de controle")
     limpo = texto.strip()
     if not limpo:

@@ -81,3 +81,11 @@ async def test_imagem_valida_acima_de_1_mb_passa(cliente, ana):
     assert 1024 * 1024 < len(saida.getvalue()) < 5 * 1024 * 1024
     r = await cliente.post(ROTA, headers=ana, data=DADOS, files=com_imagem(saida.getvalue()))
     assert r.status_code == 201
+
+
+async def test_multipart_do_navegador_com_quebra_de_linha_publica(cliente, ana):
+    # O navegador converte \n em \r\n nos campos de texto do multipart.
+    dados = {**DADOS, "texto": "primeira linha\r\nsegunda 👩‍💻"}
+    r = await cliente.post(ROTA, headers=ana, data=dados, files=com_imagem(imagem("PNG")))
+    assert r.status_code == 201, r.text
+    assert r.json()["texto"] == "primeira linha\nsegunda 👩‍💻"

@@ -24,7 +24,20 @@ def test_aceita_exatamente_o_limite():
     assert normalizar_texto("a" * 1000, 1000) == "a" * 1000
 
 
-@pytest.mark.parametrize("texto", ["", "   ", "\n\n", "a" * 1001, "oi\x07", "oi​"])
+def test_quebra_do_navegador_vira_n_e_conta_uma_vez():
+    # O multipart do navegador manda \r\n; o limite vale para o texto já normalizado.
+    assert normalizar_texto("ab\r\ncd\re", 1000) == "ab\ncd\ne"
+    assert len(normalizar_texto("a\r\n" * 500, 1000)) == 999
+
+
+@pytest.mark.parametrize("texto", ["eu sou 👩‍💻", "tab\taqui", "pa­lavra", "🏴󠁧󠁢󠁳󠁣󠁴󠁿"])
+def test_aceita_emoji_com_zwj_tab_e_hifen_opcional(texto):
+    assert normalizar_texto(texto, 1000) == texto
+
+
+@pytest.mark.parametrize(
+    "texto", ["", "   ", "\n\n", "a" * 1001, "oi\x07", "oi​", "oi‮gol", "oi⁦x", "﻿oi"]
+)
 def test_recusa_vazio_longo_e_controle(texto):
     with pytest.raises(TextoInvalido):
         normalizar_texto(texto, 1000)
