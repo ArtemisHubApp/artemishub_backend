@@ -5,10 +5,11 @@ O arquivo enviado nunca é guardado; só a imagem recodificada, sem EXIF (GPS, c
 
 import io
 import warnings
-from dataclasses import dataclass
 from typing import Literal
 
 from PIL import Image, ImageOps, UnidentifiedImageError
+
+from artemis_backend.domain.rede import ImagemPronta
 
 LIMITE_DE_BYTES = 5 * 1024 * 1024
 LIMITE_DE_PIXELS = 25_000_000
@@ -28,13 +29,6 @@ class ImagemRecusada(ValueError):
     def __init__(self, motivo: Motivo) -> None:
         super().__init__(motivo)
         self.motivo: Motivo = motivo
-
-
-@dataclass(frozen=True)
-class ImagemPronta:
-    conteudo: bytes
-    largura: int
-    altura: int
 
 
 def _formato(dados: bytes) -> str | None:

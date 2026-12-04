@@ -4,6 +4,9 @@ Os temas e os limites se repetem nos CHECK da migração 0008; mudou um, mude o 
 """
 
 import unicodedata
+import uuid
+from dataclasses import dataclass
+from datetime import datetime
 
 TEMAS = ("carreira", "trocas", "mentoria")
 TAMANHO_DA_PUBLICACAO = 1000
@@ -51,3 +54,57 @@ def normalizar_descricao(texto: str | None) -> str | None:
     if texto is None or not texto.strip():
         return None
     return normalizar_texto(texto, TAMANHO_DA_DESCRICAO)
+
+
+class TemaInvalido(ValueError):
+    """Tema fora de TEMAS."""
+
+
+class NaoEncontrada(LookupError):
+    """Não existe, ou não é dela: as duas respondem igual (404)."""
+
+
+@dataclass(frozen=True)
+class Autora:
+    apelido: str
+    area: str | None
+
+
+@dataclass(frozen=True)
+class Publicacao:
+    id: uuid.UUID
+    autora: Autora
+    tema: str
+    texto: str
+    tem_imagem: bool
+    descricao_da_imagem: str | None
+    criada_em: datetime
+    curtidas: int
+    curtida: bool
+    salva: bool
+    comentarios: int
+    minha: bool
+
+
+@dataclass(frozen=True)
+class Comentario:
+    id: uuid.UUID
+    autora: Autora
+    texto: str
+    criado_em: datetime
+    meu: bool
+
+
+@dataclass(frozen=True)
+class ImagemPronta:
+    """Já recodificada em WebP, sem metadados."""
+
+    conteudo: bytes
+    largura: int
+    altura: int
+
+
+@dataclass(frozen=True)
+class Curtidas:
+    total: int
+    curtida: bool
