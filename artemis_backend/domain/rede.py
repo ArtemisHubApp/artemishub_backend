@@ -1,0 +1,53 @@
+"""Rede Artemis: publicações, comentários, curtidas e salvas (backend#47).
+
+Os temas e os limites se repetem nos CHECK da migração 0008; mudou um, mude o outro.
+"""
+
+import unicodedata
+
+TEMAS = ("carreira", "trocas", "mentoria")
+TAMANHO_DA_PUBLICACAO = 1000
+TAMANHO_DO_COMENTARIO = 500
+TAMANHO_DA_DESCRICAO = 300
+POR_PAGINA = 20
+MAXIMO_DE_COMENTARIOS = 200
+
+# Cópia dos rótulos do onboarding (frontend, dominio/perfil.ts), para mostrar a área de quem
+# publicou. "descobrindo" fica de fora: não é uma área para mostrar ao lado do nome.
+ROTULOS_DAS_AREAS = {
+    "software": "Desenvolvimento de software",
+    "dados_ia": "Dados e IA",
+    "infra_seguranca": "Infraestrutura e segurança",
+    "produto_design": "Produto e design",
+    "engenharias": "Engenharias",
+    "ciencias": "Ciências exatas e da natureza",
+    "saude_bio": "Saúde e biotecnologia",
+}
+
+
+def rotulo_da_area(areas: list[str] | tuple[str, ...]) -> str | None:
+    """Rótulo da primeira área do perfil que tenha rótulo, ou None."""
+    return next((ROTULOS_DAS_AREAS[a] for a in areas if a in ROTULOS_DAS_AREAS), None)
+
+
+class TextoInvalido(ValueError):
+    """Texto vazio, longo demais ou com caractere de controle."""
+
+
+def normalizar_texto(texto: str, maximo: int) -> str:
+    """Tira espaços em volta (as quebras internas ficam); recusa vazio, longo e controle."""
+    if any(c != "\n" and unicodedata.category(c) in {"Cc", "Cf"} for c in texto):
+        raise TextoInvalido("caractere de controle")
+    limpo = texto.strip()
+    if not limpo:
+        raise TextoInvalido("vazio")
+    if len(limpo) > maximo:
+        raise TextoInvalido(f"mais de {maximo} caracteres")
+    return limpo
+
+
+def normalizar_descricao(texto: str | None) -> str | None:
+    """Descrição da imagem é opcional: vazia vira None."""
+    if texto is None or not texto.strip():
+        return None
+    return normalizar_texto(texto, TAMANHO_DA_DESCRICAO)

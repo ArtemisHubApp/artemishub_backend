@@ -11,7 +11,16 @@ from sqlalchemy import func, inspect, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import create_async_engine
 
-from artemis_backend.adapters.tabelas import Base, Conversa, Mensagem, Usuaria
+from artemis_backend.adapters.tabelas import (
+    Base,
+    ComentarioDaRede,
+    Conversa,
+    CurtidaDaRede,
+    Mensagem,
+    Publicacao,
+    SalvaDaRede,
+    Usuaria,
+)
 from tests.apoio.banco import config_alembic
 
 
@@ -48,6 +57,11 @@ async def test_migracao_sobe_desce_e_bate_com_os_modelos(criar_banco_vazio):
         "curriculos",
         "perfis",
         "dados_de_impacto",
+        "publicacoes",
+        "imagens_da_rede",
+        "comentarios_da_rede",
+        "curtidas_da_rede",
+        "salvas_da_rede",
     }
 
     await asyncio.to_thread(command.downgrade, alembic, "base")
@@ -219,3 +233,53 @@ async def test_checks_do_perfil_e_do_impacto_batem_com_o_dominio(criar_banco_vaz
     assert literais - esperados <= {"{}"}
     literais_impacto = set(re.findall(r"'([^']+)'", checks_impacto))
     assert literais_impacto == {*impacto.FAIXAS_DE_IDADE, *impacto.CORES_OU_RACAS, *impacto.GENEROS}
+
+
+async def test_checks_da_rede_batem_com_o_dominio(criar_banco_vazio):
+    from artemis_backend.domain import rede
+
+    url = await criar_banco_vazio()
+    await asyncio.to_thread(command.upgrade, config_alembic(url), "head")
+    checks = await checks_da_tabela(url, "publicacoes")
+    assert set(re.findall(r"'([^']+)'", checks)) == set(rede.TEMAS)
+    assert str(rede.TAMANHO_DA_PUBLICACAO) in checks
+    assert str(rede.TAMANHO_DO_COMENTARIO) in await checks_da_tabela(url, "comentarios_da_rede")
+    assert str(rede.TAMANHO_DA_DESCRICAO) in await checks_da_tabela(url, "imagens_da_rede")
+
+
+async def test_apagar_usuaria_apaga_o_que_ela_fez_na_rede(banco):
+    ana = nova_usuaria()
+    bia = nova_usuaria("bia@example.com")
+    banco.add_all([ana, bia])
+    await banco.flush()
+    da_ana = Publicacao(id=uuid.uuid4(), usuaria_id=ana.id, tema="carreira", texto="oi")
+    da_bia = Publicacao(id=uuid.uuid4(), usuaria_id=bia.id, tema="trocas", texto="olá")
+    banco.add_all([da_ana, da_bia])
+    await banco.flush()
+    banco.add_all(
+        [
+            ComentarioDaRede(
+                id=uuid.uuid4(), publicacao_id=da_bia.id, usuaria_id=ana.id, texto="boa"
+            ),
+            CurtidaDaRede(publicacao_id=da_bia.id, usuaria_id=ana.id),
+            SalvaDaRede(publicacao_id=da_bia.id, usuaria_id=ana.id),
+            CurtidaDaRede(publicacao_id=da_ana.id, usuaria_id=bia.id),
+        ]
+    )
+    await banco.commit()
+
+    await banco.delete(ana)
+    await banco.commit()
+
+    assert await banco.scalar(select(Publicacao.id)) == da_bia.id
+    for modelo in (ComentarioDaRede, CurtidaDaRede, SalvaDaRede):
+        assert await banco.scalar(select(func.count()).select_from(modelo)) == 0
+
+
+async def test_tema_fora_da_lista_e_recusado_pelo_banco(banco):
+    ana = nova_usuaria()
+    banco.add(ana)
+    await banco.flush()
+    banco.add(Publicacao(id=uuid.uuid4(), usuaria_id=ana.id, tema="vagas", texto="oi"))
+    with pytest.raises(IntegrityError):
+        await banco.commit()
