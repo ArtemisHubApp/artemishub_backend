@@ -8,16 +8,16 @@ from pydantic import BaseModel
 from artemis_backend.adapters.agentes_http import AgentesHttp
 from artemis_backend.adapters.banco import criar_fabrica_de_sessoes, criar_motor
 from artemis_backend.adapters.erros import ProtegeErros
+from artemis_backend.adapters.imagem_da_rede import recodificar
 from artemis_backend.adapters.leitor_http import LeitorHttp
 from artemis_backend.adapters.mercado_http import MercadoHttp
 from artemis_backend.adapters.repositorio_contas import RepositorioContasSql
 from artemis_backend.adapters.repositorio_conversas import RepositorioConversasSql
 from artemis_backend.adapters.repositorio_curriculos import RepositorioCurriculosSql
 from artemis_backend.adapters.repositorio_impacto import RepositorioDadosDeImpactoSql
-from artemis_backend.adapters.imagem_da_rede import recodificar
 from artemis_backend.adapters.repositorio_perfis import RepositorioPerfisSql
-from artemis_backend.adapters.repositorio_rede import RepositorioRedeSql
 from artemis_backend.adapters.repositorio_perguntas import RepositorioPerguntasSql
+from artemis_backend.adapters.repositorio_rede import RepositorioRedeSql
 from artemis_backend.adapters.rotas_auth import roteador as rotas_auth
 from artemis_backend.adapters.rotas_conta import roteador as rotas_conta
 from artemis_backend.adapters.rotas_conversas import roteador as rotas_conversas
@@ -34,9 +34,9 @@ from artemis_backend.application.conversas import ServicoConversas
 from artemis_backend.application.curriculos import ServicoCurriculos
 from artemis_backend.application.impacto import ServicoDadosDeImpacto
 from artemis_backend.application.perfis import ServicoPerfis
-from artemis_backend.application.rede import ServicoRede
 from artemis_backend.application.perguntar import ServicoPerguntas
 from artemis_backend.application.portas import Agentes, Leitor, Mercado
+from artemis_backend.application.rede import ServicoRede
 from artemis_backend.config import Config
 from artemis_backend.domain.rastreio import referencia_para_rastreio
 
