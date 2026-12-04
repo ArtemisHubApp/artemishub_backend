@@ -21,10 +21,13 @@ from artemis_backend.adapters.tabelas import (
 )
 from artemis_backend.domain.conversa import PosicaoNaLista
 from artemis_backend.domain.rede import (
+    COM_ACENTO,
+    SEM_ACENTO,
     Autora,
     Comentario,
     Curtidas,
     ImagemPronta,
+    LimiteDeComentarios,
     Publicacao,
     rotulo_da_area,
 )
@@ -120,9 +123,9 @@ class RepositorioRedeSql:
         if salvas:
             consulta = consulta.where(_dela(SalvaDaRede, usuaria_id))
         if busca is not None:
-            consulta = consulta.where(
-                LinhaPublicacao.texto.ilike(f"%{_literal(busca)}%", escape="\\")
-            )
+            # `busca` já vem sem acento e em minúsculas; o texto passa pela mesma troca.
+            sem_acento = func.lower(func.translate(LinhaPublicacao.texto, COM_ACENTO, SEM_ACENTO))
+            consulta = consulta.where(sem_acento.like(f"%{_literal(busca)}%", escape="\\"))
         if depois_de is not None:
             _, criada_em, id_ = astuple(depois_de)
             consulta = consulta.where(tuple_(*_ORDEM) < (criada_em, id_))
@@ -245,14 +248,25 @@ class RepositorioRedeSql:
         ]
 
     async def comentar(
-        self, usuaria_id: uuid.UUID, publicacao_id: uuid.UUID, comentario_id: uuid.UUID, texto: str
+        self,
+        usuaria_id: uuid.UUID,
+        publicacao_id: uuid.UUID,
+        comentario_id: uuid.UUID,
+        texto: str,
+        limite: int,
     ) -> Comentario | None:
+        """Levanta LimiteDeComentarios com `limite` já gravados (sem travar a corrida)."""
         try:
             async with self._sessoes() as sessao:
                 if not await sessao.scalar(
                     select(exists().where(LinhaPublicacao.id == publicacao_id))
                 ):
                     return None
+                total = await sessao.scalar(
+                    select(func.count()).where(ComentarioDaRede.publicacao_id == publicacao_id)
+                )
+                if (total or 0) >= limite:
+                    raise LimiteDeComentarios
                 linha = ComentarioDaRede(
                     id=comentario_id,
                     publicacao_id=publicacao_id,

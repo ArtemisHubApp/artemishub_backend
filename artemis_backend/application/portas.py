@@ -220,8 +220,14 @@ class RepositorioRede(Protocol):
         """Mais antigos primeiro."""
 
     async def comentar(
-        self, usuaria_id: uuid.UUID, publicacao_id: uuid.UUID, comentario_id: uuid.UUID, texto: str
-    ) -> Comentario | None: ...
+        self,
+        usuaria_id: uuid.UUID,
+        publicacao_id: uuid.UUID,
+        comentario_id: uuid.UUID,
+        texto: str,
+        limite: int,
+    ) -> Comentario | None:
+        """Levanta LimiteDeComentarios quando a publicação já tem `limite`."""
 
     async def excluir_comentario(self, usuaria_id: uuid.UUID, comentario_id: uuid.UUID) -> bool: ...
 

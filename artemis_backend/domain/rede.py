@@ -76,11 +76,34 @@ def normalizar_descricao(texto: str | None) -> str | None:
     return normalizar_texto(texto, TAMANHO_DA_DESCRICAO)
 
 
+# Letras com acento e como ficam sem ele. O banco faz a mesma troca com translate(),
+# então a busca acha "salario" em "salário" sem precisar de extensão.
+COM_ACENTO = "áàâãäéèêëíìîïóòôõöúùûüçñÁÀÂÃÄÉÈÊËÍÌÎÏÓÒÔÕÖÚÙÛÜÇÑ"
+SEM_ACENTO = "aaaaaeeeeiiiiooooouuuucnAAAAAEEEEIIIIOOOOOUUUUCN"
+_TIRAR_ACENTO = str.maketrans(COM_ACENTO, SEM_ACENTO)
+
+
+def sem_acento_e_caixa(texto: str) -> str:
+    """Como a busca compara: sem acento e em minúsculas."""
+    return texto.translate(_TIRAR_ACENTO).lower()
+
+
 def normalizar_busca(texto: str | None) -> str | None:
-    """Busca é opcional: só espaços vira None. O tamanho é conferido na rota."""
+    """Busca é opcional: só espaços vira None. Volta sem acento e em minúsculas.
+
+    O tamanho é conferido na rota.
+
+    Recusa caractere de controle: o Postgres não aceita o NUL num texto e responderia 500.
+    """
     if texto is None or not texto.strip():
         return None
-    return texto.strip()
+    if any(_proibido(c) for c in texto):
+        raise TextoInvalido("caractere de controle")
+    return sem_acento_e_caixa(texto.strip())
+
+
+class LimiteDeComentarios(Exception):
+    """A publicação já tem MAXIMO_DE_COMENTARIOS: os de cima não caberiam na lista."""
 
 
 class TemaInvalido(ValueError):

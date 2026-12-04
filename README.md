@@ -153,12 +153,12 @@ O espaço de troca entre as usuárias: publicação com texto (até 1000 caracte
 
 | Rota | O que faz |
 |---|---|
-| `GET /v1/rede/publicacoes?tema=&salvas=&cursor=` | 20 por página, mais recentes primeiro, com `proximo` para a página seguinte. `salvas=true` traz só as salvas por ela (não combina com `tema`: 422) |
+| `GET /v1/rede/publicacoes?tema=&salvas=&busca=&cursor=` | 20 por página, mais recentes primeiro, com `proximo` para a página seguinte. `salvas=true` traz só as salvas por ela (não combina com `tema`: 422). `busca` (até 100 caracteres) procura no texto, sem diferenciar maiúsculas nem acentos (`salario` acha `Salário`), e combina com `tema` ou `salvas`; caractere de controle: 422 |
 | `POST /v1/rede/publicacoes` | `multipart/form-data` com `texto`, `tema`, `imagem` (opcional) e `descricao_da_imagem` (opcional, até 300). 422 com `detail` dizendo o campo e o motivo, por exemplo `imagem: tamanho` |
 | `DELETE /v1/rede/publicacoes/{id}` | Exclui a dela, com os comentários, curtidas e salvas. A de outra responde 404, igual a não existir |
 | `PUT` e `DELETE /v1/rede/publicacoes/{id}/curtida` | `{curtidas, curtida}`; curtir duas vezes conta uma |
 | `PUT` e `DELETE /v1/rede/publicacoes/{id}/salva` | `{salva}` |
-| `GET` e `POST /v1/rede/publicacoes/{id}/comentarios` | Os comentários, mais antigos primeiro (até 200); comentar com `{"texto": ...}` |
+| `GET` e `POST /v1/rede/publicacoes/{id}/comentarios` | Os comentários, mais antigos primeiro (até 200); comentar com `{"texto": ...}`. Com 200 comentários, a publicação recusa mais um (422, `limite_de_comentarios`) |
 | `DELETE /v1/rede/comentarios/{id}` | Exclui o comentário dela; o de outra responde 404 |
 | `GET /v1/rede/imagens/{id}` | A imagem, sempre `image/webp`, com `X-Content-Type-Options: nosniff` |
 

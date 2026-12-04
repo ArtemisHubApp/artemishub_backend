@@ -29,6 +29,7 @@ from artemis_backend.application.rede import ServicoRede
 from artemis_backend.domain.conversa import PosicaoNaLista
 from artemis_backend.domain.rede import (
     TAMANHO_DA_BUSCA,
+    LimiteDeComentarios,
     NaoEncontrada,
     TemaInvalido,
     TextoInvalido,
@@ -104,7 +105,10 @@ async def listar(
     """
     if tema is not None and salvas:
         raise _invalido("query", "salvas", "use tema ou salvas, não os dois")
-    pagina = await rede.listar(usuaria_id, tema, salvas, depois_de, busca)
+    try:
+        pagina = await rede.listar(usuaria_id, tema, salvas, depois_de, busca)
+    except TextoInvalido as erro:
+        raise _invalido("query", "busca", f"busca: {erro}") from None
     return PaginaDePublicacoesSaida(
         publicacoes=[PublicacaoSaida.de(p) for p in pagina.publicacoes],
         proximo=escrever_cursor(pagina.proxima) if pagina.proxima else None,
@@ -234,6 +238,10 @@ async def comentar(
         return ComentarioSaida.de(await rede.comentar(usuaria_id, publicacao_id, pedido.texto))
     except TextoInvalido as erro:
         raise _invalido("body", "texto", f"texto: {erro}") from None
+    except LimiteDeComentarios:
+        raise _invalido(
+            "body", "texto", "a publicação já tem o máximo de comentários", "limite_de_comentarios"
+        ) from None
     except NaoEncontrada:
         raise _nao_encontrada() from None
 

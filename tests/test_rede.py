@@ -109,6 +109,16 @@ async def test_busca_no_texto_sem_diferenciar_maiusculas(cliente, ana):
     assert [p["texto"] for p in achadas["publicacoes"]] == ["Dica de Negociação salarial"]
 
 
+async def test_busca_ignora_acento_nos_dois_lados(cliente, ana):
+    await publicar(cliente, ana, texto="Quanto pedir de SALÁRIO na proposta?")
+    await publicar(cliente, ana, texto="Dicas de estagio em dados")
+    await publicar(cliente, ana, texto="outra coisa")
+    achou = await feed(cliente, ana, busca="salario")
+    assert [p["texto"] for p in achou["publicacoes"]] == ["Quanto pedir de SALÁRIO na proposta?"]
+    assert len((await feed(cliente, ana, busca="SALÁRIO"))["publicacoes"]) == 1
+    assert len((await feed(cliente, ana, busca="estágio"))["publicacoes"]) == 1
+
+
 async def test_busca_combina_com_tema_e_com_salvas(cliente, ana, bia):
     await publicar(cliente, ana, tema="carreira", texto="estágio em dados")
     trocas = await publicar(cliente, ana, tema="trocas", texto="estágio em software")
@@ -129,6 +139,11 @@ async def test_busca_trata_curinga_como_letra(cliente, ana):
     assert [p["texto"] for p in (await feed(cliente, ana, busca="_"))["publicacoes"]] == [
         "vaga_de_dados"
     ]
+
+
+async def test_busca_com_caractere_de_controle_e_422_e_nao_500(cliente, ana):
+    r = await cliente.get(ROTA, headers=ana, params={"busca": "dados\x00"})
+    assert r.status_code == 422
 
 
 async def test_busca_vazia_traz_tudo_e_longa_demais_e_422(cliente, ana):
@@ -209,6 +224,18 @@ async def test_comentar_listar_e_excluir(cliente, ana, bia):
     assert [c["texto"] for c in (await cliente.get(url, headers=ana)).json()["comentarios"]] == [
         "Obrigada"
     ]
+
+
+async def test_publicacao_cheia_recusa_comentario_com_422(cliente, ana, monkeypatch):
+    monkeypatch.setattr("artemis_backend.application.rede.MAXIMO_DE_COMENTARIOS", 2)
+    criada = await publicar(cliente, ana)
+    url = f"{ROTA}/{criada['id']}/comentarios"
+    for texto in ("um", "dois"):
+        assert (await cliente.post(url, headers=ana, json={"texto": texto})).status_code == 201
+    r = await cliente.post(url, headers=ana, json={"texto": "três"})
+    assert r.status_code == 422
+    assert r.json()["detail"][0]["type"] == "limite_de_comentarios"
+    assert len((await cliente.get(url, headers=ana)).json()["comentarios"]) == 2
 
 
 @pytest.mark.parametrize("corpo", [{"texto": ""}, {"texto": "a" * 501}, {"texto": "oi", "x": 1}])

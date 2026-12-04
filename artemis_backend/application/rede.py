@@ -1,5 +1,6 @@
 """Rede Artemis (backend#47): publicar, listar, curtir, salvar, comentar e excluir o que é dela."""
 
+import asyncio
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -78,7 +79,8 @@ class ServicoRede:
         limpo = normalizar_texto(texto, TAMANHO_DA_PUBLICACAO)
         if tema not in TEMAS:
             raise TemaInvalido(tema)
-        pronta = self._recodificar(imagem) if imagem is not None else None
+        # Pillow decodifica e reduz a imagem: fora do laço de eventos, para não travar as outras.
+        pronta = await asyncio.to_thread(self._recodificar, imagem) if imagem is not None else None
         descricao = normalizar_descricao(descricao) if pronta else None
         return await self._repositorio.criar(
             usuaria_id, uuid.uuid4(), tema, limpo, pronta, descricao
@@ -108,7 +110,9 @@ class ServicoRede:
     ) -> Comentario:
         limpo = normalizar_texto(texto, TAMANHO_DO_COMENTARIO)
         return _existe(
-            await self._repositorio.comentar(usuaria_id, publicacao_id, uuid.uuid4(), limpo)
+            await self._repositorio.comentar(
+                usuaria_id, publicacao_id, uuid.uuid4(), limpo, MAXIMO_DE_COMENTARIOS
+            )
         )
 
     async def excluir_comentario(self, usuaria_id: uuid.UUID, comentario_id: uuid.UUID) -> None:
