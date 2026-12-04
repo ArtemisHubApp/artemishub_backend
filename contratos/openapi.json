@@ -15,6 +15,24 @@
         "title": "CadastroSaida",
         "type": "object"
       },
+      "ConsentimentoDeImpacto": {
+        "properties": {
+          "texto": {
+            "title": "Texto",
+            "type": "string"
+          },
+          "versao": {
+            "title": "Versao",
+            "type": "string"
+          }
+        },
+        "required": [
+          "versao",
+          "texto"
+        ],
+        "title": "ConsentimentoDeImpacto",
+        "type": "object"
+      },
       "ConsentimentoSaida": {
         "properties": {
           "texto": {
@@ -180,6 +198,96 @@
         "title": "CurriculoSaida",
         "type": "object"
       },
+      "DadosDeImpactoSaida": {
+        "properties": {
+          "compartilhado": {
+            "title": "Compartilhado",
+            "type": "boolean"
+          },
+          "consentimento": {
+            "$ref": "#/components/schemas/ConsentimentoDeImpacto"
+          },
+          "consentiu_em": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consentiu Em"
+          },
+          "cor_raca": {
+            "anyOf": [
+              {
+                "enum": [
+                  "branca",
+                  "preta",
+                  "parda",
+                  "amarela",
+                  "indigena",
+                  "nao_informado"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cor Raca"
+          },
+          "faixa_idade": {
+            "anyOf": [
+              {
+                "enum": [
+                  "menos_de_18",
+                  "de_18_a_24",
+                  "de_25_a_34",
+                  "de_35_a_44",
+                  "de_45_a_54",
+                  "55_ou_mais",
+                  "nao_informado"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Faixa Idade"
+          },
+          "genero": {
+            "anyOf": [
+              {
+                "enum": [
+                  "mulher_cis",
+                  "mulher_trans",
+                  "nao_binaria",
+                  "outra",
+                  "nao_informado"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Genero"
+          }
+        },
+        "required": [
+          "compartilhado",
+          "faixa_idade",
+          "cor_raca",
+          "genero",
+          "consentiu_em",
+          "consentimento"
+        ],
+        "title": "DadosDeImpactoSaida",
+        "type": "object"
+      },
       "DetalheDeValidacao": {
         "description": "Sem o valor enviado: o 422 não repete senha, e-mail nem pergunta.",
         "properties": {
@@ -248,6 +356,26 @@
           "codigo"
         ],
         "title": "ErroDeConflito",
+        "type": "object"
+      },
+      "ErroDeConsentimento": {
+        "description": "409: o texto da autorização mudou; a tela relê e pede a autorização de novo.",
+        "properties": {
+          "codigo": {
+            "const": "consentimento_desatualizado",
+            "title": "Codigo",
+            "type": "string"
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          }
+        },
+        "required": [
+          "detail",
+          "codigo"
+        ],
+        "title": "ErroDeConsentimento",
         "type": "object"
       },
       "ErroDeValidacao": {
@@ -492,6 +620,78 @@
         "title": "PedidoDaConversa",
         "type": "object"
       },
+      "PedidoDadosDeImpacto": {
+        "additionalProperties": false,
+        "properties": {
+          "consentimento_versao": {
+            "maxLength": 20,
+            "title": "Consentimento Versao",
+            "type": "string"
+          },
+          "cor_raca": {
+            "anyOf": [
+              {
+                "enum": [
+                  "branca",
+                  "preta",
+                  "parda",
+                  "amarela",
+                  "indigena",
+                  "nao_informado"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cor Raca"
+          },
+          "faixa_idade": {
+            "anyOf": [
+              {
+                "enum": [
+                  "menos_de_18",
+                  "de_18_a_24",
+                  "de_25_a_34",
+                  "de_35_a_44",
+                  "de_45_a_54",
+                  "55_ou_mais",
+                  "nao_informado"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Faixa Idade"
+          },
+          "genero": {
+            "anyOf": [
+              {
+                "enum": [
+                  "mulher_cis",
+                  "mulher_trans",
+                  "nao_binaria",
+                  "outra",
+                  "nao_informado"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Genero"
+          }
+        },
+        "required": [
+          "consentimento_versao"
+        ],
+        "title": "PedidoDadosDeImpacto",
+        "type": "object"
+      },
       "PedidoLogin": {
         "properties": {
           "email": {
@@ -527,6 +727,172 @@
         "title": "PedidoNome",
         "type": "object"
       },
+      "PedidoPerfil": {
+        "additionalProperties": false,
+        "description": "O perfil inteiro; campo ausente vira vazio. `onboarding` nulo mantém o guardado.",
+        "properties": {
+          "alvo": {
+            "anyOf": [
+              {
+                "enum": [
+                  "oportunidade",
+                  "valor",
+                  "proximo_passo"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alvo"
+          },
+          "areas": {
+            "items": {
+              "enum": [
+                "software",
+                "dados_ia",
+                "infra_seguranca",
+                "produto_design",
+                "engenharias",
+                "ciencias",
+                "saude_bio",
+                "descobrindo"
+              ],
+              "type": "string"
+            },
+            "maxItems": 3,
+            "title": "Areas",
+            "type": "array"
+          },
+          "cargo": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cargo"
+          },
+          "experiencia": {
+            "anyOf": [
+              {
+                "enum": [
+                  "nenhuma",
+                  "menos_de_1",
+                  "de_1_a_3",
+                  "de_3_a_6",
+                  "de_6_a_10",
+                  "mais_de_10"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Experiencia"
+          },
+          "formacao": {
+            "anyOf": [
+              {
+                "enum": [
+                  "medio",
+                  "tecnico",
+                  "graduacao_andamento",
+                  "graduacao",
+                  "especializacao",
+                  "mestrado",
+                  "doutorado"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Formacao"
+          },
+          "onboarding": {
+            "anyOf": [
+              {
+                "enum": [
+                  "dispensado",
+                  "concluido"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Onboarding"
+          },
+          "situacao": {
+            "items": {
+              "enum": [
+                "estudo",
+                "clt",
+                "autonoma_pj",
+                "estagio",
+                "procurando",
+                "empreendedora",
+                "transicao"
+              ],
+              "type": "string"
+            },
+            "maxItems": 7,
+            "title": "Situacao",
+            "type": "array"
+          },
+          "uf": {
+            "anyOf": [
+              {
+                "enum": [
+                  "AC",
+                  "AL",
+                  "AP",
+                  "AM",
+                  "BA",
+                  "CE",
+                  "DF",
+                  "ES",
+                  "GO",
+                  "MA",
+                  "MT",
+                  "MS",
+                  "MG",
+                  "PA",
+                  "PB",
+                  "PR",
+                  "PE",
+                  "PI",
+                  "RJ",
+                  "RN",
+                  "RS",
+                  "RO",
+                  "RR",
+                  "SC",
+                  "SP",
+                  "SE",
+                  "TO",
+                  "EX"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uf"
+          }
+        },
+        "title": "PedidoPerfil",
+        "type": "object"
+      },
       "PedidoPergunta": {
         "properties": {
           "pergunta": {
@@ -539,6 +905,190 @@
           "pergunta"
         ],
         "title": "PedidoPergunta",
+        "type": "object"
+      },
+      "PerfilSaida": {
+        "properties": {
+          "alvo": {
+            "anyOf": [
+              {
+                "enum": [
+                  "oportunidade",
+                  "valor",
+                  "proximo_passo"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alvo"
+          },
+          "areas": {
+            "items": {
+              "enum": [
+                "software",
+                "dados_ia",
+                "infra_seguranca",
+                "produto_design",
+                "engenharias",
+                "ciencias",
+                "saude_bio",
+                "descobrindo"
+              ],
+              "type": "string"
+            },
+            "title": "Areas",
+            "type": "array"
+          },
+          "atualizado_em": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Atualizado Em"
+          },
+          "cargo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cargo"
+          },
+          "experiencia": {
+            "anyOf": [
+              {
+                "enum": [
+                  "nenhuma",
+                  "menos_de_1",
+                  "de_1_a_3",
+                  "de_3_a_6",
+                  "de_6_a_10",
+                  "mais_de_10"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Experiencia"
+          },
+          "formacao": {
+            "anyOf": [
+              {
+                "enum": [
+                  "medio",
+                  "tecnico",
+                  "graduacao_andamento",
+                  "graduacao",
+                  "especializacao",
+                  "mestrado",
+                  "doutorado"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Formacao"
+          },
+          "onboarding": {
+            "anyOf": [
+              {
+                "enum": [
+                  "dispensado",
+                  "concluido"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Onboarding"
+          },
+          "situacao": {
+            "items": {
+              "enum": [
+                "estudo",
+                "clt",
+                "autonoma_pj",
+                "estagio",
+                "procurando",
+                "empreendedora",
+                "transicao"
+              ],
+              "type": "string"
+            },
+            "title": "Situacao",
+            "type": "array"
+          },
+          "uf": {
+            "anyOf": [
+              {
+                "enum": [
+                  "AC",
+                  "AL",
+                  "AP",
+                  "AM",
+                  "BA",
+                  "CE",
+                  "DF",
+                  "ES",
+                  "GO",
+                  "MA",
+                  "MT",
+                  "MS",
+                  "MG",
+                  "PA",
+                  "PB",
+                  "PR",
+                  "PE",
+                  "PI",
+                  "RJ",
+                  "RN",
+                  "RS",
+                  "RO",
+                  "RR",
+                  "SC",
+                  "SP",
+                  "SE",
+                  "TO",
+                  "EX"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uf"
+          }
+        },
+        "required": [
+          "situacao",
+          "formacao",
+          "areas",
+          "cargo",
+          "experiencia",
+          "uf",
+          "alvo",
+          "onboarding",
+          "atualizado_em"
+        ],
+        "title": "PerfilSaida",
         "type": "object"
       },
       "PerguntaRespondidaSaida": {
@@ -1883,6 +2433,374 @@
         "summary": "Ler",
         "tags": [
           "curriculo"
+        ]
+      }
+    },
+    "/v1/dados-de-impacto": {
+      "delete": {
+        "description": "Apagar é retirar o consentimento.",
+        "operationId": "apagar_v1_dados_de_impacto_delete",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Sem sessão válida"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Origem não permitida"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Banco indisponível"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Apagar",
+        "tags": [
+          "perfil"
+        ]
+      },
+      "get": {
+        "description": "O que ela compartilhou (ou nada) e o texto vigente da autorização.",
+        "operationId": "ver_v1_dados_de_impacto_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DadosDeImpactoSaida"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Sem sessão válida"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Banco indisponível"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Ver",
+        "tags": [
+          "perfil"
+        ]
+      },
+      "put": {
+        "description": "Grava com o consentimento; fica fora do perfil e nunca vai aos agents.",
+        "operationId": "compartilhar_v1_dados_de_impacto_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDadosDeImpacto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DadosDeImpactoSaida"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Sem sessão válida"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Origem não permitida"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeConsentimento"
+                }
+              }
+            },
+            "description": "O texto da autorização mudou"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeValidacao"
+                }
+              }
+            },
+            "description": "Pedido inválido"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Banco indisponível"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Compartilhar",
+        "tags": [
+          "perfil"
+        ]
+      }
+    },
+    "/v1/perfil": {
+      "delete": {
+        "description": "Apaga as respostas e marca o onboarding como concluído, para ele não voltar.",
+        "operationId": "apagar_v1_perfil_delete",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Sem sessão válida"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Origem não permitida"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Banco indisponível"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Apagar",
+        "tags": [
+          "perfil"
+        ]
+      },
+      "get": {
+        "description": "Sem perfil guardado, tudo vazio e `onboarding` nulo: ela ainda não viu o onboarding.",
+        "operationId": "ver_v1_perfil_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PerfilSaida"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Sem sessão válida"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Banco indisponível"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Ver",
+        "tags": [
+          "perfil"
+        ]
+      },
+      "put": {
+        "description": "Substitui as respostas. `onboarding` só avança (nulo, dispensado, concluído).",
+        "operationId": "salvar_v1_perfil_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoPerfil"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PerfilSaida"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Sem sessão válida"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Origem não permitida"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeValidacao"
+                }
+              }
+            },
+            "description": "Pedido inválido"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Banco indisponível"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Salvar",
+        "tags": [
+          "perfil"
         ]
       }
     }

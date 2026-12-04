@@ -125,6 +125,19 @@ docker build -f leitor.Dockerfile -t artemis-leitor .
 docker run --rm -e ARTEMIS_LEITOR_TOKEN=<o mesmo do .env> -p 127.0.0.1:8002:8000 artemis-leitor
 ```
 
+### Perfil e dados de impacto (onboarding)
+
+| Rota | O que faz |
+|---|---|
+| `GET /v1/perfil` | O perfil: `situacao` e `areas` (listas), `formacao`, `cargo`, `experiencia`, `uf`, `alvo`, `onboarding` e `atualizado_em`. Sem perfil, tudo nulo ou vazio (nunca 404); `onboarding: null` quer dizer que ela ainda não viu o fluxo |
+| `PUT /v1/perfil` | O perfil inteiro (campo ausente vira nulo ou vazio). 422 para código fora da lista, área repetida ou mais de 3, cargo vazio de controle ou acima de 80 caracteres. `onboarding` nunca volta atrás (nulo → `dispensado` → `concluido`): mandar um valor anterior mantém o guardado |
+| `DELETE /v1/perfil` | Apaga as respostas e deixa `onboarding: "concluido"`, para o fluxo não voltar |
+| `GET /v1/dados-de-impacto` | `{compartilhado, faixa_idade, cor_raca, genero, consentiu_em, consentimento: {versao, texto}}`; a tela mostra o texto vigente |
+| `PUT /v1/dados-de-impacto` | `{faixa_idade, cor_raca, genero, consentimento_versao}`. 422 se os três vierem nulos; 409 `consentimento_desatualizado` se a versão não for a vigente (o texto mudou: releia e peça de novo) |
+| `DELETE /v1/dados-de-impacto` | Apaga (retira o consentimento) |
+
+Os códigos de cada campo estão no [desenho](docs/superpowers/specs/2026-12-03-perfil-e-dados-de-impacto-design.md) e em `domain/perfil.py` e `domain/impacto.py`. Os dados de impacto (idade, cor ou raça, gênero) ficam numa tabela separada do perfil, com consentimento próprio, e nunca vão para os agents nem para logs ([ADR-016](https://artemishubapp.github.io/artemishub_docs/adr/016-perfil-e-dados-de-impacto/)).
+
 ### Agentes simulados e OpenAPI, para o frontend
 
 Para desenvolver sem o serviço real, ponha no `.env` `ARTEMIS_AGENTS_URL=http://127.0.0.1:8001` e qualquer valor em `ARTEMIS_AGENTS_TOKEN`, e rode em dois terminais:

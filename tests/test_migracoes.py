@@ -1,4 +1,5 @@
 import asyncio
+import re
 import uuid
 from datetime import UTC, datetime
 
@@ -40,7 +41,14 @@ async def test_migracao_sobe_desce_e_bate_com_os_modelos(criar_banco_vazio):
     alembic = config_alembic(url)
 
     await asyncio.to_thread(command.upgrade, alembic, "head")
-    assert await nomes_de_tabelas(url) == {"usuarias", "conversas", "mensagens", "curriculos"}
+    assert await nomes_de_tabelas(url) == {
+        "usuarias",
+        "conversas",
+        "mensagens",
+        "curriculos",
+        "perfis",
+        "dados_de_impacto",
+    }
 
     await asyncio.to_thread(command.downgrade, alembic, "base")
     assert await nomes_de_tabelas(url) == set()
@@ -173,3 +181,41 @@ async def test_migracao_do_nome_da_nome_provisorio_as_contas_existentes(criar_ba
 
     await asyncio.to_thread(command.downgrade, alembic, "0003")
     assert "nome" not in await colunas_de_usuarias(url)
+
+
+async def checks_da_tabela(url: str, tabela: str) -> str:
+    motor = create_async_engine(url)
+    async with motor.connect() as conexao:
+        linhas = await conexao.execute(
+            text(
+                "SELECT pg_get_constraintdef(oid) FROM pg_constraint "
+                "WHERE conrelid = CAST(:t AS regclass) AND contype = 'c'"
+            ),
+            {"t": tabela},
+        )
+        definicoes = " ".join(linha[0] for linha in linhas)
+    await motor.dispose()
+    return definicoes
+
+
+async def test_checks_do_perfil_e_do_impacto_batem_com_o_dominio(criar_banco_vazio):
+    from artemis_backend.domain import impacto, perfil
+
+    url = await criar_banco_vazio()
+    await asyncio.to_thread(command.upgrade, config_alembic(url), "head")
+    checks_perfil = await checks_da_tabela(url, "perfis")
+    checks_impacto = await checks_da_tabela(url, "dados_de_impacto")
+    literais = set(re.findall(r"'([^']+)'", checks_perfil))
+    esperados = {
+        *perfil.SITUACOES,
+        *perfil.FORMACOES,
+        *perfil.AREAS,
+        *perfil.EXPERIENCIAS,
+        *perfil.UFS,
+        *perfil.ALVOS,
+        *perfil.ESTADOS_DO_ONBOARDING,
+    }
+    assert esperados <= literais
+    assert literais - esperados <= {"{}"}
+    literais_impacto = set(re.findall(r"'([^']+)'", checks_impacto))
+    assert literais_impacto == {*impacto.FAIXAS_DE_IDADE, *impacto.CORES_OU_RACAS, *impacto.GENEROS}
