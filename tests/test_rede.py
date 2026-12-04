@@ -102,6 +102,42 @@ async def test_salvas_so_de_quem_pede(cliente, ana, bia):
     assert (await feed(cliente, bia, salvas="true"))["publicacoes"] == []
 
 
+async def test_busca_no_texto_sem_diferenciar_maiusculas(cliente, ana):
+    await publicar(cliente, ana, texto="Dica de Negociação salarial")
+    await publicar(cliente, ana, texto="sobre estágio")
+    achadas = await feed(cliente, ana, busca="  negociação ")
+    assert [p["texto"] for p in achadas["publicacoes"]] == ["Dica de Negociação salarial"]
+
+
+async def test_busca_combina_com_tema_e_com_salvas(cliente, ana, bia):
+    await publicar(cliente, ana, tema="carreira", texto="estágio em dados")
+    trocas = await publicar(cliente, ana, tema="trocas", texto="estágio em software")
+    await cliente.put(f"{ROTA}/{trocas['id']}/salva", headers=bia)
+    so_trocas = await feed(cliente, ana, tema="trocas", busca="estágio")
+    assert [p["texto"] for p in so_trocas["publicacoes"]] == ["estágio em software"]
+    salvas = await feed(cliente, bia, salvas="true", busca="estágio")
+    assert [p["id"] for p in salvas["publicacoes"]] == [trocas["id"]]
+
+
+async def test_busca_trata_curinga_como_letra(cliente, ana):
+    await publicar(cliente, ana, texto="100% remoto")
+    await publicar(cliente, ana, texto="vaga_de_dados")
+    await publicar(cliente, ana, texto="outra coisa")
+    assert [p["texto"] for p in (await feed(cliente, ana, busca="%"))["publicacoes"]] == [
+        "100% remoto"
+    ]
+    assert [p["texto"] for p in (await feed(cliente, ana, busca="_"))["publicacoes"]] == [
+        "vaga_de_dados"
+    ]
+
+
+async def test_busca_vazia_traz_tudo_e_longa_demais_e_422(cliente, ana):
+    await publicar(cliente, ana)
+    assert len((await feed(cliente, ana, busca="   "))["publicacoes"]) == 1
+    r = await cliente.get(ROTA, headers=ana, params={"busca": "a" * 101})
+    assert r.status_code == 422
+
+
 async def test_tema_com_salvas_e_422(cliente, ana):
     r = await cliente.get(ROTA, headers=ana, params={"tema": "trocas", "salvas": "true"})
     assert r.status_code == 422

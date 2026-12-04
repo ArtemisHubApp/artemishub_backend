@@ -27,7 +27,12 @@ from artemis_backend.adapters.esquemas_rede import (
 from artemis_backend.adapters.imagem_da_rede import LIMITE_DE_BYTES, ImagemRecusada
 from artemis_backend.application.rede import ServicoRede
 from artemis_backend.domain.conversa import PosicaoNaLista
-from artemis_backend.domain.rede import NaoEncontrada, TemaInvalido, TextoInvalido
+from artemis_backend.domain.rede import (
+    TAMANHO_DA_BUSCA,
+    NaoEncontrada,
+    TemaInvalido,
+    TextoInvalido,
+)
 from artemis_backend.domain.usuaria import TokenInvalido
 
 roteador = APIRouter(prefix="/v1/rede", tags=["rede"])
@@ -91,11 +96,15 @@ async def listar(
     depois_de: Posicao,
     tema: Tema | None = None,
     salvas: Annotated[bool, Query()] = False,
+    busca: Annotated[str | None, Query(max_length=TAMANHO_DA_BUSCA)] = None,
 ) -> PaginaDePublicacoesSaida:
-    """20 por página, mais recentes primeiro. `salvas` traz só as salvas por ela; sem `tema`."""
+    """20 por página, mais recentes primeiro. `salvas` traz só as salvas por ela; sem `tema`.
+
+    `busca` procura no texto, sem diferenciar maiúsculas, e combina com `tema` ou `salvas`.
+    """
     if tema is not None and salvas:
         raise _invalido("query", "salvas", "use tema ou salvas, não os dois")
-    pagina = await rede.listar(usuaria_id, tema, salvas, depois_de)
+    pagina = await rede.listar(usuaria_id, tema, salvas, depois_de, busca)
     return PaginaDePublicacoesSaida(
         publicacoes=[PublicacaoSaida.de(p) for p in pagina.publicacoes],
         proximo=escrever_cursor(pagina.proxima) if pagina.proxima else None,

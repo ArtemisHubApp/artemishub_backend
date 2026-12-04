@@ -90,6 +90,11 @@ def _publicacao(linha, usuaria_id: uuid.UUID) -> Publicacao:
     )
 
 
+def _literal(busca: str) -> str:
+    """% e _ que ela digitou são letras, não curingas do LIKE."""
+    return busca.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
 class RepositorioRedeSql:
     def __init__(self, sessoes: async_sessionmaker[AsyncSession]) -> None:
         self._sessoes = sessoes
@@ -107,12 +112,17 @@ class RepositorioRedeSql:
         salvas: bool,
         limite: int,
         depois_de: PosicaoNaLista | None,
+        busca: str | None = None,
     ) -> list[Publicacao]:
         consulta = _consulta(usuaria_id).order_by(*(c.desc() for c in _ORDEM)).limit(limite)
         if tema is not None:
             consulta = consulta.where(LinhaPublicacao.tema == tema)
         if salvas:
             consulta = consulta.where(_dela(SalvaDaRede, usuaria_id))
+        if busca is not None:
+            consulta = consulta.where(
+                LinhaPublicacao.texto.ilike(f"%{_literal(busca)}%", escape="\\")
+            )
         if depois_de is not None:
             _, criada_em, id_ = astuple(depois_de)
             consulta = consulta.where(tuple_(*_ORDEM) < (criada_em, id_))

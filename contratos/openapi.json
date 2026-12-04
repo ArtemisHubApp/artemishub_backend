@@ -3688,7 +3688,7 @@
     },
     "/v1/rede/publicacoes": {
       "get": {
-        "description": "20 por página, mais recentes primeiro. `salvas` traz só as salvas por ela; sem `tema`.",
+        "description": "20 por página, mais recentes primeiro. `salvas` traz só as salvas por ela; sem `tema`.\n\n`busca` procura no texto, sem diferenciar maiúsculas, e combina com `tema` ou `salvas`.",
         "operationId": "listar_v1_rede_publicacoes_get",
         "parameters": [
           {
@@ -3720,6 +3720,23 @@
               "default": false,
               "title": "Salvas",
               "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "busca",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Busca"
             }
           },
           {

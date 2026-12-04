@@ -18,6 +18,7 @@ from artemis_backend.domain.rede import (
     NaoEncontrada,
     Publicacao,
     TemaInvalido,
+    normalizar_busca,
     normalizar_descricao,
     normalizar_texto,
 )
@@ -53,11 +54,14 @@ class ServicoRede:
         tema: str | None,
         salvas: bool,
         depois_de: PosicaoNaLista | None,
+        busca: str | None = None,
     ) -> PaginaDePublicacoes:
         if tema is not None and tema not in TEMAS:
             raise TemaInvalido(tema)
         # Uma a mais só para saber se há próxima página.
-        linhas = await self._repositorio.listar(usuaria_id, tema, salvas, POR_PAGINA + 1, depois_de)
+        linhas = await self._repositorio.listar(
+            usuaria_id, tema, salvas, POR_PAGINA + 1, depois_de, normalizar_busca(busca)
+        )
         pagina = linhas[:POR_PAGINA]
         proxima = posicao(pagina[-1]) if len(linhas) > POR_PAGINA else None
         return PaginaDePublicacoes(pagina, proxima)

@@ -12,6 +12,7 @@ TEMAS = ("carreira", "trocas", "mentoria")
 TAMANHO_DA_PUBLICACAO = 1000
 TAMANHO_DO_COMENTARIO = 500
 TAMANHO_DA_DESCRICAO = 300
+TAMANHO_DA_BUSCA = 100
 POR_PAGINA = 20
 MAXIMO_DE_COMENTARIOS = 200
 
@@ -54,6 +55,13 @@ def normalizar_descricao(texto: str | None) -> str | None:
     if texto is None or not texto.strip():
         return None
     return normalizar_texto(texto, TAMANHO_DA_DESCRICAO)
+
+
+def normalizar_busca(texto: str | None) -> str | None:
+    """Busca é opcional: só espaços vira None. O tamanho é conferido na rota."""
+    if texto is None or not texto.strip():
+        return None
+    return texto.strip()
 
 
 class TemaInvalido(ValueError):

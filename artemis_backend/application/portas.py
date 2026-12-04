@@ -189,8 +189,9 @@ class RepositorioRede(Protocol):
         salvas: bool,
         limite: int,
         depois_de: PosicaoNaLista | None,
+        busca: str | None = None,
     ) -> list[Publicacao]:
-        """Mais recentes primeiro, com desempate pelo id."""
+        """Mais recentes primeiro, com desempate pelo id. `busca` procura no texto, sem curingas."""
 
     async def criar(
         self,
