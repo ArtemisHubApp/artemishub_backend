@@ -27,6 +27,7 @@ from artemis_backend.adapters.rotas_impacto import roteador as rotas_impacto
 from artemis_backend.adapters.rotas_mercado import roteador as rotas_mercado
 from artemis_backend.adapters.rotas_perfil import roteador as rotas_perfil
 from artemis_backend.adapters.rotas_perguntas import roteador as rotas_perguntas
+from artemis_backend.adapters.rotas_plano import roteador as rotas_plano
 from artemis_backend.adapters.rotas_rede import roteador as rotas_rede
 from artemis_backend.adapters.seguranca import EmissorJwt, HasherArgon2, RelogioDoSistema
 from artemis_backend.adapters.sem_cache import SemCache
@@ -108,6 +109,7 @@ def criar_app(
     app.include_router(rotas_perguntas)
     app.include_router(rotas_conta)
     app.include_router(rotas_perfil)
+    app.include_router(rotas_plano)
     app.include_router(rotas_impacto)
     app.include_router(rotas_mercado)
     app.include_router(rotas_rede)

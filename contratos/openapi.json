@@ -487,6 +487,56 @@
         "title": "ErroDeValidacao",
         "type": "object"
       },
+      "EtapaSaida": {
+        "properties": {
+          "alvo": {
+            "enum": [
+              "oportunidade",
+              "valor",
+              "proximo_passo"
+            ],
+            "title": "Alvo",
+            "type": "string"
+          },
+          "atualizado_em": {
+            "format": "date-time",
+            "title": "Atualizado Em",
+            "type": "string"
+          },
+          "estado": {
+            "enum": [
+              "nao_iniciada",
+              "em_andamento",
+              "concluida"
+            ],
+            "title": "Estado",
+            "type": "string"
+          },
+          "etapa": {
+            "enum": [
+              "curriculo",
+              "bolsas",
+              "candidatura",
+              "faixa",
+              "argumentos",
+              "treino",
+              "destino",
+              "caminhos",
+              "primeiro_passo"
+            ],
+            "title": "Etapa",
+            "type": "string"
+          }
+        },
+        "required": [
+          "alvo",
+          "etapa",
+          "estado",
+          "atualizado_em"
+        ],
+        "title": "EtapaSaida",
+        "type": "object"
+      },
       "FaixaSaida": {
         "properties": {
           "ano": {
@@ -1052,6 +1102,25 @@
         "title": "PedidoDadosDeImpacto",
         "type": "object"
       },
+      "PedidoEtapa": {
+        "additionalProperties": false,
+        "properties": {
+          "estado": {
+            "enum": [
+              "nao_iniciada",
+              "em_andamento",
+              "concluida"
+            ],
+            "title": "Estado",
+            "type": "string"
+          }
+        },
+        "required": [
+          "estado"
+        ],
+        "title": "PedidoEtapa",
+        "type": "object"
+      },
       "PedidoLogin": {
         "properties": {
           "email": {
@@ -1465,6 +1534,23 @@
           "resposta"
         ],
         "title": "PerguntaRespondidaSaida",
+        "type": "object"
+      },
+      "PlanoSaida": {
+        "description": "Só as etapas com linha guardada; as que faltam valem `nao_iniciada`.",
+        "properties": {
+          "etapas": {
+            "items": {
+              "$ref": "#/components/schemas/EtapaSaida"
+            },
+            "title": "Etapas",
+            "type": "array"
+          }
+        },
+        "required": [
+          "etapas"
+        ],
+        "title": "PlanoSaida",
         "type": "object"
       },
       "PorSexo": {
@@ -3515,6 +3601,172 @@
         "summary": "Salvar",
         "tags": [
           "perfil"
+        ]
+      }
+    },
+    "/v1/plano": {
+      "get": {
+        "description": "Só as etapas com estado guardado; etapa ausente vale `nao_iniciada`.",
+        "operationId": "ver_v1_plano_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanoSaida"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Sem sessão válida"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Banco indisponível"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Ver",
+        "tags": [
+          "plano"
+        ]
+      }
+    },
+    "/v1/plano/{alvo}/{etapa}": {
+      "put": {
+        "description": "Grava o estado de uma etapa; a etapa tem de ser do alvo (senão 422).",
+        "operationId": "mudar_v1_plano__alvo___etapa__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "alvo",
+            "required": true,
+            "schema": {
+              "enum": [
+                "oportunidade",
+                "valor",
+                "proximo_passo"
+              ],
+              "title": "Alvo",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "etapa",
+            "required": true,
+            "schema": {
+              "enum": [
+                "curriculo",
+                "bolsas",
+                "candidatura",
+                "faixa",
+                "argumentos",
+                "treino",
+                "destino",
+                "caminhos",
+                "primeiro_passo"
+              ],
+              "title": "Etapa",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoEtapa"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EtapaSaida"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Sem sessão válida"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Origem não permitida"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeValidacao"
+                }
+              }
+            },
+            "description": "Pedido inválido"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Banco indisponível"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Mudar",
+        "tags": [
+          "plano"
         ]
       }
     },
