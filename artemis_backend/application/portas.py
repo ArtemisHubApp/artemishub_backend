@@ -15,6 +15,7 @@ from artemis_backend.domain.conversa import (
 from artemis_backend.domain.curriculo import Curriculo, LeituraDeCurriculo, Origem, TipoDeArquivo
 from artemis_backend.domain.impacto import DadosDeImpacto
 from artemis_backend.domain.perfil import Perfil
+from artemis_backend.domain.rede import Comentario, Curtidas, ImagemPronta, Publicacao
 
 
 class AgentesIndisponiveis(Exception):
@@ -173,3 +174,61 @@ class Mercado(Protocol):
     async def ocupacoes(self, termo: str) -> Any: ...
 
     async def faixa(self, cbo_familia: str, uf: str) -> Any: ...
+
+
+class RepositorioRede(Protocol):
+    """Rede Artemis. `minha`, `curtida` e `salva` são do ponto de vista de `usuaria_id`.
+
+    None (ou False) quando a publicação não existe, ou quando é de outra e só a dona pode mexer.
+    """
+
+    async def listar(
+        self,
+        usuaria_id: uuid.UUID,
+        tema: str | None,
+        salvas: bool,
+        limite: int,
+        depois_de: PosicaoNaLista | None,
+        busca: str | None = None,
+    ) -> list[Publicacao]:
+        """Mais recentes primeiro, com desempate pelo id. `busca` procura no texto, sem curingas."""
+
+    async def criar(
+        self,
+        usuaria_id: uuid.UUID,
+        publicacao_id: uuid.UUID,
+        tema: str,
+        texto: str,
+        imagem: ImagemPronta | None,
+        descricao: str | None,
+    ) -> Publicacao:
+        """Levanta TokenInvalido se a conta sumiu no meio."""
+
+    async def excluir(self, usuaria_id: uuid.UUID, publicacao_id: uuid.UUID) -> bool: ...
+
+    async def curtir(
+        self, usuaria_id: uuid.UUID, publicacao_id: uuid.UUID, ligar: bool
+    ) -> Curtidas | None: ...
+
+    async def salvar(
+        self, usuaria_id: uuid.UUID, publicacao_id: uuid.UUID, ligar: bool
+    ) -> bool | None: ...
+
+    async def comentarios(
+        self, usuaria_id: uuid.UUID, publicacao_id: uuid.UUID, limite: int
+    ) -> list[Comentario] | None:
+        """Mais antigos primeiro."""
+
+    async def comentar(
+        self,
+        usuaria_id: uuid.UUID,
+        publicacao_id: uuid.UUID,
+        comentario_id: uuid.UUID,
+        texto: str,
+        limite: int,
+    ) -> Comentario | None:
+        """Levanta LimiteDeComentarios quando a publicação já tem `limite`."""
+
+    async def excluir_comentario(self, usuaria_id: uuid.UUID, comentario_id: uuid.UUID) -> bool: ...
+
+    async def imagem(self, publicacao_id: uuid.UUID) -> bytes | None: ...
