@@ -40,6 +40,19 @@ def test_simulador_segue_o_contrato(url, pergunta):
     assert r.json()["resposta"].startswith("[SIMULADO]")
 
 
+def test_agentes_simulados_aceitam_e_devolvem_os_campos_novos(url):
+    lembranca = {**LEMBRANCA, "pergunta_pendente": "cargo_uf", "salario_informado": 5000}
+    r = httpx.post(
+        url + ROTA, json=pedido("oi", lembranca=lembranca), headers=AUTORIZADA, trust_env=False
+    )
+    assert r.status_code == 200
+    corpo = perguntar(url, "pede a #lembranca").json()
+    devolvida = corpo["lembranca"]
+    assert validador("resposta").is_valid(corpo)
+    assert devolvida["pergunta_pendente"] == "uf" and devolvida["salario_informado"] > 0
+    assert perguntar(url, "oi").json()["lembranca"] is None
+
+
 def test_texto_tem_fonte_ficticia_e_nenhum_numero(url):
     texto = perguntar(url, "quanto ganha uma dev?").json()["resposta"]
     assert "[FONTE 1]" in texto

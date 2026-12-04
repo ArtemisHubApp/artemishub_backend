@@ -26,7 +26,7 @@ flowchart LR
 
 ## 🧰 Stack
 
-Python 3.12, [uv](https://docs.astral.sh/uv/), FastAPI, SQLAlchemy 2 (async) com asyncpg, Alembic e Postgres 16. Testes com pytest e testcontainers. O código segue camadas `domain`, `application` e `adapters`, com as dependências apontando para dentro. As decisões ficam como ADR no [artemishub_docs](https://github.com/ArtemisHubApp/artemishub_docs).
+Python 3.12, [uv](https://docs.astral.sh/uv/), FastAPI, SQLAlchemy 2 (async) com asyncpg, Alembic e Postgres 16. Pillow para recodificar as imagens da Rede. Testes com pytest e testcontainers. O código segue camadas `domain`, `application` e `adapters`, com as dependências apontando para dentro. As decisões ficam como ADR no [artemishub_docs](https://github.com/ArtemisHubApp/artemishub_docs).
 
 ## ▶️ Como executar
 
@@ -125,6 +125,54 @@ docker build -f leitor.Dockerfile -t artemis-leitor .
 docker run --rm -e ARTEMIS_LEITOR_TOKEN=<o mesmo do .env> -p 127.0.0.1:8002:8000 artemis-leitor
 ```
 
+### Salários & Mercado
+
+Faixa salarial da RAIS 2025 para a tela Salários & Mercado. As rotas exigem sessão e repassam a consulta aos agents (`ARTEMIS_AGENTS_URL`, mesmo token), pelo contrato [contratos/mercado.v1.schema.json](contratos/mercado.v1.schema.json), cópia do que está no `artemishub_agents`. Nada é gravado, e o salário da usuária não passa por aqui: a comparação acontece no app.
+
+| Rota | O que faz |
+|---|---|
+| `GET /v1/mercado/ocupacoes?termo=` | Até 5 ocupações da CBO parecidas com o termo (2 a 60 caracteres), com a família usada na faixa |
+| `GET /v1/mercado/faixa?cbo_familia=&uf=` | P25, mediana e P75 por sexo (`todos`, `feminino`, `masculino`; recorte com menos de 30 vínculos fica nulo), a UF usada (cai para `BR` quando a UF tem poucos vínculos), a fonte e os avisos. 422 para família fora de 4 dígitos ou UF fora da lista; 503 com `Retry-After` se os agents não responderem em 10 s ou responderem fora do contrato |
+
+### Perfil e dados de impacto (onboarding)
+
+| Rota | O que faz |
+|---|---|
+| `GET /v1/perfil` | O perfil: `situacao` e `areas` (listas), `formacao`, `cargo`, `experiencia`, `uf`, `alvo`, `onboarding` e `atualizado_em`. Sem perfil, tudo nulo ou vazio (nunca 404); `onboarding: null` quer dizer que ela ainda não viu o fluxo |
+| `PUT /v1/perfil` | O perfil inteiro (campo ausente vira nulo ou vazio). 422 para código fora da lista, área repetida ou mais de 3, cargo vazio de controle ou acima de 80 caracteres. `onboarding` nunca volta atrás (nulo → `dispensado` → `concluido`): mandar um valor anterior mantém o guardado |
+| `DELETE /v1/perfil` | Apaga as respostas e deixa `onboarding: "concluido"`, para o fluxo não voltar |
+| `GET /v1/dados-de-impacto` | `{compartilhado, faixa_idade, cor_raca, genero, consentiu_em, consentimento: {versao, texto}}`; a tela mostra o texto vigente |
+| `PUT /v1/dados-de-impacto` | `{faixa_idade, cor_raca, genero, consentimento_versao}`. 422 se os três vierem nulos; 409 `consentimento_desatualizado` se a versão não for a vigente (o texto mudou: releia e peça de novo) |
+| `DELETE /v1/dados-de-impacto` | Apaga (retira o consentimento) |
+
+Os códigos de cada campo estão no [desenho](docs/superpowers/specs/2026-12-03-perfil-e-dados-de-impacto-design.md) e em `domain/perfil.py` e `domain/impacto.py`. Os dados de impacto (idade, cor ou raça, gênero) ficam numa tabela separada do perfil, com consentimento próprio, e nunca vão para os agents nem para logs ([ADR-016](https://artemishubapp.github.io/artemishub_docs/adr/016-perfil-e-dados-de-impacto/)).
+
+### Rede Artemis
+
+O espaço de troca entre as usuárias: publicação com texto (até 1000 caracteres), tema (`carreira`, `trocas` ou `mentoria`) e uma imagem opcional, mais curtidas, salvas e comentários (até 500 caracteres). Tudo fica no Postgres do backend e é apagado em cascata com a conta. Nada da Rede vai aos agents, ao Langfuse nem aos logs. A autora aparece só pelo apelido (o nome da conta) e pela primeira área do perfil, nunca por e-mail, cargo ou UF.
+
+| Rota | O que faz |
+|---|---|
+| `GET /v1/rede/publicacoes?tema=&salvas=&busca=&cursor=` | 20 por página, mais recentes primeiro, com `proximo` para a página seguinte. `salvas=true` traz só as salvas por ela (não combina com `tema`: 422). `busca` (até 100 caracteres) procura no texto, sem diferenciar maiúsculas nem acentos (`salario` acha `Salário`, pela extensão `unaccent`), e combina com `tema` ou `salvas`; caractere de controle: 422 |
+| `POST /v1/rede/publicacoes` | `multipart/form-data` com `texto`, `tema`, `imagem` (opcional) e `descricao_da_imagem` (opcional, até 300). 422 com `detail` dizendo o campo e o motivo, por exemplo `imagem: tamanho` |
+| `DELETE /v1/rede/publicacoes/{id}` | Exclui a dela, com os comentários, curtidas e salvas. A de outra responde 404, igual a não existir |
+| `PUT` e `DELETE /v1/rede/publicacoes/{id}/curtida` | `{curtidas, curtida}`; curtir duas vezes conta uma |
+| `PUT` e `DELETE /v1/rede/publicacoes/{id}/salva` | `{salva}` |
+| `GET` e `POST /v1/rede/publicacoes/{id}/comentarios` | Os comentários, mais antigos primeiro (até 200); comentar com `{"texto": ...}`. Com 200 comentários, a publicação recusa mais um (422, `limite_de_comentarios`) |
+| `DELETE /v1/rede/comentarios/{id}` | Exclui o comentário dela; o de outra responde 404 |
+| `GET /v1/rede/imagens/{id}` | A imagem, sempre `image/webp`, com `X-Content-Type-Options: nosniff` |
+
+**Imagem.** PNG, JPEG ou WebP, conferidos pelos primeiros bytes (a extensão não vale), até 5 MB e 25 milhões de pixels. O backend aplica a rotação do EXIF, reduz o lado maior para 2000 px e guarda só a imagem recodificada em WebP, sem metadados (GPS, câmera, data). O arquivo enviado é lido só em memória e nunca é guardado. O texto volta como foi escrito: quem mostra escapa o HTML. Moderação, denúncia e bloqueio ainda não existem ([desenho](https://github.com/ArtemisHubApp/artemishub_frontend/blob/staging/docs/superpowers/specs/2026-12-04-rede-artemis-design.md)).
+
+### Plano do Início (RF-16)
+
+| Rota | O que faz |
+|---|---|
+| `GET /v1/plano` | `{etapas: [{alvo, etapa, estado, atualizado_em}]}`, só as etapas com estado guardado, por alvo e na ordem do roadmap. Etapa ausente vale `nao_iniciada` |
+| `PUT /v1/plano/{alvo}/{etapa}` | `{estado}` (`nao_iniciada`, `em_andamento` ou `concluida`); grava e devolve a etapa. 422 para alvo, etapa ou estado fora da lista, etapa de outro alvo ou campo extra |
+
+Etapas por alvo: `valor` = `faixa`, `argumentos`, `treino`; `oportunidade` = `curriculo`, `bolsas`, `candidatura`; `proximo_passo` = `destino`, `caminhos`, `primeiro_passo` (`domain/plano.py` e `CHECK` da migração 0008). Trocar de alvo não apaga o progresso do anterior. Apagar o perfil não apaga as etapas; apagar a conta apaga. Só guarda códigos fechados e a data: nenhum dado pessoal novo.
+
 ### Agentes simulados e OpenAPI, para o frontend
 
 Para desenvolver sem o serviço real, ponha no `.env` `ARTEMIS_AGENTS_URL=http://127.0.0.1:8001` e qualquer valor em `ARTEMIS_AGENTS_TOKEN`, e rode em dois terminais:
@@ -139,6 +187,8 @@ Com o serviço real (`artemishub_agents`, API na porta 8011), o `ARTEMIS_AGENTS_
 O simulador só atende em 127.0.0.1, exige o token e começa toda resposta com "[SIMULADO]". Um trecho na pergunta escolhe o modo: `#lento` (5 s), `#erro` (500), `#bloqueada` e `#escopo`. Fica fora do pacote de produção.
 
 O frontend gera os tipos de [contratos/openapi.json](contratos/openapi.json). Mudou uma rota? Rode `uv run python -m ferramentas.exportar_openapi` e commite o arquivo; um teste confere.
+
+**Extensão `unaccent`.** A migração 0009 faz `CREATE EXTENSION unaccent`, para a busca da Rede ignorar acentos. No Azure Database for PostgreSQL, antes de aplicá-la inclua `UNACCENT` no parâmetro de servidor `azure.extensions` (portal ou `az postgres flexible-server parameter set`); sem isso a migração falha. Confira com `SHOW azure.extensions;`. No Postgres do compose e do CI ela já vem.
 
 Nova migração: `uv run --env-file .env alembic revision --autogenerate -m "<descrição>"` e revise o arquivo gerado.
 

@@ -19,6 +19,9 @@ VALIDOS = [
     pedido(historico=[{"pergunta": "", "resposta": ""}]),
     pedido(lembranca=LEMBRANCA),
     pedido(lembranca={**LEMBRANCA, "uf": None, "cbo_familia": "1" * 20}),
+    pedido(lembranca={**LEMBRANCA, "pergunta_pendente": "cargo_uf", "salario_informado": 5000}),
+    pedido(lembranca={**LEMBRANCA, "pergunta_pendente": None, "salario_informado": 0.5}),
+    pedido(lembranca={**LEMBRANCA, "salario_informado": None}),
     pedido(usuaria_ref=None, nome=None),
     pedido(usuaria_ref="0f" * 32, nome="n" * 80),
     pedido(sessao="s" * 200),
@@ -58,6 +61,11 @@ INVALIDOS = [
     pedido(lembranca={**LEMBRANCA, "ocupacao": "o" * 201}),
     pedido(lembranca={**LEMBRANCA, "cbo_familia_nome": "\x00"}),
     pedido(lembranca={**LEMBRANCA, "uf": float("nan")}),
+    pedido(lembranca={**LEMBRANCA, "pergunta_pendente": "cep"}),
+    pedido(lembranca={**LEMBRANCA, "pergunta_pendente": 1}),
+    pedido(lembranca={**LEMBRANCA, "pergunta_pendente": ["cargo"]}),
+    pedido(lembranca={**LEMBRANCA, "salario_informado": []}),
+    *(pedido(lembranca={**LEMBRANCA, "salario_informado": v}) for v in (0, -1, "5000", True)),
     [],
     None,
     "texto",
@@ -94,6 +102,12 @@ def test_pedido_valido_no_simulador_e_no_contrato(corpo):
 def test_pedido_invalido_no_simulador_e_no_contrato(corpo):
     assert not validador("pedido").is_valid(corpo)
     assert not pedido_valido(corpo)
+
+
+@pytest.mark.parametrize("valor", [float("nan"), float("inf"), float("-inf")])
+def test_salario_informado_nao_finito_e_recusado_pelo_simulador(valor):
+    # O JSON Schema não enxerga NaN nem infinito; o contrato dos agents os recusa no pydantic.
+    assert not pedido_valido(pedido(lembranca={**LEMBRANCA, "salario_informado": valor}))
 
 
 @pytest.mark.parametrize(

@@ -29,6 +29,31 @@ ERROS = {
     ("GET", "/v1/curriculo"): {"401", "404", "503"},
     ("DELETE", "/v1/curriculo"): {"401", "403", "404", "503"},
     ("PATCH", "/v1/conversas/{conversa_id}"): {"401", "403", "404", "409", "422", "503"},
+    ("GET", "/v1/perfil"): {"401", "503"},
+    ("PUT", "/v1/perfil"): {"401", "403", "422", "503"},
+    ("DELETE", "/v1/perfil"): {"401", "403", "503"},
+    ("GET", "/v1/plano"): {"401", "503"},
+    ("PUT", "/v1/plano/{alvo}/{etapa}"): {"401", "403", "422", "503"},
+    ("GET", "/v1/dados-de-impacto"): {"401", "503"},
+    ("PUT", "/v1/dados-de-impacto"): {"401", "403", "409", "422", "503"},
+    ("DELETE", "/v1/dados-de-impacto"): {"401", "403", "503"},
+    ("GET", "/v1/mercado/ocupacoes"): {"401", "422", "503"},
+    ("GET", "/v1/mercado/faixa"): {"401", "422", "503"},
+    ("GET", "/v1/rede/publicacoes"): {"401", "422", "503"},
+    ("POST", "/v1/rede/publicacoes"): {"401", "403", "422", "503"},
+    ("DELETE", "/v1/rede/publicacoes/{publicacao_id}"): {"401", "403", "404", "422", "503"},
+    ("PUT", "/v1/rede/publicacoes/{publicacao_id}/curtida"): {"401", "403", "404", "422", "503"},
+    ("DELETE", "/v1/rede/publicacoes/{publicacao_id}/curtida"): {
+        *("401", "403", "404", "422", "503"),
+    },
+    ("PUT", "/v1/rede/publicacoes/{publicacao_id}/salva"): {"401", "403", "404", "422", "503"},
+    ("DELETE", "/v1/rede/publicacoes/{publicacao_id}/salva"): {"401", "403", "404", "422", "503"},
+    ("GET", "/v1/rede/publicacoes/{publicacao_id}/comentarios"): {"401", "404", "422", "503"},
+    ("POST", "/v1/rede/publicacoes/{publicacao_id}/comentarios"): {
+        *("401", "403", "404", "422", "503"),
+    },
+    ("DELETE", "/v1/rede/comentarios/{comentario_id}"): {"401", "403", "404", "422", "503"},
+    ("GET", "/v1/rede/imagens/{publicacao_id}"): {"401", "404", "422", "503"},
 }
 DOCUMENTO = json.loads(documento())
 OPERACOES = {
@@ -77,6 +102,9 @@ def test_erros_tem_o_corpo_real(rota):
             assert DOCUMENTO["components"]["schemas"]["ErroDeConflito"]["properties"]["codigo"][
                 "enum"
             ] == ["ocupada", "expirada"]
+        elif status == "409" and rota[1] == "/v1/dados-de-impacto":
+            assert set(corpo["properties"]) == {"detail", "codigo"}
+            assert corpo["properties"]["codigo"]["const"] == "consentimento_desatualizado"
         else:
             assert list(corpo["properties"]) == ["detail"]
             assert corpo["properties"]["detail"]["type"] == (
@@ -95,6 +123,9 @@ def test_toda_resposta_de_sucesso_com_corpo_tem_modelo():
         [status] = [s for s in operacao["responses"] if s < "400"]
         if status == "204":
             assert "content" not in operacao["responses"]["204"], rota
+        elif rota == ("GET", "/v1/rede/imagens/{publicacao_id}"):
+            # A imagem é binária: só WebP, nunca JSON.
+            assert list(operacao["responses"]["200"]["content"]) == ["image/webp"]
         else:
             corpo = esquema(operacao, status)
             assert corpo["properties"] and "additionalProperties" not in corpo, rota

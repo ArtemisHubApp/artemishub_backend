@@ -1,4 +1,5 @@
 import asyncio
+import re
 import uuid
 from datetime import UTC, datetime
 
@@ -10,7 +11,16 @@ from sqlalchemy import func, inspect, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import create_async_engine
 
-from artemis_backend.adapters.tabelas import Base, Conversa, Mensagem, Usuaria
+from artemis_backend.adapters.tabelas import (
+    Base,
+    ComentarioDaRede,
+    Conversa,
+    CurtidaDaRede,
+    Mensagem,
+    Publicacao,
+    SalvaDaRede,
+    Usuaria,
+)
 from tests.apoio.banco import config_alembic
 
 
@@ -40,7 +50,20 @@ async def test_migracao_sobe_desce_e_bate_com_os_modelos(criar_banco_vazio):
     alembic = config_alembic(url)
 
     await asyncio.to_thread(command.upgrade, alembic, "head")
-    assert await nomes_de_tabelas(url) == {"usuarias", "conversas", "mensagens", "curriculos"}
+    assert await nomes_de_tabelas(url) == {
+        "usuarias",
+        "conversas",
+        "mensagens",
+        "curriculos",
+        "perfis",
+        "dados_de_impacto",
+        "publicacoes",
+        "imagens_da_rede",
+        "comentarios_da_rede",
+        "curtidas_da_rede",
+        "salvas_da_rede",
+        "etapas_do_alvo",
+    }
 
     await asyncio.to_thread(command.downgrade, alembic, "base")
     assert await nomes_de_tabelas(url) == set()
@@ -173,3 +196,132 @@ async def test_migracao_do_nome_da_nome_provisorio_as_contas_existentes(criar_ba
 
     await asyncio.to_thread(command.downgrade, alembic, "0003")
     assert "nome" not in await colunas_de_usuarias(url)
+
+
+async def checks_da_tabela(url: str, tabela: str) -> str:
+    motor = create_async_engine(url)
+    async with motor.connect() as conexao:
+        linhas = await conexao.execute(
+            text(
+                "SELECT pg_get_constraintdef(oid) FROM pg_constraint "
+                "WHERE conrelid = CAST(:t AS regclass) AND contype = 'c'"
+            ),
+            {"t": tabela},
+        )
+        definicoes = " ".join(linha[0] for linha in linhas)
+    await motor.dispose()
+    return definicoes
+
+
+async def test_checks_do_perfil_e_do_impacto_batem_com_o_dominio(criar_banco_vazio):
+    from artemis_backend.domain import impacto, perfil
+
+    url = await criar_banco_vazio()
+    await asyncio.to_thread(command.upgrade, config_alembic(url), "head")
+    checks_perfil = await checks_da_tabela(url, "perfis")
+    checks_impacto = await checks_da_tabela(url, "dados_de_impacto")
+    literais = set(re.findall(r"'([^']+)'", checks_perfil))
+    esperados = {
+        *perfil.SITUACOES,
+        *perfil.FORMACOES,
+        *perfil.AREAS,
+        *perfil.EXPERIENCIAS,
+        *perfil.UFS,
+        *perfil.ALVOS,
+        *perfil.ESTADOS_DO_ONBOARDING,
+    }
+    assert esperados <= literais
+    assert literais - esperados <= {"{}"}
+    literais_impacto = set(re.findall(r"'([^']+)'", checks_impacto))
+    assert literais_impacto == {*impacto.FAIXAS_DE_IDADE, *impacto.CORES_OU_RACAS, *impacto.GENEROS}
+
+
+async def test_checks_da_rede_batem_com_o_dominio(criar_banco_vazio):
+    from artemis_backend.domain import rede
+
+    url = await criar_banco_vazio()
+    await asyncio.to_thread(command.upgrade, config_alembic(url), "head")
+    checks = await checks_da_tabela(url, "publicacoes")
+    assert set(re.findall(r"'([^']+)'", checks)) == set(rede.TEMAS)
+    assert str(rede.TAMANHO_DA_PUBLICACAO) in checks
+    assert str(rede.TAMANHO_DO_COMENTARIO) in await checks_da_tabela(url, "comentarios_da_rede")
+    assert str(rede.TAMANHO_DA_DESCRICAO) in await checks_da_tabela(url, "imagens_da_rede")
+
+
+async def test_apagar_usuaria_apaga_o_que_ela_fez_na_rede(banco):
+    ana = nova_usuaria()
+    bia = nova_usuaria("bia@example.com")
+    banco.add_all([ana, bia])
+    await banco.flush()
+    da_ana = Publicacao(id=uuid.uuid4(), usuaria_id=ana.id, tema="carreira", texto="oi")
+    da_bia = Publicacao(id=uuid.uuid4(), usuaria_id=bia.id, tema="trocas", texto="olá")
+    banco.add_all([da_ana, da_bia])
+    await banco.flush()
+    banco.add_all(
+        [
+            ComentarioDaRede(
+                id=uuid.uuid4(), publicacao_id=da_bia.id, usuaria_id=ana.id, texto="boa"
+            ),
+            CurtidaDaRede(publicacao_id=da_bia.id, usuaria_id=ana.id),
+            SalvaDaRede(publicacao_id=da_bia.id, usuaria_id=ana.id),
+            CurtidaDaRede(publicacao_id=da_ana.id, usuaria_id=bia.id),
+        ]
+    )
+    await banco.commit()
+
+    await banco.delete(ana)
+    await banco.commit()
+
+    assert await banco.scalar(select(Publicacao.id)) == da_bia.id
+    for modelo in (ComentarioDaRede, CurtidaDaRede, SalvaDaRede):
+        assert await banco.scalar(select(func.count()).select_from(modelo)) == 0
+
+
+async def test_tema_fora_da_lista_e_recusado_pelo_banco(banco):
+    ana = nova_usuaria()
+    banco.add(ana)
+    await banco.flush()
+    banco.add(Publicacao(id=uuid.uuid4(), usuaria_id=ana.id, tema="vagas", texto="oi"))
+    with pytest.raises(IntegrityError):
+        await banco.commit()
+
+
+async def test_checks_do_plano_batem_com_o_dominio(criar_banco_vazio):
+    from artemis_backend.domain import plano
+
+    url = await criar_banco_vazio()
+    await asyncio.to_thread(command.upgrade, config_alembic(url), "head")
+    checks = await checks_da_tabela(url, "etapas_do_alvo")
+    literais = set(re.findall(r"'([^']+)'", checks))
+    esperados = {
+        *plano.ESTADOS,
+        *plano.ETAPAS,
+        *(e for etapas in plano.ETAPAS.values() for e in etapas),
+    }
+    assert literais == esperados
+
+
+async def test_etapa_de_outro_alvo_e_recusada_pelo_banco(banco):
+    from artemis_backend.adapters.tabelas import EtapaDoAlvo
+
+    usuaria = nova_usuaria()
+    banco.add(usuaria)
+    await banco.commit()
+    banco.add(EtapaDoAlvo(usuaria_id=usuaria.id, alvo="valor", etapa="bolsas", estado="concluida"))
+    with pytest.raises(IntegrityError):
+        await banco.commit()
+
+
+async def test_apagar_usuaria_apaga_as_etapas(banco):
+    from artemis_backend.adapters.tabelas import EtapaDoAlvo
+
+    usuaria = nova_usuaria()
+    banco.add(usuaria)
+    await banco.commit()
+    banco.add(EtapaDoAlvo(usuaria_id=usuaria.id, alvo="valor", etapa="faixa", estado="concluida"))
+    await banco.commit()
+
+    await banco.delete(usuaria)
+    await banco.commit()
+
+    assert await banco.scalar(select(func.count()).select_from(EtapaDoAlvo)) == 0
