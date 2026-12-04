@@ -9,6 +9,7 @@ from artemis_backend.adapters.agentes_http import AgentesHttp
 from artemis_backend.adapters.banco import criar_fabrica_de_sessoes, criar_motor
 from artemis_backend.adapters.erros import ProtegeErros
 from artemis_backend.adapters.leitor_http import LeitorHttp
+from artemis_backend.adapters.mercado_http import MercadoHttp
 from artemis_backend.adapters.repositorio_contas import RepositorioContasSql
 from artemis_backend.adapters.repositorio_conversas import RepositorioConversasSql
 from artemis_backend.adapters.repositorio_curriculos import RepositorioCurriculosSql
@@ -20,6 +21,7 @@ from artemis_backend.adapters.rotas_conta import roteador as rotas_conta
 from artemis_backend.adapters.rotas_conversas import roteador as rotas_conversas
 from artemis_backend.adapters.rotas_curriculo import roteador as rotas_curriculo
 from artemis_backend.adapters.rotas_impacto import roteador as rotas_impacto
+from artemis_backend.adapters.rotas_mercado import roteador as rotas_mercado
 from artemis_backend.adapters.rotas_perfil import roteador as rotas_perfil
 from artemis_backend.adapters.rotas_perguntas import roteador as rotas_perguntas
 from artemis_backend.adapters.seguranca import EmissorJwt, HasherArgon2, RelogioDoSistema
@@ -31,7 +33,7 @@ from artemis_backend.application.curriculos import ServicoCurriculos
 from artemis_backend.application.impacto import ServicoDadosDeImpacto
 from artemis_backend.application.perfis import ServicoPerfis
 from artemis_backend.application.perguntar import ServicoPerguntas
-from artemis_backend.application.portas import Agentes, Leitor
+from artemis_backend.application.portas import Agentes, Leitor, Mercado
 from artemis_backend.config import Config
 from artemis_backend.domain.rastreio import referencia_para_rastreio
 
@@ -41,11 +43,17 @@ class Saude(BaseModel):
 
 
 def criar_app(
-    config: Config, agentes: Agentes | None = None, leitor: Leitor | None = None
+    config: Config,
+    agentes: Agentes | None = None,
+    leitor: Leitor | None = None,
+    mercado: Mercado | None = None,
 ) -> FastAPI:
-    """Sem `agentes` ou `leitor`, usa (e fecha ao desligar) o cliente HTTP do serviço."""
+    """Sem `agentes`, `leitor` ou `mercado`, usa (e fecha ao desligar) o cliente HTTP do serviço."""
     proprios = AgentesHttp(config.agents_url, config.agents_token) if agentes is None else None
     proprio_leitor = LeitorHttp(config.leitor_url, config.leitor_token) if leitor is None else None
+    proprio_mercado = (
+        MercadoHttp(config.agents_url, config.agents_token) if mercado is None else None
+    )
 
     @asynccontextmanager
     async def ciclo_de_vida(_: FastAPI) -> AsyncIterator[None]:
@@ -56,6 +64,8 @@ def criar_app(
                 await proprios.fechar()
             if proprio_leitor is not None:
                 await proprio_leitor.fechar()
+            if proprio_mercado is not None:
+                await proprio_mercado.fechar()
 
     app = FastAPI(title="Artemis API", lifespan=ciclo_de_vida, redirect_slashes=False)
     app.state.config = config
@@ -83,6 +93,7 @@ def criar_app(
     )
     app.state.perfis = ServicoPerfis(RepositorioPerfisSql(sessoes))
     app.state.impacto = ServicoDadosDeImpacto(RepositorioDadosDeImpactoSql(sessoes))
+    app.state.mercado = mercado or proprio_mercado
     app.include_router(rotas_auth)
     app.include_router(rotas_curriculo)
     app.include_router(rotas_conversas)
@@ -90,6 +101,7 @@ def criar_app(
     app.include_router(rotas_conta)
     app.include_router(rotas_perfil)
     app.include_router(rotas_impacto)
+    app.include_router(rotas_mercado)
     app.add_middleware(ProtegeErros)
     # Por último para ficar por fora e alcançar as respostas do ProtegeErros.
     app.add_middleware(SemCache)

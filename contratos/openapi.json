@@ -394,6 +394,154 @@
         "title": "ErroDeValidacao",
         "type": "object"
       },
+      "FaixaSaida": {
+        "properties": {
+          "ano": {
+            "title": "Ano",
+            "type": "integer"
+          },
+          "avisos": {
+            "items": {
+              "maxLength": 500,
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Avisos",
+            "type": "array"
+          },
+          "cbo_familia": {
+            "pattern": "^[0-9]{4}$",
+            "title": "Cbo Familia",
+            "type": "string"
+          },
+          "cbo_familia_nome": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cbo Familia Nome"
+          },
+          "diferenca_bruta_mediana_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Diferenca Bruta Mediana Pct"
+          },
+          "fonte": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Fonte",
+            "type": "string"
+          },
+          "por_sexo": {
+            "$ref": "#/components/schemas/PorSexo"
+          },
+          "suficiente": {
+            "title": "Suficiente",
+            "type": "boolean"
+          },
+          "uf_pedida": {
+            "enum": [
+              "AC",
+              "AL",
+              "AM",
+              "AP",
+              "BA",
+              "CE",
+              "DF",
+              "ES",
+              "GO",
+              "MA",
+              "MG",
+              "MS",
+              "MT",
+              "PA",
+              "PB",
+              "PE",
+              "PI",
+              "PR",
+              "RJ",
+              "RN",
+              "RO",
+              "RR",
+              "RS",
+              "SC",
+              "SE",
+              "SP",
+              "TO",
+              "BR"
+            ],
+            "title": "Uf Pedida",
+            "type": "string"
+          },
+          "uf_usada": {
+            "anyOf": [
+              {
+                "enum": [
+                  "AC",
+                  "AL",
+                  "AM",
+                  "AP",
+                  "BA",
+                  "CE",
+                  "DF",
+                  "ES",
+                  "GO",
+                  "MA",
+                  "MG",
+                  "MS",
+                  "MT",
+                  "PA",
+                  "PB",
+                  "PE",
+                  "PI",
+                  "PR",
+                  "RJ",
+                  "RN",
+                  "RO",
+                  "RR",
+                  "RS",
+                  "SC",
+                  "SE",
+                  "SP",
+                  "TO",
+                  "BR"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uf Usada"
+          }
+        },
+        "required": [
+          "cbo_familia",
+          "cbo_familia_nome",
+          "uf_pedida",
+          "uf_usada",
+          "ano",
+          "fonte",
+          "suficiente",
+          "por_sexo",
+          "diferenca_bruta_mediana_pct",
+          "avisos"
+        ],
+        "title": "FaixaSaida",
+        "type": "object"
+      },
       "LeituraSaida": {
         "properties": {
           "modelo": {
@@ -504,6 +652,57 @@
           "pergunta_id"
         ],
         "title": "MensagemSaida",
+        "type": "object"
+      },
+      "Ocupacao": {
+        "properties": {
+          "cbo": {
+            "pattern": "^[0-9]{6}$",
+            "title": "Cbo",
+            "type": "string"
+          },
+          "cbo_familia": {
+            "pattern": "^[0-9]{4}$",
+            "title": "Cbo Familia",
+            "type": "string"
+          },
+          "cbo_familia_nome": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Cbo Familia Nome",
+            "type": "string"
+          },
+          "cbo_nome": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Cbo Nome",
+            "type": "string"
+          }
+        },
+        "required": [
+          "cbo",
+          "cbo_nome",
+          "cbo_familia",
+          "cbo_familia_nome"
+        ],
+        "title": "Ocupacao",
+        "type": "object"
+      },
+      "OcupacoesSaida": {
+        "properties": {
+          "ocupacoes": {
+            "items": {
+              "$ref": "#/components/schemas/Ocupacao"
+            },
+            "maxItems": 5,
+            "title": "Ocupacoes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "ocupacoes"
+        ],
+        "title": "OcupacoesSaida",
         "type": "object"
       },
       "PaginaDeConversasSaida": {
@@ -1105,6 +1304,88 @@
           "resposta"
         ],
         "title": "PerguntaRespondidaSaida",
+        "type": "object"
+      },
+      "PorSexo": {
+        "description": "Recorte ausente: menos de 30 vínculos.",
+        "properties": {
+          "feminino": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Recorte"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "masculino": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Recorte"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "todos": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Recorte"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "title": "PorSexo",
+        "type": "object"
+      },
+      "Recorte": {
+        "properties": {
+          "n": {
+            "minimum": 30.0,
+            "title": "N",
+            "type": "integer"
+          },
+          "p25": {
+            "minimum": 0.0,
+            "title": "P25",
+            "type": "number"
+          },
+          "p50": {
+            "minimum": 0.0,
+            "title": "P50",
+            "type": "number"
+          },
+          "p50_tempo_integral": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P50 Tempo Integral"
+          },
+          "p75": {
+            "minimum": 0.0,
+            "title": "P75",
+            "type": "number"
+          }
+        },
+        "required": [
+          "n",
+          "p25",
+          "p50",
+          "p75",
+          "p50_tempo_integral"
+        ],
+        "title": "Recorte",
         "type": "object"
       },
       "Saude": {
@@ -2622,6 +2903,190 @@
         "summary": "Compartilhar",
         "tags": [
           "perfil"
+        ]
+      }
+    },
+    "/v1/mercado/faixa": {
+      "get": {
+        "description": "P25, mediana e P75 da RAIS por sexo. O salário dela não vem: a comparação é no app.",
+        "operationId": "faixa_v1_mercado_faixa_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "cbo_familia",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9]{4}$",
+              "title": "Cbo Familia",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "uf",
+            "required": true,
+            "schema": {
+              "enum": [
+                "AC",
+                "AL",
+                "AM",
+                "AP",
+                "BA",
+                "CE",
+                "DF",
+                "ES",
+                "GO",
+                "MA",
+                "MG",
+                "MS",
+                "MT",
+                "PA",
+                "PB",
+                "PE",
+                "PI",
+                "PR",
+                "RJ",
+                "RN",
+                "RO",
+                "RR",
+                "RS",
+                "SC",
+                "SE",
+                "SP",
+                "TO",
+                "BR"
+              ],
+              "title": "Uf",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FaixaSaida"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Sem sessão válida"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeValidacao"
+                }
+              }
+            },
+            "description": "Pedido inválido"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Consulta salarial indisponível"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Faixa",
+        "tags": [
+          "mercado"
+        ]
+      }
+    },
+    "/v1/mercado/ocupacoes": {
+      "get": {
+        "description": "Até 5 ocupações da CBO parecidas com o termo, com a família usada na faixa.",
+        "operationId": "ocupacoes_v1_mercado_ocupacoes_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "termo",
+            "required": true,
+            "schema": {
+              "maxLength": 60,
+              "minLength": 2,
+              "title": "Termo",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OcupacoesSaida"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Sem sessão válida"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeValidacao"
+                }
+              }
+            },
+            "description": "Pedido inválido"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Consulta salarial indisponível"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Ocupacoes",
+        "tags": [
+          "mercado"
         ]
       }
     },

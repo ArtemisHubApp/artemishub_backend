@@ -35,6 +35,8 @@ ERROS = {
     ("GET", "/v1/dados-de-impacto"): {"401", "503"},
     ("PUT", "/v1/dados-de-impacto"): {"401", "403", "409", "422", "503"},
     ("DELETE", "/v1/dados-de-impacto"): {"401", "403", "503"},
+    ("GET", "/v1/mercado/ocupacoes"): {"401", "422", "503"},
+    ("GET", "/v1/mercado/faixa"): {"401", "422", "503"},
 }
 DOCUMENTO = json.loads(documento())
 OPERACOES = {
