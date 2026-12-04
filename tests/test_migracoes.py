@@ -62,6 +62,7 @@ async def test_migracao_sobe_desce_e_bate_com_os_modelos(criar_banco_vazio):
         "comentarios_da_rede",
         "curtidas_da_rede",
         "salvas_da_rede",
+        "etapas_do_alvo",
     }
 
     await asyncio.to_thread(command.downgrade, alembic, "base")
@@ -283,3 +284,44 @@ async def test_tema_fora_da_lista_e_recusado_pelo_banco(banco):
     banco.add(Publicacao(id=uuid.uuid4(), usuaria_id=ana.id, tema="vagas", texto="oi"))
     with pytest.raises(IntegrityError):
         await banco.commit()
+
+
+async def test_checks_do_plano_batem_com_o_dominio(criar_banco_vazio):
+    from artemis_backend.domain import plano
+
+    url = await criar_banco_vazio()
+    await asyncio.to_thread(command.upgrade, config_alembic(url), "head")
+    checks = await checks_da_tabela(url, "etapas_do_alvo")
+    literais = set(re.findall(r"'([^']+)'", checks))
+    esperados = {
+        *plano.ESTADOS,
+        *plano.ETAPAS,
+        *(e for etapas in plano.ETAPAS.values() for e in etapas),
+    }
+    assert literais == esperados
+
+
+async def test_etapa_de_outro_alvo_e_recusada_pelo_banco(banco):
+    from artemis_backend.adapters.tabelas import EtapaDoAlvo
+
+    usuaria = nova_usuaria()
+    banco.add(usuaria)
+    await banco.commit()
+    banco.add(EtapaDoAlvo(usuaria_id=usuaria.id, alvo="valor", etapa="bolsas", estado="concluida"))
+    with pytest.raises(IntegrityError):
+        await banco.commit()
+
+
+async def test_apagar_usuaria_apaga_as_etapas(banco):
+    from artemis_backend.adapters.tabelas import EtapaDoAlvo
+
+    usuaria = nova_usuaria()
+    banco.add(usuaria)
+    await banco.commit()
+    banco.add(EtapaDoAlvo(usuaria_id=usuaria.id, alvo="valor", etapa="faixa", estado="concluida"))
+    await banco.commit()
+
+    await banco.delete(usuaria)
+    await banco.commit()
+
+    assert await banco.scalar(select(func.count()).select_from(EtapaDoAlvo)) == 0
