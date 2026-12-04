@@ -153,7 +153,7 @@ O espaço de troca entre as usuárias: publicação com texto (até 1000 caracte
 
 | Rota | O que faz |
 |---|---|
-| `GET /v1/rede/publicacoes?tema=&salvas=&busca=&cursor=` | 20 por página, mais recentes primeiro, com `proximo` para a página seguinte. `salvas=true` traz só as salvas por ela (não combina com `tema`: 422). `busca` (até 100 caracteres) procura no texto, sem diferenciar maiúsculas nem acentos (`salario` acha `Salário`), e combina com `tema` ou `salvas`; caractere de controle: 422 |
+| `GET /v1/rede/publicacoes?tema=&salvas=&busca=&cursor=` | 20 por página, mais recentes primeiro, com `proximo` para a página seguinte. `salvas=true` traz só as salvas por ela (não combina com `tema`: 422). `busca` (até 100 caracteres) procura no texto, sem diferenciar maiúsculas nem acentos (`salario` acha `Salário`, pela extensão `unaccent`), e combina com `tema` ou `salvas`; caractere de controle: 422 |
 | `POST /v1/rede/publicacoes` | `multipart/form-data` com `texto`, `tema`, `imagem` (opcional) e `descricao_da_imagem` (opcional, até 300). 422 com `detail` dizendo o campo e o motivo, por exemplo `imagem: tamanho` |
 | `DELETE /v1/rede/publicacoes/{id}` | Exclui a dela, com os comentários, curtidas e salvas. A de outra responde 404, igual a não existir |
 | `PUT` e `DELETE /v1/rede/publicacoes/{id}/curtida` | `{curtidas, curtida}`; curtir duas vezes conta uma |
@@ -178,6 +178,8 @@ Com o serviço real (`artemishub_agents`, API na porta 8011), o `ARTEMIS_AGENTS_
 O simulador só atende em 127.0.0.1, exige o token e começa toda resposta com "[SIMULADO]". Um trecho na pergunta escolhe o modo: `#lento` (5 s), `#erro` (500), `#bloqueada` e `#escopo`. Fica fora do pacote de produção.
 
 O frontend gera os tipos de [contratos/openapi.json](contratos/openapi.json). Mudou uma rota? Rode `uv run python -m ferramentas.exportar_openapi` e commite o arquivo; um teste confere.
+
+**Extensão `unaccent`.** A migração 0009 faz `CREATE EXTENSION unaccent`, para a busca da Rede ignorar acentos. No Azure Database for PostgreSQL, antes de aplicá-la inclua `UNACCENT` no parâmetro de servidor `azure.extensions` (portal ou `az postgres flexible-server parameter set`); sem isso a migração falha. Confira com `SHOW azure.extensions;`. No Postgres do compose e do CI ela já vem.
 
 Nova migração: `uv run --env-file .env alembic revision --autogenerate -m "<descrição>"` e revise o arquivo gerado.
 

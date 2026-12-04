@@ -21,8 +21,6 @@ from artemis_backend.adapters.tabelas import (
 )
 from artemis_backend.domain.conversa import PosicaoNaLista
 from artemis_backend.domain.rede import (
-    COM_ACENTO,
-    SEM_ACENTO,
     Autora,
     Comentario,
     Curtidas,
@@ -123,9 +121,11 @@ class RepositorioRedeSql:
         if salvas:
             consulta = consulta.where(_dela(SalvaDaRede, usuaria_id))
         if busca is not None:
-            # `busca` já vem sem acento e em minúsculas; o texto passa pela mesma troca.
-            sem_acento = func.lower(func.translate(LinhaPublicacao.texto, COM_ACENTO, SEM_ACENTO))
-            consulta = consulta.where(sem_acento.like(f"%{_literal(busca)}%", escape="\\"))
+            # unaccent não mexe em % _ \, então o escape vale; lower() cuida da caixa.
+            termo = func.lower(func.unaccent(f"%{_literal(busca)}%"))
+            consulta = consulta.where(
+                func.lower(func.unaccent(LinhaPublicacao.texto)).like(termo, escape="\\")
+            )
         if depois_de is not None:
             _, criada_em, id_ = astuple(depois_de)
             consulta = consulta.where(tuple_(*_ORDEM) < (criada_em, id_))
