@@ -15,6 +15,7 @@ from artemis_backend.domain.conversa import (
 from artemis_backend.domain.curriculo import Curriculo, LeituraDeCurriculo, Origem, TipoDeArquivo
 from artemis_backend.domain.impacto import DadosDeImpacto
 from artemis_backend.domain.perfil import Perfil
+from artemis_backend.domain.plano import EtapaGuardada
 from artemis_backend.domain.rede import Comentario, Curtidas, ImagemPronta, Publicacao
 
 
@@ -144,6 +145,18 @@ class RepositorioPerfis(Protocol):
 
     async def apagar_respostas(self, usuaria_id: uuid.UUID) -> None:
         """Zera as respostas e marca o onboarding como concluído, para ele não voltar."""
+
+
+class RepositorioPlanos(Protocol):
+    """Estado das etapas do alvo; toda consulta filtra por `usuaria_id`."""
+
+    async def listar(self, usuaria_id: uuid.UUID) -> list[EtapaGuardada]:
+        """Só as etapas com linha, por alvo e na ordem de `domain.plano.ETAPAS`."""
+
+    async def gravar(
+        self, usuaria_id: uuid.UUID, alvo: str, etapa: str, estado: str
+    ) -> EtapaGuardada:
+        """Upsert em (usuária, alvo, etapa). Levanta TokenInvalido se a conta sumiu."""
 
 
 class RepositorioDadosDeImpacto(Protocol):

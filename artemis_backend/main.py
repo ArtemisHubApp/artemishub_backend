@@ -17,6 +17,7 @@ from artemis_backend.adapters.repositorio_curriculos import RepositorioCurriculo
 from artemis_backend.adapters.repositorio_impacto import RepositorioDadosDeImpactoSql
 from artemis_backend.adapters.repositorio_perfis import RepositorioPerfisSql
 from artemis_backend.adapters.repositorio_perguntas import RepositorioPerguntasSql
+from artemis_backend.adapters.repositorio_planos import RepositorioPlanosSql
 from artemis_backend.adapters.repositorio_rede import RepositorioRedeSql
 from artemis_backend.adapters.rotas_auth import roteador as rotas_auth
 from artemis_backend.adapters.rotas_conta import roteador as rotas_conta
@@ -36,6 +37,7 @@ from artemis_backend.application.curriculos import ServicoCurriculos
 from artemis_backend.application.impacto import ServicoDadosDeImpacto
 from artemis_backend.application.perfis import ServicoPerfis
 from artemis_backend.application.perguntar import ServicoPerguntas
+from artemis_backend.application.planos import ServicoPlanos
 from artemis_backend.application.portas import Agentes, Leitor, Mercado
 from artemis_backend.application.rede import ServicoRede
 from artemis_backend.config import Config
@@ -96,6 +98,7 @@ def criar_app(
         RepositorioCurriculosSql(sessoes), leitor or proprio_leitor
     )
     app.state.perfis = ServicoPerfis(RepositorioPerfisSql(sessoes))
+    app.state.planos = ServicoPlanos(RepositorioPlanosSql(sessoes))
     app.state.impacto = ServicoDadosDeImpacto(RepositorioDadosDeImpactoSql(sessoes))
     app.state.mercado = mercado or proprio_mercado
     app.state.rede = ServicoRede(RepositorioRedeSql(sessoes), recodificar)
