@@ -26,7 +26,7 @@ flowchart LR
 
 ## 🧰 Stack
 
-Python 3.12, [uv](https://docs.astral.sh/uv/), FastAPI, SQLAlchemy 2 (async) com asyncpg, Alembic e Postgres 16. Testes com pytest e testcontainers. O código segue camadas `domain`, `application` e `adapters`, com as dependências apontando para dentro. As decisões ficam como ADR no [artemishub_docs](https://github.com/ArtemisHubApp/artemishub_docs).
+Python 3.12, [uv](https://docs.astral.sh/uv/), FastAPI, SQLAlchemy 2 (async) com asyncpg, Alembic e Postgres 16. Pillow para recodificar as imagens da Rede. Testes com pytest e testcontainers. O código segue camadas `domain`, `application` e `adapters`, com as dependências apontando para dentro. As decisões ficam como ADR no [artemishub_docs](https://github.com/ArtemisHubApp/artemishub_docs).
 
 ## ▶️ Como executar
 
@@ -146,6 +146,23 @@ Faixa salarial da RAIS 2025 para a tela Salários & Mercado. As rotas exigem ses
 | `DELETE /v1/dados-de-impacto` | Apaga (retira o consentimento) |
 
 Os códigos de cada campo estão no [desenho](docs/superpowers/specs/2026-12-03-perfil-e-dados-de-impacto-design.md) e em `domain/perfil.py` e `domain/impacto.py`. Os dados de impacto (idade, cor ou raça, gênero) ficam numa tabela separada do perfil, com consentimento próprio, e nunca vão para os agents nem para logs ([ADR-016](https://artemishubapp.github.io/artemishub_docs/adr/016-perfil-e-dados-de-impacto/)).
+
+### Rede Artemis
+
+O espaço de troca entre as usuárias: publicação com texto (até 1000 caracteres), tema (`carreira`, `trocas` ou `mentoria`) e uma imagem opcional, mais curtidas, salvas e comentários (até 500 caracteres). Tudo fica no Postgres do backend e é apagado em cascata com a conta. Nada da Rede vai aos agents, ao Langfuse nem aos logs. A autora aparece só pelo apelido (o nome da conta) e pela primeira área do perfil, nunca por e-mail, cargo ou UF.
+
+| Rota | O que faz |
+|---|---|
+| `GET /v1/rede/publicacoes?tema=&salvas=&cursor=` | 20 por página, mais recentes primeiro, com `proximo` para a página seguinte. `salvas=true` traz só as salvas por ela (não combina com `tema`: 422) |
+| `POST /v1/rede/publicacoes` | `multipart/form-data` com `texto`, `tema`, `imagem` (opcional) e `descricao_da_imagem` (opcional, até 300). 422 com `detail` dizendo o campo e o motivo, por exemplo `imagem: tamanho` |
+| `DELETE /v1/rede/publicacoes/{id}` | Exclui a dela, com os comentários, curtidas e salvas. A de outra responde 404, igual a não existir |
+| `PUT` e `DELETE /v1/rede/publicacoes/{id}/curtida` | `{curtidas, curtida}`; curtir duas vezes conta uma |
+| `PUT` e `DELETE /v1/rede/publicacoes/{id}/salva` | `{salva}` |
+| `GET` e `POST /v1/rede/publicacoes/{id}/comentarios` | Os comentários, mais antigos primeiro (até 200); comentar com `{"texto": ...}` |
+| `DELETE /v1/rede/comentarios/{id}` | Exclui o comentário dela; o de outra responde 404 |
+| `GET /v1/rede/imagens/{id}` | A imagem, sempre `image/webp`, com `X-Content-Type-Options: nosniff` |
+
+**Imagem.** PNG, JPEG ou WebP, conferidos pelos primeiros bytes (a extensão não vale), até 5 MB e 25 milhões de pixels. O backend aplica a rotação do EXIF, reduz o lado maior para 2000 px e guarda só a imagem recodificada em WebP, sem metadados (GPS, câmera, data). O arquivo enviado é lido só em memória e nunca é guardado. O texto volta como foi escrito: quem mostra escapa o HTML. Moderação, denúncia e bloqueio ainda não existem ([desenho](https://github.com/ArtemisHubApp/artemishub_frontend/blob/staging/docs/superpowers/specs/2026-12-04-rede-artemis-design.md)).
 
 ### Agentes simulados e OpenAPI, para o frontend
 

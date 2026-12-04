@@ -26,6 +26,7 @@ from artemis_backend.adapters.rotas_impacto import roteador as rotas_impacto
 from artemis_backend.adapters.rotas_mercado import roteador as rotas_mercado
 from artemis_backend.adapters.rotas_perfil import roteador as rotas_perfil
 from artemis_backend.adapters.rotas_perguntas import roteador as rotas_perguntas
+from artemis_backend.adapters.rotas_rede import roteador as rotas_rede
 from artemis_backend.adapters.seguranca import EmissorJwt, HasherArgon2, RelogioDoSistema
 from artemis_backend.adapters.sem_cache import SemCache
 from artemis_backend.adapters.validacao import responder_422_sem_eco
@@ -106,6 +107,7 @@ def criar_app(
     app.include_router(rotas_perfil)
     app.include_router(rotas_impacto)
     app.include_router(rotas_mercado)
+    app.include_router(rotas_rede)
     app.add_middleware(ProtegeErros)
     # Por último para ficar por fora e alcançar as respostas do ProtegeErros.
     app.add_middleware(SemCache)
