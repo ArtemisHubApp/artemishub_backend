@@ -161,3 +161,15 @@ class RepositorioDadosDeImpacto(Protocol):
         """Levanta TokenInvalido se a conta sumiu no meio."""
 
     async def apagar(self, usuaria_id: uuid.UUID) -> None: ...
+
+
+class MercadoIndisponivel(Exception):
+    """Os agents não responderam à consulta salarial ou responderam fora do contrato."""
+
+
+class Mercado(Protocol):
+    """Faixa salarial da RAIS, nos agents (contratos/mercado.v1.schema.json). Sem dado pessoal."""
+
+    async def ocupacoes(self, termo: str) -> Any: ...
+
+    async def faixa(self, cbo_familia: str, uf: str) -> Any: ...

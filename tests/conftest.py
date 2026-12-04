@@ -17,6 +17,7 @@ from artemis_backend.main import criar_app
 from tests.apoio.agentes import AgentesFake
 from tests.apoio.banco import config_alembic
 from tests.apoio.leitor import LeitorFake
+from tests.apoio.mercado import MercadoFake
 from tests.apoio.valores import (
     ANA,
     NOME_DE_TESTE,
@@ -82,6 +83,11 @@ def leitor() -> LeitorFake:
 
 
 @pytest.fixture
+def mercado() -> MercadoFake:
+    return MercadoFake()
+
+
+@pytest.fixture
 def porta_fechada() -> int:
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
@@ -89,11 +95,11 @@ def porta_fechada() -> int:
 
 
 @pytest_asyncio.fixture
-async def app(config, criar_banco_vazio, agentes, leitor):
+async def app(config, criar_banco_vazio, agentes, leitor, mercado):
     """A API ligada a um banco novo, já migrado."""
     url = await criar_banco_vazio()
     await asyncio.to_thread(command.upgrade, config_alembic(url), "head")
-    app = criar_app(replace(config, database_url=url), agentes, leitor)
+    app = criar_app(replace(config, database_url=url), agentes, leitor, mercado)
     yield app
     await app.state.motor.dispose()
 

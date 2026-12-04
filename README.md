@@ -125,6 +125,15 @@ docker build -f leitor.Dockerfile -t artemis-leitor .
 docker run --rm -e ARTEMIS_LEITOR_TOKEN=<o mesmo do .env> -p 127.0.0.1:8002:8000 artemis-leitor
 ```
 
+### Salários & Mercado
+
+Faixa salarial da RAIS 2025 para a tela Salários & Mercado. As rotas exigem sessão e repassam a consulta aos agents (`ARTEMIS_AGENTS_URL`, mesmo token), pelo contrato [contratos/mercado.v1.schema.json](contratos/mercado.v1.schema.json), cópia do que está no `artemishub_agents`. Nada é gravado, e o salário da usuária não passa por aqui: a comparação acontece no app.
+
+| Rota | O que faz |
+|---|---|
+| `GET /v1/mercado/ocupacoes?termo=` | Até 5 ocupações da CBO parecidas com o termo (2 a 60 caracteres), com a família usada na faixa |
+| `GET /v1/mercado/faixa?cbo_familia=&uf=` | P25, mediana e P75 por sexo (`todos`, `feminino`, `masculino`; recorte com menos de 30 vínculos fica nulo), a UF usada (cai para `BR` quando a UF tem poucos vínculos), a fonte e os avisos. 422 para família fora de 4 dígitos ou UF fora da lista; 503 com `Retry-After` se os agents não responderem em 10 s ou responderem fora do contrato |
+
 ### Perfil e dados de impacto (onboarding)
 
 | Rota | O que faz |
