@@ -202,7 +202,7 @@ docker run --rm --env-file .env -p 8000:8000 artemis-backend
 docker run --rm --env-file .env artemis-backend alembic upgrade head
 ```
 
-No `push` para `main` (ou por `workflow_dispatch`), [.github/workflows/image.yml](.github/workflows/image.yml) publica `ghcr.io/artemishubapp/artemis-backend` (`linux/amd64`).
+No `push` para `main`, pelo workflow `Release` (com tags `X.Y.Z` e `X.Y`) ou por `workflow_dispatch`, [.github/workflows/image.yml](.github/workflows/image.yml) publica `ghcr.io/artemishubapp/artemis-backend` (`linux/amd64`). Em `pull_request`, o workflow apenas valida o build sem publicar.
 
 ## 🧪 Testes
 

@@ -16,14 +16,13 @@ COPY migrations ./migrations
 COPY contratos ./contratos
 RUN uv sync --locked --no-dev --no-editable
 
-RUN useradd --system --uid 10001 artemis \
-    && chown -R artemis:artemis /app
+RUN useradd --system --uid 10001 artemis
 
 USER artemis
 ENV PATH="/app/.venv/bin:$PATH" \
     PYTHONDONTWRITEBYTECODE=1
 
 EXPOSE 8000
-HEALTHCHECK --interval=30s --timeout=3s CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"
+HEALTHCHECK --interval=30s --timeout=3s --start-period=15s CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"
 
 CMD ["uvicorn", "artemis_backend.main:app_de_ambiente", "--factory", "--host", "0.0.0.0", "--port", "8000"]
