@@ -192,6 +192,18 @@ O frontend gera os tipos de [contratos/openapi.json](contratos/openapi.json). Mu
 
 Nova migração: `uv run --env-file .env alembic revision --autogenerate -m "<descrição>"` e revise o arquivo gerado.
 
+### Imagem Docker e GHCR
+
+O [Dockerfile](Dockerfile) empacota a API (sem `ferramentas/` nem `tests/`) com `uv sync --locked --no-dev` e usuário não-root `artemis`:
+
+```bash
+docker build -t artemis-backend .
+docker run --rm --env-file .env -p 8000:8000 artemis-backend
+docker run --rm --env-file .env artemis-backend alembic upgrade head
+```
+
+No `push` para `main`, pelo workflow `Release` (com tags `X.Y.Z` e `X.Y`) ou por `workflow_dispatch`, [.github/workflows/image.yml](.github/workflows/image.yml) publica `ghcr.io/artemishubapp/artemis-backend` (`linux/amd64`). Em `pull_request`, o workflow apenas valida o build sem publicar.
+
 ## 🧪 Testes
 
 `uv run pytest -q`. Os testes sobem um Postgres 16 descartável com testcontainers, então **o Docker precisa estar rodando**. Antes do PR: `uv run ruff check . && uv run ruff format --check . && uv lock --check`.
