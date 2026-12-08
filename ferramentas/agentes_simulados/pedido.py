@@ -17,7 +17,29 @@ _CAMPOS_DA_TROCA = {"pergunta", "resposta"}
 _BOOLEANOS_DA_LEMBRANCA = ("salario", "direitos")
 _TEXTOS_DA_LEMBRANCA = {"cbo_familia": 20, "cbo_familia_nome": 200, "ocupacao": 200, "uf": 2}
 _PENDENCIAS = ("cargo", "uf", "cargo_uf")
-_OPCIONAIS_DA_LEMBRANCA = {"pergunta_pendente", "salario_informado"}
+_CBO = re.compile(r"[0-9]{6}")
+_ESCOLARIDADES = (
+    "analfabeto",
+    "fundamental_i_incompleto",
+    "fundamental_i_completo",
+    "fundamental_ii_incompleto",
+    "fundamental_completo",
+    "medio_incompleto",
+    "medio_completo",
+    "superior_incompleto",
+    "superior_completo",
+    "mestrado",
+    "doutorado",
+)
+# perfil do modelo salarial (#53): faixa aceita de cada número
+_NUMEROS_DO_PERFIL = {"horas_semanais": (1, 80), "experiencia_anos": (0, 60)}
+_OPCIONAIS_DA_LEMBRANCA = {
+    "pergunta_pendente",
+    "salario_informado",
+    "cbo",
+    "escolaridade",
+    *_NUMEROS_DO_PERFIL,
+}
 
 
 def pedido_valido(valor: Any) -> bool:
@@ -74,6 +96,27 @@ def _salario(valor: Any) -> bool:
     )
 
 
+def _numero_entre(valor: Any, minimo: float, maximo: float) -> bool:
+    return (
+        isinstance(valor, int | float)
+        and not isinstance(valor, bool)
+        and math.isfinite(valor)
+        and minimo <= valor <= maximo
+    )
+
+
+def _perfil(valor: dict) -> bool:
+    cbo, escolaridade = valor.get("cbo"), valor.get("escolaridade")
+    return (
+        (cbo is None or (isinstance(cbo, str) and _CBO.fullmatch(cbo) is not None))
+        and (escolaridade is None or escolaridade in _ESCOLARIDADES)
+        and all(
+            valor.get(campo) is None or _numero_entre(valor[campo], *limites)
+            for campo, limites in _NUMEROS_DO_PERFIL.items()
+        )
+    )
+
+
 def _lembranca(valor: Any) -> bool:
     obrigatorios = {*_BOOLEANOS_DA_LEMBRANCA, *_TEXTOS_DA_LEMBRANCA}
     return (
@@ -81,6 +124,7 @@ def _lembranca(valor: Any) -> bool:
         and obrigatorios <= set(valor) <= obrigatorios | _OPCIONAIS_DA_LEMBRANCA
         and (valor.get("pergunta_pendente") is None or valor["pergunta_pendente"] in _PENDENCIAS)
         and (valor.get("salario_informado") is None or _salario(valor["salario_informado"]))
+        and _perfil(valor)
         and all(isinstance(valor[campo], bool) for campo in _BOOLEANOS_DA_LEMBRANCA)
         and all(
             valor[campo] is None or _texto(valor[campo], maximo=maximo)
