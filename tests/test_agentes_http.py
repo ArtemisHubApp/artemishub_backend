@@ -1,5 +1,6 @@
 import asyncio
 import copy
+import hashlib
 import json
 import logging
 import time
@@ -14,6 +15,7 @@ from artemis_backend.domain.conversa import Troca
 from artemis_backend.main import criar_app
 from tests.apoio.agentes import AgentesFake
 from tests.apoio.contrato import CONTRATO, validador
+from tests.apoio.valores import RAIZ
 
 TOKEN = "token-de-servico-de-teste"
 URL = "http://agentes.invalid"
@@ -25,6 +27,10 @@ LEMBRANCA = {
     "ocupacao": None,
     "uf": "SP",
 }
+# SHA-256 de contratos/responder.v1.schema.json no artemishub_agents (com os campos
+# `pergunta_pendente`, `salario_informado` e o perfil do #53). Os agents ficam em outro repo e
+# o CI não o tem: ao mudar o schema lá, copie para cá e atualize este valor no mesmo PR.
+SHA256_DO_SCHEMA_DOS_AGENTS = "8b26e162c9b11422c85afa6c05a20cd299edf6230967cb41ab4922e18278689d"
 VALIDA = {
     "resposta": "Olá\n",
     "aprovada": True,
@@ -54,6 +60,21 @@ VALIDAS = [
     com(passos=[]),
     com(aprovada=False, bloqueada=True, fora_de_escopo=True),
     com_lembranca(cbo_familia=None, cbo_familia_nome=None, uf=None, ocupacao="dev"),
+    com_lembranca(pergunta_pendente="cargo", salario_informado=5000),
+    com_lembranca(pergunta_pendente="uf", salario_informado=7500.5),
+    com_lembranca(pergunta_pendente="cargo_uf", salario_informado=None),
+    com_lembranca(pergunta_pendente=None, salario_informado=0.01),
+    com_lembranca(pergunta_pendente=None),
+    com_lembranca(salario_informado=3000),
+    # perfil do modelo salarial (#53): todos, alguns, nulos e os limites
+    com_lembranca(
+        cbo="212405", horas_semanais=30, experiencia_anos=1.5, escolaridade="superior_completo"
+    ),
+    com_lembranca(cbo=None, horas_semanais=None, experiencia_anos=None, escolaridade=None),
+    com_lembranca(cbo="212405"),
+    com_lembranca(horas_semanais=1, experiencia_anos=0),
+    com_lembranca(horas_semanais=80, experiencia_anos=60, escolaridade="doutorado"),
+    com_lembranca(escolaridade="analfabeto"),
     com(resposta="á" * 20_000),
     com(trace_id=""),
     com(trace_id=None),
@@ -86,6 +107,11 @@ INVALIDAS = [
     com_lembranca(salario=1),
     com_lembranca(direitos=None),
     com_lembranca(extra=1),
+    com_lembranca(pergunta_pendente="cep"),
+    com_lembranca(pergunta_pendente=""),
+    com_lembranca(pergunta_pendente=1),
+    com_lembranca(pergunta_pendente=["cargo"]),
+    *(com_lembranca(salario_informado=v) for v in (0, 0.0, -1, -0.5, "5000", True, False, [], {})),
     com_lembranca(uf=1),
     com_lembranca(uf="SPX"),
     com_lembranca(cbo_familia="1" * 21),
@@ -93,6 +119,13 @@ INVALIDAS = [
     com_lembranca(ocupacao="\x00"),
     com_lembranca(cbo_familia_nome="\ud83d"),
     com_lembranca(cbo_familia_nome="n" * 201),
+    *(com_lembranca(cbo=v) for v in ("21240", "2124055", "21240a", " 212405", 212405, "")),
+    *(com_lembranca(horas_semanais=v) for v in (0, 0.5, 81, -1, "30", True)),
+    *(com_lembranca(experiencia_anos=v) for v in (-0.1, 61, "1", False)),
+    *(
+        com_lembranca(escolaridade=v)
+        for v in ("pos_graduacao", "Superior_completo", "", 1, ["mestrado"])
+    ),
     [],
     None,
     "texto",
@@ -112,6 +145,11 @@ async def responder(transporte=None, url=URL, timeout=5.0, **kw) -> RespostaAgen
         return await agentes.responder(**argumentes)
     finally:
         await agentes.fechar()
+
+
+def test_schema_copiado_e_identico_ao_dos_agents():
+    copia = (RAIZ / "contratos" / "responder.v1.schema.json").read_bytes()
+    assert hashlib.sha256(copia).hexdigest() == SHA256_DO_SCHEMA_DOS_AGENTS
 
 
 def test_contrato_e_um_schema_valido():
@@ -333,3 +371,43 @@ async def test_app_nao_fecha_agentes_que_recebeu_pronto(config):
     async with app.router.lifespan_context(app):
         pass  # AgentesFake não tem fechar(): não pode quebrar
     await app.state.motor.dispose()
+
+
+LEMBRANCA_NOVA = {**LEMBRANCA, "pergunta_pendente": "cargo", "salario_informado": 5000}
+
+
+async def test_resposta_com_campos_novos_da_lembranca_e_aceita():
+    r = await responder(devolve(com(lembranca=LEMBRANCA_NOVA)))
+    assert r.lembranca == LEMBRANCA_NOVA
+
+
+async def test_resposta_sem_campos_novos_continua_aceita():
+    r = await responder(devolve(VALIDA))
+    assert r.lembranca == LEMBRANCA  # campo ausente continua ausente: nada é inventado
+
+
+@pytest.mark.parametrize("valor", ["cep", "CARGO", "", 1, True, ["cargo"], {}])
+async def test_pergunta_pendente_desconhecida_e_recusada(valor):
+    with pytest.raises(AgentesIndisponiveis):
+        await responder(devolve(com_lembranca(pergunta_pendente=valor)))
+
+
+@pytest.mark.parametrize(
+    "valor", [0, 0.0, -1, -0.01, "5000", True, False, [], {}, "NaN", "Infinity"]
+)
+async def test_salario_informado_invalido_e_recusado(valor):
+    with pytest.raises(AgentesIndisponiveis):
+        await responder(devolve(com_lembranca(salario_informado=valor)))
+
+
+@pytest.mark.parametrize("literal", ["NaN", "Infinity", "-Infinity"])
+async def test_salario_informado_nao_numerico_do_json_e_recusado(literal):
+    corpo = json.dumps(com_lembranca(salario_informado="@")).replace('"@"', literal)
+    transporte = httpx.MockTransport(lambda _: httpx.Response(200, content=corpo.encode()))
+    with pytest.raises(AgentesIndisponiveis):
+        await responder(transporte)
+
+
+async def test_chave_desconhecida_na_lembranca_continua_recusada():
+    with pytest.raises(AgentesIndisponiveis):
+        await responder(devolve(com(lembranca={**LEMBRANCA_NOVA, "cargo": "dev"})))

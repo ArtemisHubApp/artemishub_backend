@@ -2,8 +2,19 @@ import uuid
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import Boolean, CheckConstraint, DateTime, ForeignKey, Index, Text, func, text
-from sqlalchemy.dialects.postgresql import JSONB, UUID
+from sqlalchemy import (
+    Boolean,
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    LargeBinary,
+    Text,
+    func,
+    text,
+)
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB, UUID
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 _CASCATA = "CASCADE"
@@ -83,4 +94,125 @@ class Curriculo(Base):
     texto: Mapped[str] = mapped_column(Text)
     origem: Mapped[str] = mapped_column(Text)
     modelo: Mapped[str] = mapped_column(Text)
+    atualizado_em: Mapped[datetime] = _agora()
+
+
+class Perfil(Base):
+    """Esquema fechado do onboarding; os CHECK estão na migração 0007."""
+
+    __tablename__ = "perfis"
+
+    usuaria_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("usuarias.id", ondelete=_CASCATA), primary_key=True
+    )
+    situacao: Mapped[list[str]] = mapped_column(ARRAY(Text), server_default=text("'{}'"))
+    formacao: Mapped[str | None] = mapped_column(Text)
+    areas: Mapped[list[str]] = mapped_column(ARRAY(Text), server_default=text("'{}'"))
+    cargo: Mapped[str | None] = mapped_column(Text)
+    experiencia: Mapped[str | None] = mapped_column(Text)
+    uf: Mapped[str | None] = mapped_column(Text)
+    alvo: Mapped[str | None] = mapped_column(Text)
+    onboarding: Mapped[str | None] = mapped_column(Text)
+    atualizado_em: Mapped[datetime] = _agora()
+
+
+class DadosDeImpacto(Base):
+    """Fora do perfil e nunca enviados aos agents (ADR-016)."""
+
+    __tablename__ = "dados_de_impacto"
+
+    usuaria_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("usuarias.id", ondelete=_CASCATA), primary_key=True
+    )
+    faixa_idade: Mapped[str | None] = mapped_column(Text)
+    cor_raca: Mapped[str | None] = mapped_column(Text)
+    genero: Mapped[str | None] = mapped_column(Text)
+    consentimento_versao: Mapped[str] = mapped_column(Text)
+    consentiu_em: Mapped[datetime] = _agora()
+
+
+def _da_usuaria() -> Any:
+    return mapped_column(ForeignKey("usuarias.id", ondelete=_CASCATA))
+
+
+def _da_publicacao(chave: bool = False) -> Any:
+    return mapped_column(ForeignKey("publicacoes.id", ondelete=_CASCATA), primary_key=chave)
+
+
+class Publicacao(Base):
+    """Rede Artemis (backend#47); os CHECK estão na migração 0008."""
+
+    __tablename__ = "publicacoes"
+    __table_args__ = (
+        Index("ix_publicacoes_criada_em", "criada_em", "id"),
+        Index("ix_publicacoes_tema_criada_em", "tema", "criada_em"),
+        Index("ix_publicacoes_usuaria_id", "usuaria_id"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True)
+    usuaria_id: Mapped[uuid.UUID] = _da_usuaria()
+    tema: Mapped[str] = mapped_column(Text)
+    texto: Mapped[str] = mapped_column(Text)
+    criada_em: Mapped[datetime] = _agora()
+
+
+class ImagemDaRede(Base):
+    """Só a imagem recodificada em WebP, sem metadados; o arquivo enviado nunca é guardado."""
+
+    __tablename__ = "imagens_da_rede"
+
+    publicacao_id: Mapped[uuid.UUID] = _da_publicacao(chave=True)
+    conteudo: Mapped[bytes] = mapped_column(LargeBinary)
+    descricao: Mapped[str | None] = mapped_column(Text)
+    largura: Mapped[int] = mapped_column(Integer)
+    altura: Mapped[int] = mapped_column(Integer)
+
+
+class ComentarioDaRede(Base):
+    __tablename__ = "comentarios_da_rede"
+    __table_args__ = (
+        Index("ix_comentarios_da_rede_publicacao_id", "publicacao_id", "criado_em"),
+        Index("ix_comentarios_da_rede_usuaria_id", "usuaria_id"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True)
+    publicacao_id: Mapped[uuid.UUID] = _da_publicacao()
+    usuaria_id: Mapped[uuid.UUID] = _da_usuaria()
+    texto: Mapped[str] = mapped_column(Text)
+    criado_em: Mapped[datetime] = _agora()
+
+
+class CurtidaDaRede(Base):
+    __tablename__ = "curtidas_da_rede"
+    __table_args__ = (Index("ix_curtidas_da_rede_usuaria_id", "usuaria_id"),)
+
+    publicacao_id: Mapped[uuid.UUID] = _da_publicacao(chave=True)
+    usuaria_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("usuarias.id", ondelete=_CASCATA), primary_key=True
+    )
+    criada_em: Mapped[datetime] = _agora()
+
+
+class SalvaDaRede(Base):
+    __tablename__ = "salvas_da_rede"
+    __table_args__ = (Index("ix_salvas_da_rede_usuaria_id", "usuaria_id", "criada_em"),)
+
+    publicacao_id: Mapped[uuid.UUID] = _da_publicacao(chave=True)
+    usuaria_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("usuarias.id", ondelete=_CASCATA), primary_key=True
+    )
+    criada_em: Mapped[datetime] = _agora()
+
+
+class EtapaDoAlvo(Base):
+    """Estado de uma etapa do roadmap; os CHECK estão na migração 0010."""
+
+    __tablename__ = "etapas_do_alvo"
+
+    usuaria_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("usuarias.id", ondelete=_CASCATA), primary_key=True
+    )
+    alvo: Mapped[str] = mapped_column(Text, primary_key=True)
+    etapa: Mapped[str] = mapped_column(Text, primary_key=True)
+    estado: Mapped[str] = mapped_column(Text)
     atualizado_em: Mapped[datetime] = _agora()

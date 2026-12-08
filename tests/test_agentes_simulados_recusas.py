@@ -10,6 +10,13 @@ from tests.apoio.conversas import LEMBRANCA
 from tests.apoio.simulador import AUTORIZADA, TOKEN, pedido, simulador_no_ar
 
 ROTA = "/v1/responder"
+# perfil do modelo salarial na lembrança (#53)
+PERFIL = {
+    "cbo": "212405",
+    "horas_semanais": 30,
+    "experiencia_anos": 1.5,
+    "escolaridade": "superior_completo",
+}
 TROCA = {"pergunta": "p", "resposta": "r"}
 VALIDOS = [
     pedido(),
@@ -19,6 +26,12 @@ VALIDOS = [
     pedido(historico=[{"pergunta": "", "resposta": ""}]),
     pedido(lembranca=LEMBRANCA),
     pedido(lembranca={**LEMBRANCA, "uf": None, "cbo_familia": "1" * 20}),
+    pedido(lembranca={**LEMBRANCA, "pergunta_pendente": "cargo_uf", "salario_informado": 5000}),
+    pedido(lembranca={**LEMBRANCA, "pergunta_pendente": None, "salario_informado": 0.5}),
+    pedido(lembranca={**LEMBRANCA, "salario_informado": None}),
+    pedido(lembranca={**LEMBRANCA, **PERFIL}),
+    pedido(lembranca={**LEMBRANCA, **{campo: None for campo in PERFIL}}),
+    pedido(lembranca={**LEMBRANCA, "horas_semanais": 80, "experiencia_anos": 0}),
     pedido(usuaria_ref=None, nome=None),
     pedido(usuaria_ref="0f" * 32, nome="n" * 80),
     pedido(sessao="s" * 200),
@@ -58,6 +71,15 @@ INVALIDOS = [
     pedido(lembranca={**LEMBRANCA, "ocupacao": "o" * 201}),
     pedido(lembranca={**LEMBRANCA, "cbo_familia_nome": "\x00"}),
     pedido(lembranca={**LEMBRANCA, "uf": float("nan")}),
+    pedido(lembranca={**LEMBRANCA, "pergunta_pendente": "cep"}),
+    pedido(lembranca={**LEMBRANCA, "pergunta_pendente": 1}),
+    pedido(lembranca={**LEMBRANCA, "pergunta_pendente": ["cargo"]}),
+    pedido(lembranca={**LEMBRANCA, "salario_informado": []}),
+    *(pedido(lembranca={**LEMBRANCA, "salario_informado": v}) for v in (0, -1, "5000", True)),
+    *(pedido(lembranca={**LEMBRANCA, "cbo": v}) for v in ("21240", "21240a", 212405)),
+    *(pedido(lembranca={**LEMBRANCA, "horas_semanais": v}) for v in (0, 81, "30", True)),
+    *(pedido(lembranca={**LEMBRANCA, "experiencia_anos": v}) for v in (-1, 61, "1")),
+    *(pedido(lembranca={**LEMBRANCA, "escolaridade": v}) for v in ("pos", "", 1)),
     [],
     None,
     "texto",
@@ -94,6 +116,12 @@ def test_pedido_valido_no_simulador_e_no_contrato(corpo):
 def test_pedido_invalido_no_simulador_e_no_contrato(corpo):
     assert not validador("pedido").is_valid(corpo)
     assert not pedido_valido(corpo)
+
+
+@pytest.mark.parametrize("valor", [float("nan"), float("inf"), float("-inf")])
+def test_salario_informado_nao_finito_e_recusado_pelo_simulador(valor):
+    # O JSON Schema não enxerga NaN nem infinito; o contrato dos agents os recusa no pydantic.
+    assert not pedido_valido(pedido(lembranca={**LEMBRANCA, "salario_informado": valor}))
 
 
 @pytest.mark.parametrize(

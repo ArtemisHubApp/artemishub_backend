@@ -1,6 +1,32 @@
 {
   "components": {
     "schemas": {
+      "AutoraSaida": {
+        "description": "Só o apelido (o nome da conta) e a área do perfil: nunca e-mail, cargo nem UF.",
+        "properties": {
+          "apelido": {
+            "title": "Apelido",
+            "type": "string"
+          },
+          "area": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area"
+          }
+        },
+        "required": [
+          "apelido",
+          "area"
+        ],
+        "title": "AutoraSaida",
+        "type": "object"
+      },
       "CadastroSaida": {
         "properties": {
           "id": {
@@ -13,6 +39,73 @@
           "id"
         ],
         "title": "CadastroSaida",
+        "type": "object"
+      },
+      "ComentarioSaida": {
+        "properties": {
+          "autora": {
+            "$ref": "#/components/schemas/AutoraSaida"
+          },
+          "criado_em": {
+            "format": "date-time",
+            "title": "Criado Em",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "meu": {
+            "title": "Meu",
+            "type": "boolean"
+          },
+          "texto": {
+            "title": "Texto",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "autora",
+          "texto",
+          "criado_em",
+          "meu"
+        ],
+        "title": "ComentarioSaida",
+        "type": "object"
+      },
+      "ComentariosSaida": {
+        "properties": {
+          "comentarios": {
+            "items": {
+              "$ref": "#/components/schemas/ComentarioSaida"
+            },
+            "title": "Comentarios",
+            "type": "array"
+          }
+        },
+        "required": [
+          "comentarios"
+        ],
+        "title": "ComentariosSaida",
+        "type": "object"
+      },
+      "ConsentimentoDeImpacto": {
+        "properties": {
+          "texto": {
+            "title": "Texto",
+            "type": "string"
+          },
+          "versao": {
+            "title": "Versao",
+            "type": "string"
+          }
+        },
+        "required": [
+          "versao",
+          "texto"
+        ],
+        "title": "ConsentimentoDeImpacto",
         "type": "object"
       },
       "ConsentimentoSaida": {
@@ -180,6 +273,114 @@
         "title": "CurriculoSaida",
         "type": "object"
       },
+      "CurtidaSaida": {
+        "properties": {
+          "curtida": {
+            "title": "Curtida",
+            "type": "boolean"
+          },
+          "curtidas": {
+            "title": "Curtidas",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "curtidas",
+          "curtida"
+        ],
+        "title": "CurtidaSaida",
+        "type": "object"
+      },
+      "DadosDeImpactoSaida": {
+        "properties": {
+          "compartilhado": {
+            "title": "Compartilhado",
+            "type": "boolean"
+          },
+          "consentimento": {
+            "$ref": "#/components/schemas/ConsentimentoDeImpacto"
+          },
+          "consentiu_em": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consentiu Em"
+          },
+          "cor_raca": {
+            "anyOf": [
+              {
+                "enum": [
+                  "branca",
+                  "preta",
+                  "parda",
+                  "amarela",
+                  "indigena",
+                  "nao_informado"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cor Raca"
+          },
+          "faixa_idade": {
+            "anyOf": [
+              {
+                "enum": [
+                  "menos_de_18",
+                  "de_18_a_24",
+                  "de_25_a_34",
+                  "de_35_a_44",
+                  "de_45_a_54",
+                  "55_ou_mais",
+                  "nao_informado"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Faixa Idade"
+          },
+          "genero": {
+            "anyOf": [
+              {
+                "enum": [
+                  "mulher_cis",
+                  "mulher_trans",
+                  "nao_binaria",
+                  "outra",
+                  "nao_informado"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Genero"
+          }
+        },
+        "required": [
+          "compartilhado",
+          "faixa_idade",
+          "cor_raca",
+          "genero",
+          "consentiu_em",
+          "consentimento"
+        ],
+        "title": "DadosDeImpactoSaida",
+        "type": "object"
+      },
       "DetalheDeValidacao": {
         "description": "Sem o valor enviado: o 422 não repete senha, e-mail nem pergunta.",
         "properties": {
@@ -250,6 +451,26 @@
         "title": "ErroDeConflito",
         "type": "object"
       },
+      "ErroDeConsentimento": {
+        "description": "409: o texto da autorização mudou; a tela relê e pede a autorização de novo.",
+        "properties": {
+          "codigo": {
+            "const": "consentimento_desatualizado",
+            "title": "Codigo",
+            "type": "string"
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          }
+        },
+        "required": [
+          "detail",
+          "codigo"
+        ],
+        "title": "ErroDeConsentimento",
+        "type": "object"
+      },
       "ErroDeValidacao": {
         "properties": {
           "detail": {
@@ -264,6 +485,229 @@
           "detail"
         ],
         "title": "ErroDeValidacao",
+        "type": "object"
+      },
+      "EtapaSaida": {
+        "properties": {
+          "alvo": {
+            "enum": [
+              "oportunidade",
+              "valor",
+              "proximo_passo"
+            ],
+            "title": "Alvo",
+            "type": "string"
+          },
+          "atualizado_em": {
+            "format": "date-time",
+            "title": "Atualizado Em",
+            "type": "string"
+          },
+          "estado": {
+            "enum": [
+              "nao_iniciada",
+              "em_andamento",
+              "concluida"
+            ],
+            "title": "Estado",
+            "type": "string"
+          },
+          "etapa": {
+            "enum": [
+              "curriculo",
+              "bolsas",
+              "candidatura",
+              "faixa",
+              "argumentos",
+              "treino",
+              "destino",
+              "caminhos",
+              "primeiro_passo"
+            ],
+            "title": "Etapa",
+            "type": "string"
+          }
+        },
+        "required": [
+          "alvo",
+          "etapa",
+          "estado",
+          "atualizado_em"
+        ],
+        "title": "EtapaSaida",
+        "type": "object"
+      },
+      "FaixaSaida": {
+        "properties": {
+          "ano": {
+            "title": "Ano",
+            "type": "integer"
+          },
+          "avisos": {
+            "items": {
+              "maxLength": 500,
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Avisos",
+            "type": "array"
+          },
+          "cbo_familia": {
+            "pattern": "^[0-9]{4}$",
+            "title": "Cbo Familia",
+            "type": "string"
+          },
+          "cbo_familia_nome": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cbo Familia Nome"
+          },
+          "diferenca_bruta_mediana_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Diferenca Bruta Mediana Pct"
+          },
+          "fonte": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Fonte",
+            "type": "string"
+          },
+          "por_sexo": {
+            "$ref": "#/components/schemas/PorSexo"
+          },
+          "suficiente": {
+            "title": "Suficiente",
+            "type": "boolean"
+          },
+          "uf_pedida": {
+            "enum": [
+              "AC",
+              "AL",
+              "AM",
+              "AP",
+              "BA",
+              "CE",
+              "DF",
+              "ES",
+              "GO",
+              "MA",
+              "MG",
+              "MS",
+              "MT",
+              "PA",
+              "PB",
+              "PE",
+              "PI",
+              "PR",
+              "RJ",
+              "RN",
+              "RO",
+              "RR",
+              "RS",
+              "SC",
+              "SE",
+              "SP",
+              "TO",
+              "BR"
+            ],
+            "title": "Uf Pedida",
+            "type": "string"
+          },
+          "uf_usada": {
+            "anyOf": [
+              {
+                "enum": [
+                  "AC",
+                  "AL",
+                  "AM",
+                  "AP",
+                  "BA",
+                  "CE",
+                  "DF",
+                  "ES",
+                  "GO",
+                  "MA",
+                  "MG",
+                  "MS",
+                  "MT",
+                  "PA",
+                  "PB",
+                  "PE",
+                  "PI",
+                  "PR",
+                  "RJ",
+                  "RN",
+                  "RO",
+                  "RR",
+                  "RS",
+                  "SC",
+                  "SE",
+                  "SP",
+                  "TO",
+                  "BR"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uf Usada"
+          }
+        },
+        "required": [
+          "cbo_familia",
+          "cbo_familia_nome",
+          "uf_pedida",
+          "uf_usada",
+          "ano",
+          "fonte",
+          "suficiente",
+          "por_sexo",
+          "diferenca_bruta_mediana_pct",
+          "avisos"
+        ],
+        "title": "FaixaSaida",
+        "type": "object"
+      },
+      "ImagemSaida": {
+        "properties": {
+          "descricao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Descricao"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "descricao"
+        ],
+        "title": "ImagemSaida",
         "type": "object"
       },
       "LeituraSaida": {
@@ -378,6 +822,57 @@
         "title": "MensagemSaida",
         "type": "object"
       },
+      "Ocupacao": {
+        "properties": {
+          "cbo": {
+            "pattern": "^[0-9]{6}$",
+            "title": "Cbo",
+            "type": "string"
+          },
+          "cbo_familia": {
+            "pattern": "^[0-9]{4}$",
+            "title": "Cbo Familia",
+            "type": "string"
+          },
+          "cbo_familia_nome": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Cbo Familia Nome",
+            "type": "string"
+          },
+          "cbo_nome": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Cbo Nome",
+            "type": "string"
+          }
+        },
+        "required": [
+          "cbo",
+          "cbo_nome",
+          "cbo_familia",
+          "cbo_familia_nome"
+        ],
+        "title": "Ocupacao",
+        "type": "object"
+      },
+      "OcupacoesSaida": {
+        "properties": {
+          "ocupacoes": {
+            "items": {
+              "$ref": "#/components/schemas/Ocupacao"
+            },
+            "maxItems": 5,
+            "title": "Ocupacoes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "ocupacoes"
+        ],
+        "title": "OcupacoesSaida",
+        "type": "object"
+      },
       "PaginaDeConversasSaida": {
         "properties": {
           "itens": {
@@ -404,6 +899,34 @@
           "proximo"
         ],
         "title": "PaginaDeConversasSaida",
+        "type": "object"
+      },
+      "PaginaDePublicacoesSaida": {
+        "properties": {
+          "proximo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proximo"
+          },
+          "publicacoes": {
+            "items": {
+              "$ref": "#/components/schemas/PublicacaoSaida"
+            },
+            "title": "Publicacoes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "publicacoes",
+          "proximo"
+        ],
+        "title": "PaginaDePublicacoesSaida",
         "type": "object"
       },
       "PedidoCadastro": {
@@ -437,6 +960,21 @@
           "consentimento"
         ],
         "title": "PedidoCadastro",
+        "type": "object"
+      },
+      "PedidoComentario": {
+        "additionalProperties": false,
+        "properties": {
+          "texto": {
+            "maxLength": 2000,
+            "title": "Texto",
+            "type": "string"
+          }
+        },
+        "required": [
+          "texto"
+        ],
+        "title": "PedidoComentario",
         "type": "object"
       },
       "PedidoCurriculo": {
@@ -492,6 +1030,97 @@
         "title": "PedidoDaConversa",
         "type": "object"
       },
+      "PedidoDadosDeImpacto": {
+        "additionalProperties": false,
+        "properties": {
+          "consentimento_versao": {
+            "maxLength": 20,
+            "title": "Consentimento Versao",
+            "type": "string"
+          },
+          "cor_raca": {
+            "anyOf": [
+              {
+                "enum": [
+                  "branca",
+                  "preta",
+                  "parda",
+                  "amarela",
+                  "indigena",
+                  "nao_informado"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cor Raca"
+          },
+          "faixa_idade": {
+            "anyOf": [
+              {
+                "enum": [
+                  "menos_de_18",
+                  "de_18_a_24",
+                  "de_25_a_34",
+                  "de_35_a_44",
+                  "de_45_a_54",
+                  "55_ou_mais",
+                  "nao_informado"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Faixa Idade"
+          },
+          "genero": {
+            "anyOf": [
+              {
+                "enum": [
+                  "mulher_cis",
+                  "mulher_trans",
+                  "nao_binaria",
+                  "outra",
+                  "nao_informado"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Genero"
+          }
+        },
+        "required": [
+          "consentimento_versao"
+        ],
+        "title": "PedidoDadosDeImpacto",
+        "type": "object"
+      },
+      "PedidoEtapa": {
+        "additionalProperties": false,
+        "properties": {
+          "estado": {
+            "enum": [
+              "nao_iniciada",
+              "em_andamento",
+              "concluida"
+            ],
+            "title": "Estado",
+            "type": "string"
+          }
+        },
+        "required": [
+          "estado"
+        ],
+        "title": "PedidoEtapa",
+        "type": "object"
+      },
       "PedidoLogin": {
         "properties": {
           "email": {
@@ -527,6 +1156,172 @@
         "title": "PedidoNome",
         "type": "object"
       },
+      "PedidoPerfil": {
+        "additionalProperties": false,
+        "description": "O perfil inteiro; campo ausente vira vazio. `onboarding` nulo mantém o guardado.",
+        "properties": {
+          "alvo": {
+            "anyOf": [
+              {
+                "enum": [
+                  "oportunidade",
+                  "valor",
+                  "proximo_passo"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alvo"
+          },
+          "areas": {
+            "items": {
+              "enum": [
+                "software",
+                "dados_ia",
+                "infra_seguranca",
+                "produto_design",
+                "engenharias",
+                "ciencias",
+                "saude_bio",
+                "descobrindo"
+              ],
+              "type": "string"
+            },
+            "maxItems": 3,
+            "title": "Areas",
+            "type": "array"
+          },
+          "cargo": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cargo"
+          },
+          "experiencia": {
+            "anyOf": [
+              {
+                "enum": [
+                  "nenhuma",
+                  "menos_de_1",
+                  "de_1_a_3",
+                  "de_3_a_6",
+                  "de_6_a_10",
+                  "mais_de_10"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Experiencia"
+          },
+          "formacao": {
+            "anyOf": [
+              {
+                "enum": [
+                  "medio",
+                  "tecnico",
+                  "graduacao_andamento",
+                  "graduacao",
+                  "especializacao",
+                  "mestrado",
+                  "doutorado"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Formacao"
+          },
+          "onboarding": {
+            "anyOf": [
+              {
+                "enum": [
+                  "dispensado",
+                  "concluido"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Onboarding"
+          },
+          "situacao": {
+            "items": {
+              "enum": [
+                "estudo",
+                "clt",
+                "autonoma_pj",
+                "estagio",
+                "procurando",
+                "empreendedora",
+                "transicao"
+              ],
+              "type": "string"
+            },
+            "maxItems": 7,
+            "title": "Situacao",
+            "type": "array"
+          },
+          "uf": {
+            "anyOf": [
+              {
+                "enum": [
+                  "AC",
+                  "AL",
+                  "AP",
+                  "AM",
+                  "BA",
+                  "CE",
+                  "DF",
+                  "ES",
+                  "GO",
+                  "MA",
+                  "MT",
+                  "MS",
+                  "MG",
+                  "PA",
+                  "PB",
+                  "PR",
+                  "PE",
+                  "PI",
+                  "RJ",
+                  "RN",
+                  "RS",
+                  "RO",
+                  "RR",
+                  "SC",
+                  "SP",
+                  "SE",
+                  "TO",
+                  "EX"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uf"
+          }
+        },
+        "title": "PedidoPerfil",
+        "type": "object"
+      },
       "PedidoPergunta": {
         "properties": {
           "pergunta": {
@@ -539,6 +1334,190 @@
           "pergunta"
         ],
         "title": "PedidoPergunta",
+        "type": "object"
+      },
+      "PerfilSaida": {
+        "properties": {
+          "alvo": {
+            "anyOf": [
+              {
+                "enum": [
+                  "oportunidade",
+                  "valor",
+                  "proximo_passo"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alvo"
+          },
+          "areas": {
+            "items": {
+              "enum": [
+                "software",
+                "dados_ia",
+                "infra_seguranca",
+                "produto_design",
+                "engenharias",
+                "ciencias",
+                "saude_bio",
+                "descobrindo"
+              ],
+              "type": "string"
+            },
+            "title": "Areas",
+            "type": "array"
+          },
+          "atualizado_em": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Atualizado Em"
+          },
+          "cargo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cargo"
+          },
+          "experiencia": {
+            "anyOf": [
+              {
+                "enum": [
+                  "nenhuma",
+                  "menos_de_1",
+                  "de_1_a_3",
+                  "de_3_a_6",
+                  "de_6_a_10",
+                  "mais_de_10"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Experiencia"
+          },
+          "formacao": {
+            "anyOf": [
+              {
+                "enum": [
+                  "medio",
+                  "tecnico",
+                  "graduacao_andamento",
+                  "graduacao",
+                  "especializacao",
+                  "mestrado",
+                  "doutorado"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Formacao"
+          },
+          "onboarding": {
+            "anyOf": [
+              {
+                "enum": [
+                  "dispensado",
+                  "concluido"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Onboarding"
+          },
+          "situacao": {
+            "items": {
+              "enum": [
+                "estudo",
+                "clt",
+                "autonoma_pj",
+                "estagio",
+                "procurando",
+                "empreendedora",
+                "transicao"
+              ],
+              "type": "string"
+            },
+            "title": "Situacao",
+            "type": "array"
+          },
+          "uf": {
+            "anyOf": [
+              {
+                "enum": [
+                  "AC",
+                  "AL",
+                  "AP",
+                  "AM",
+                  "BA",
+                  "CE",
+                  "DF",
+                  "ES",
+                  "GO",
+                  "MA",
+                  "MT",
+                  "MS",
+                  "MG",
+                  "PA",
+                  "PB",
+                  "PR",
+                  "PE",
+                  "PI",
+                  "RJ",
+                  "RN",
+                  "RS",
+                  "RO",
+                  "RR",
+                  "SC",
+                  "SP",
+                  "SE",
+                  "TO",
+                  "EX"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uf"
+          }
+        },
+        "required": [
+          "situacao",
+          "formacao",
+          "areas",
+          "cargo",
+          "experiencia",
+          "uf",
+          "alvo",
+          "onboarding",
+          "atualizado_em"
+        ],
+        "title": "PerfilSaida",
         "type": "object"
       },
       "PerguntaRespondidaSaida": {
@@ -555,6 +1534,193 @@
           "resposta"
         ],
         "title": "PerguntaRespondidaSaida",
+        "type": "object"
+      },
+      "PlanoSaida": {
+        "description": "Só as etapas com linha guardada; as que faltam valem `nao_iniciada`.",
+        "properties": {
+          "etapas": {
+            "items": {
+              "$ref": "#/components/schemas/EtapaSaida"
+            },
+            "title": "Etapas",
+            "type": "array"
+          }
+        },
+        "required": [
+          "etapas"
+        ],
+        "title": "PlanoSaida",
+        "type": "object"
+      },
+      "PorSexo": {
+        "description": "Recorte ausente: menos de 30 vínculos.",
+        "properties": {
+          "feminino": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Recorte"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "masculino": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Recorte"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "todos": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Recorte"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "title": "PorSexo",
+        "type": "object"
+      },
+      "PublicacaoSaida": {
+        "properties": {
+          "autora": {
+            "$ref": "#/components/schemas/AutoraSaida"
+          },
+          "comentarios": {
+            "title": "Comentarios",
+            "type": "integer"
+          },
+          "criada_em": {
+            "format": "date-time",
+            "title": "Criada Em",
+            "type": "string"
+          },
+          "curtida": {
+            "title": "Curtida",
+            "type": "boolean"
+          },
+          "curtidas": {
+            "title": "Curtidas",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "imagem": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ImagemSaida"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "minha": {
+            "title": "Minha",
+            "type": "boolean"
+          },
+          "salva": {
+            "title": "Salva",
+            "type": "boolean"
+          },
+          "tema": {
+            "enum": [
+              "carreira",
+              "trocas",
+              "mentoria"
+            ],
+            "title": "Tema",
+            "type": "string"
+          },
+          "texto": {
+            "description": "Texto puro: quem mostra escapa o HTML.",
+            "title": "Texto",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "autora",
+          "tema",
+          "texto",
+          "imagem",
+          "criada_em",
+          "curtidas",
+          "curtida",
+          "salva",
+          "comentarios",
+          "minha"
+        ],
+        "title": "PublicacaoSaida",
+        "type": "object"
+      },
+      "Recorte": {
+        "properties": {
+          "n": {
+            "minimum": 30.0,
+            "title": "N",
+            "type": "integer"
+          },
+          "p25": {
+            "minimum": 0.0,
+            "title": "P25",
+            "type": "number"
+          },
+          "p50": {
+            "minimum": 0.0,
+            "title": "P50",
+            "type": "number"
+          },
+          "p50_tempo_integral": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P50 Tempo Integral"
+          },
+          "p75": {
+            "minimum": 0.0,
+            "title": "P75",
+            "type": "number"
+          }
+        },
+        "required": [
+          "n",
+          "p25",
+          "p50",
+          "p75",
+          "p50_tempo_integral"
+        ],
+        "title": "Recorte",
+        "type": "object"
+      },
+      "SalvaSaida": {
+        "properties": {
+          "salva": {
+            "title": "Salva",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "salva"
+        ],
+        "title": "SalvaSaida",
         "type": "object"
       },
       "Saude": {
@@ -1883,6 +3049,1753 @@
         "summary": "Ler",
         "tags": [
           "curriculo"
+        ]
+      }
+    },
+    "/v1/dados-de-impacto": {
+      "delete": {
+        "description": "Apagar é retirar o consentimento.",
+        "operationId": "apagar_v1_dados_de_impacto_delete",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Sem sessão válida"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Origem não permitida"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Banco indisponível"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Apagar",
+        "tags": [
+          "perfil"
+        ]
+      },
+      "get": {
+        "description": "O que ela compartilhou (ou nada) e o texto vigente da autorização.",
+        "operationId": "ver_v1_dados_de_impacto_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DadosDeImpactoSaida"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Sem sessão válida"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Banco indisponível"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Ver",
+        "tags": [
+          "perfil"
+        ]
+      },
+      "put": {
+        "description": "Grava com o consentimento; fica fora do perfil e nunca vai aos agents.",
+        "operationId": "compartilhar_v1_dados_de_impacto_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDadosDeImpacto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DadosDeImpactoSaida"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Sem sessão válida"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Origem não permitida"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeConsentimento"
+                }
+              }
+            },
+            "description": "O texto da autorização mudou"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeValidacao"
+                }
+              }
+            },
+            "description": "Pedido inválido"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Banco indisponível"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Compartilhar",
+        "tags": [
+          "perfil"
+        ]
+      }
+    },
+    "/v1/mercado/faixa": {
+      "get": {
+        "description": "P25, mediana e P75 da RAIS por sexo. O salário dela não vem: a comparação é no app.",
+        "operationId": "faixa_v1_mercado_faixa_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "cbo_familia",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9]{4}$",
+              "title": "Cbo Familia",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "uf",
+            "required": true,
+            "schema": {
+              "enum": [
+                "AC",
+                "AL",
+                "AM",
+                "AP",
+                "BA",
+                "CE",
+                "DF",
+                "ES",
+                "GO",
+                "MA",
+                "MG",
+                "MS",
+                "MT",
+                "PA",
+                "PB",
+                "PE",
+                "PI",
+                "PR",
+                "RJ",
+                "RN",
+                "RO",
+                "RR",
+                "RS",
+                "SC",
+                "SE",
+                "SP",
+                "TO",
+                "BR"
+              ],
+              "title": "Uf",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FaixaSaida"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Sem sessão válida"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeValidacao"
+                }
+              }
+            },
+            "description": "Pedido inválido"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Consulta salarial indisponível"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Faixa",
+        "tags": [
+          "mercado"
+        ]
+      }
+    },
+    "/v1/mercado/ocupacoes": {
+      "get": {
+        "description": "Até 5 ocupações da CBO parecidas com o termo, com a família usada na faixa.",
+        "operationId": "ocupacoes_v1_mercado_ocupacoes_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "termo",
+            "required": true,
+            "schema": {
+              "maxLength": 60,
+              "minLength": 2,
+              "title": "Termo",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OcupacoesSaida"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Sem sessão válida"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeValidacao"
+                }
+              }
+            },
+            "description": "Pedido inválido"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Consulta salarial indisponível"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Ocupacoes",
+        "tags": [
+          "mercado"
+        ]
+      }
+    },
+    "/v1/perfil": {
+      "delete": {
+        "description": "Apaga as respostas e marca o onboarding como concluído, para ele não voltar.",
+        "operationId": "apagar_v1_perfil_delete",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Sem sessão válida"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Origem não permitida"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Banco indisponível"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Apagar",
+        "tags": [
+          "perfil"
+        ]
+      },
+      "get": {
+        "description": "Sem perfil guardado, tudo vazio e `onboarding` nulo: ela ainda não viu o onboarding.",
+        "operationId": "ver_v1_perfil_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PerfilSaida"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Sem sessão válida"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Banco indisponível"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Ver",
+        "tags": [
+          "perfil"
+        ]
+      },
+      "put": {
+        "description": "Substitui as respostas. `onboarding` só avança (nulo, dispensado, concluído).",
+        "operationId": "salvar_v1_perfil_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoPerfil"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PerfilSaida"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Sem sessão válida"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Origem não permitida"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeValidacao"
+                }
+              }
+            },
+            "description": "Pedido inválido"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Banco indisponível"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Salvar",
+        "tags": [
+          "perfil"
+        ]
+      }
+    },
+    "/v1/plano": {
+      "get": {
+        "description": "Só as etapas com estado guardado; etapa ausente vale `nao_iniciada`.",
+        "operationId": "ver_v1_plano_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanoSaida"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Sem sessão válida"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Banco indisponível"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Ver",
+        "tags": [
+          "plano"
+        ]
+      }
+    },
+    "/v1/plano/{alvo}/{etapa}": {
+      "put": {
+        "description": "Grava o estado de uma etapa; a etapa tem de ser do alvo (senão 422).",
+        "operationId": "mudar_v1_plano__alvo___etapa__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "alvo",
+            "required": true,
+            "schema": {
+              "enum": [
+                "oportunidade",
+                "valor",
+                "proximo_passo"
+              ],
+              "title": "Alvo",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "etapa",
+            "required": true,
+            "schema": {
+              "enum": [
+                "curriculo",
+                "bolsas",
+                "candidatura",
+                "faixa",
+                "argumentos",
+                "treino",
+                "destino",
+                "caminhos",
+                "primeiro_passo"
+              ],
+              "title": "Etapa",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoEtapa"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EtapaSaida"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Sem sessão válida"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Origem não permitida"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeValidacao"
+                }
+              }
+            },
+            "description": "Pedido inválido"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Banco indisponível"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Mudar",
+        "tags": [
+          "plano"
+        ]
+      }
+    },
+    "/v1/rede/comentarios/{comentario_id}": {
+      "delete": {
+        "description": "Só a autora exclui; o de outra responde 404.",
+        "operationId": "excluir_comentario_v1_rede_comentarios__comentario_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "comentario_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Comentario Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Sem sessão válida"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Origem não permitida"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Conversa não encontrada"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeValidacao"
+                }
+              }
+            },
+            "description": "Pedido inválido"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Banco indisponível"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Excluir Comentario",
+        "tags": [
+          "rede"
+        ]
+      }
+    },
+    "/v1/rede/imagens/{publicacao_id}": {
+      "get": {
+        "description": "Sempre WebP recodificado, servido como imagem e nunca como página.",
+        "operationId": "imagem_v1_rede_imagens__publicacao_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "publicacao_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Publicacao Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "image/webp": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Sem sessão válida"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Conversa não encontrada"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeValidacao"
+                }
+              }
+            },
+            "description": "Pedido inválido"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Banco indisponível"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Imagem",
+        "tags": [
+          "rede"
+        ]
+      }
+    },
+    "/v1/rede/publicacoes": {
+      "get": {
+        "description": "20 por página, mais recentes primeiro. `salvas` traz só as salvas por ela; sem `tema`.\n\n`busca` procura no texto, sem diferenciar maiúsculas, e combina com `tema` ou `salvas`.",
+        "operationId": "listar_v1_rede_publicacoes_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "tema",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "carreira",
+                    "trocas",
+                    "mentoria"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tema"
+            }
+          },
+          {
+            "in": "query",
+            "name": "salvas",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Salvas",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "busca",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Busca"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaDePublicacoesSaida"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Sem sessão válida"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeValidacao"
+                }
+              }
+            },
+            "description": "Pedido inválido"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Banco indisponível"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Listar",
+        "tags": [
+          "rede"
+        ]
+      },
+      "post": {
+        "description": "Texto, tema e uma imagem opcional, guardada só recodificada em WebP sem metadados.",
+        "operationId": "publicar_v1_rede_publicacoes_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "descricao_da_imagem": {
+                    "description": "Opcional; vazia vira nula.",
+                    "maxLength": 300,
+                    "type": "string"
+                  },
+                  "imagem": {
+                    "description": "PNG, JPEG ou WebP até 5 MB. Opcional.",
+                    "format": "binary",
+                    "type": "string"
+                  },
+                  "tema": {
+                    "enum": [
+                      "carreira",
+                      "trocas",
+                      "mentoria"
+                    ],
+                    "type": "string"
+                  },
+                  "texto": {
+                    "maxLength": 1000,
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "texto",
+                  "tema"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicacaoSaida"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Sem sessão válida"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Origem não permitida"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeValidacao"
+                }
+              }
+            },
+            "description": "Pedido inválido"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Banco indisponível"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Publicar",
+        "tags": [
+          "rede"
+        ]
+      }
+    },
+    "/v1/rede/publicacoes/{publicacao_id}": {
+      "delete": {
+        "description": "Só a dona exclui; a de outra responde 404, igual a não existir.",
+        "operationId": "excluir_v1_rede_publicacoes__publicacao_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "publicacao_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Publicacao Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Sem sessão válida"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Origem não permitida"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Conversa não encontrada"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeValidacao"
+                }
+              }
+            },
+            "description": "Pedido inválido"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Banco indisponível"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Excluir",
+        "tags": [
+          "rede"
+        ]
+      }
+    },
+    "/v1/rede/publicacoes/{publicacao_id}/comentarios": {
+      "get": {
+        "description": "Mais antigos primeiro, até 200.",
+        "operationId": "comentarios_v1_rede_publicacoes__publicacao_id__comentarios_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "publicacao_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Publicacao Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComentariosSaida"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Sem sessão válida"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Conversa não encontrada"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeValidacao"
+                }
+              }
+            },
+            "description": "Pedido inválido"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Banco indisponível"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Comentarios",
+        "tags": [
+          "rede"
+        ]
+      },
+      "post": {
+        "operationId": "comentar_v1_rede_publicacoes__publicacao_id__comentarios_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "publicacao_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Publicacao Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoComentario"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComentarioSaida"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Sem sessão válida"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Origem não permitida"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Conversa não encontrada"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeValidacao"
+                }
+              }
+            },
+            "description": "Pedido inválido"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Banco indisponível"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Comentar",
+        "tags": [
+          "rede"
+        ]
+      }
+    },
+    "/v1/rede/publicacoes/{publicacao_id}/curtida": {
+      "delete": {
+        "operationId": "descurtir_v1_rede_publicacoes__publicacao_id__curtida_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "publicacao_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Publicacao Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurtidaSaida"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Sem sessão válida"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Origem não permitida"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Conversa não encontrada"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeValidacao"
+                }
+              }
+            },
+            "description": "Pedido inválido"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Banco indisponível"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Descurtir",
+        "tags": [
+          "rede"
+        ]
+      },
+      "put": {
+        "description": "Curtir de novo não conta duas vezes.",
+        "operationId": "curtir_v1_rede_publicacoes__publicacao_id__curtida_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "publicacao_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Publicacao Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurtidaSaida"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Sem sessão válida"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Origem não permitida"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Conversa não encontrada"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeValidacao"
+                }
+              }
+            },
+            "description": "Pedido inválido"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Banco indisponível"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Curtir",
+        "tags": [
+          "rede"
+        ]
+      }
+    },
+    "/v1/rede/publicacoes/{publicacao_id}/salva": {
+      "delete": {
+        "operationId": "tirar_das_salvas_v1_rede_publicacoes__publicacao_id__salva_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "publicacao_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Publicacao Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SalvaSaida"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Sem sessão válida"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Origem não permitida"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Conversa não encontrada"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeValidacao"
+                }
+              }
+            },
+            "description": "Pedido inválido"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Banco indisponível"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Tirar Das Salvas",
+        "tags": [
+          "rede"
+        ]
+      },
+      "put": {
+        "operationId": "salvar_v1_rede_publicacoes__publicacao_id__salva_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "publicacao_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Publicacao Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SalvaSaida"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Sem sessão válida"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Origem não permitida"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Conversa não encontrada"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeValidacao"
+                }
+              }
+            },
+            "description": "Pedido inválido"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Banco indisponível"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Salvar",
+        "tags": [
+          "rede"
         ]
       }
     }

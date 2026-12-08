@@ -6,6 +6,10 @@ import struct
 import uuid
 import zlib
 from datetime import UTC, datetime, timedelta
+from typing import Annotated
+
+from fastapi import Query
+from fastapi.exceptions import RequestValidationError
 
 from artemis_backend.domain.conversa import PosicaoNaLista
 
@@ -48,3 +52,16 @@ def ler_cursor(cursor: str) -> PosicaoNaLista:
         )
     except OverflowError:
         raise CursorInvalido from None
+
+
+def posicao_do_cursor(
+    cursor: Annotated[str | None, Query(max_length=CURSOR_MAXIMO)] = None,
+) -> PosicaoNaLista | None:
+    """Dependência das listas paginadas (conversas, Rede): cursor estragado vira 422."""
+    if cursor is None:
+        return None
+    try:
+        return ler_cursor(cursor)
+    except CursorInvalido:
+        erro = {"loc": ("query", "cursor"), "msg": "Cursor inválido", "type": "cursor_invalido"}
+        raise RequestValidationError([erro]) from None
