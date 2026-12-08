@@ -63,6 +63,9 @@ async def test_migracao_sobe_desce_e_bate_com_os_modelos(criar_banco_vazio):
         "curtidas_da_rede",
         "salvas_da_rede",
         "etapas_do_alvo",
+        "oportunidades",
+        "oportunidades_salvas",
+        "coletas_de_oportunidades",
     }
 
     await asyncio.to_thread(command.downgrade, alembic, "base")

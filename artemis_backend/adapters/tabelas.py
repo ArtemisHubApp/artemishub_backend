@@ -2,6 +2,7 @@ import uuid
 from datetime import datetime
 from typing import Any
 
+import sqlalchemy as sa
 from sqlalchemy import (
     Boolean,
     CheckConstraint,
@@ -216,3 +217,40 @@ class EtapaDoAlvo(Base):
     etapa: Mapped[str] = mapped_column(Text, primary_key=True)
     estado: Mapped[str] = mapped_column(Text)
     atualizado_em: Mapped[datetime] = _agora()
+
+
+# O catálogo armazena o payload público normalizado junto ao estado da coleta.
+oportunidades = sa.Table(
+    "oportunidades",
+    Base.metadata,
+    sa.Column("id", sa.Uuid(), primary_key=True),
+    sa.Column("fonte_id", sa.Text(), nullable=False),
+    sa.Column("id_externo", sa.Text(), nullable=False),
+    sa.Column("fonte", sa.Text(), nullable=False),
+    sa.Column("dados", JSONB(), nullable=False),
+    sa.Column("primeira", sa.DateTime(timezone=True), nullable=False),
+    sa.Column("ultima", sa.DateTime(timezone=True), nullable=False),
+    sa.Column("ausencias", sa.Integer(), nullable=False),
+    sa.Column("arquivada", sa.Boolean(), nullable=False),
+    sa.UniqueConstraint("fonte_id", "id_externo"),
+)
+coletas_de_oportunidades = sa.Table(
+    "coletas_de_oportunidades",
+    Base.metadata,
+    sa.Column("fonte_id", sa.Text(), primary_key=True),
+    sa.Column("snapshot", sa.Text(), primary_key=True),
+    sa.Column("observada_em", sa.DateTime(timezone=True), nullable=False),
+)
+oportunidades_salvas = sa.Table(
+    "oportunidades_salvas",
+    Base.metadata,
+    sa.Column(
+        "usuaria_id", sa.Uuid(), sa.ForeignKey("usuarias.id", ondelete="CASCADE"), primary_key=True
+    ),
+    sa.Column(
+        "oportunidade_id",
+        sa.Uuid(),
+        sa.ForeignKey("oportunidades.id", ondelete="CASCADE"),
+        primary_key=True,
+    ),
+)

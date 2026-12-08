@@ -1,0 +1,56 @@
+name: Oportunidades
+
+on:
+  schedule:
+    - cron: '0 6 * * *'
+      timezone: America/Sao_Paulo
+  workflow_dispatch:
+    inputs:
+      publicar:
+        description: Executar coleta com fontes autorizadas
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: oportunidades
+  cancel-in-progress: false
+
+jobs:
+  validar:
+    if: github.event_name == 'workflow_dispatch' && !inputs.publicar
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.12'
+      - run: uv run --locked python -m ferramentas.harness_oportunidades
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: relatorio-oportunidades
+          path: relatorio-oportunidades.json
+
+  publicar:
+    if: vars.ARTEMIS_PUBLICAR_OPORTUNIDADES == 'true' && (github.event_name == 'schedule' || inputs.publicar)
+    runs-on: ubuntu-latest
+    environment: oportunidades
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f airflow.Dockerfile -t artemis-oportunidades .
+      - name: Executar Airflow efêmero
+        env:
+          DATABASE_URL: ${{ secrets.OPORTUNIDADES_DATABASE_URL }}
+          ARTEMIS_SNAPSHOT: ${{ github.run_id }}
+        run: |
+          set -o pipefail
+          docker run --rm --tmpfs /opt/airflow:uid=50000,gid=0,size=128m -e DATABASE_URL -e ARTEMIS_SNAPSHOT artemis-oportunidades | tee coleta.log
+      - name: Registrar contagens
+        if: always()
+        run: |
+          if [[ -f coleta.log ]]; then
+            awk -F 'RELATORIO_OPORTUNIDADES ' 'NF > 1 {print $2}' coleta.log >> "$GITHUB_STEP_SUMMARY"
+          fi

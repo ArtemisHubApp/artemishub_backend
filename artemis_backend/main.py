@@ -11,6 +11,7 @@ from artemis_backend.adapters.erros import ProtegeErros
 from artemis_backend.adapters.imagem_da_rede import recodificar
 from artemis_backend.adapters.leitor_http import LeitorHttp
 from artemis_backend.adapters.mercado_http import MercadoHttp
+from artemis_backend.adapters.oportunidades_sql import CatalogoSql
 from artemis_backend.adapters.repositorio_contas import RepositorioContasSql
 from artemis_backend.adapters.repositorio_conversas import RepositorioConversasSql
 from artemis_backend.adapters.repositorio_curriculos import RepositorioCurriculosSql
@@ -25,6 +26,7 @@ from artemis_backend.adapters.rotas_conversas import roteador as rotas_conversas
 from artemis_backend.adapters.rotas_curriculo import roteador as rotas_curriculo
 from artemis_backend.adapters.rotas_impacto import roteador as rotas_impacto
 from artemis_backend.adapters.rotas_mercado import roteador as rotas_mercado
+from artemis_backend.adapters.rotas_oportunidades import roteador as rotas_oportunidades
 from artemis_backend.adapters.rotas_perfil import roteador as rotas_perfil
 from artemis_backend.adapters.rotas_perguntas import roteador as rotas_perguntas
 from artemis_backend.adapters.rotas_plano import roteador as rotas_plano
@@ -109,6 +111,8 @@ def criar_app(
     app.include_router(rotas_perguntas)
     app.include_router(rotas_conta)
     app.include_router(rotas_perfil)
+    app.state.oportunidades = CatalogoSql(sessoes)
+    app.include_router(rotas_oportunidades)
     app.include_router(rotas_plano)
     app.include_router(rotas_impacto)
     app.include_router(rotas_mercado)

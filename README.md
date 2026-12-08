@@ -252,3 +252,29 @@ Desenvolvido pelo **Grupo 11**. Todas somos **AI Builders**, cada uma com uma fr
 <p align="center">
   <i>Artemis — Mais conhecimento, confiança e oportunidades para mulheres em STEM.</i> 💜
 </p>
+
+## Coleta de oportunidades
+
+Com Docker Linux em execução, rode da raiz:
+
+```sh
+uv run --locked python -m ferramentas.harness_oportunidades
+```
+
+A harness constrói a imagem do Airflow, migra um PostgreSQL 16 descartável e
+chama a DAG com fixtures de Vagas e Academia. Ela confere dados no banco e
+na API e grava `relatorio-oportunidades.json`. A rede de teste da DAG é interna.
+
+O workflow **Oportunidades** agenda a DAG diariamente às 06:00 em
+`America/Sao_Paulo` e oferece disparo manual. O modo manual padrão roda a
+harness. Para publicação, as fontes precisam ser aprovadas individualmente em
+`config/oportunidades.json`, a migração 0011 precisa estar aplicada e o
+ambiente de Actions `oportunidades` precisa de acesso ao banco com
+`OPORTUNIDADES_DATABASE_URL` e da variável `ARTEMIS_PUBLICAR_OPORTUNIDADES=true`.
+QuintoAndar e Wellhub começam desabilitados. As contagens ficam no resumo
+da execução. A falha de uma fonte não desfaz o resultado das demais.
+
+As rotas autenticadas `GET /v1/oportunidades` e `PUT` e `DELETE
+/v1/oportunidades/{id}/salva` seguem o OpenAPI. Academia usa `gratuito`
+e `formato`. A coleta arquiva pela segunda ausência em snapshots completos
+ou pelo encerramento informado e mantém os vínculos de salvas.
