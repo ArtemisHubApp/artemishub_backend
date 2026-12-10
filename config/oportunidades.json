@@ -1,0 +1,275 @@
+[
+  {
+    "chave": "quintoandar",
+    "board": "quintoandar",
+    "organizacao": "QuintoAndar",
+    "publicada": true
+  },
+  {
+    "chave": "wellhub",
+    "board": "gympass",
+    "organizacao": "Wellhub",
+    "publicada": true
+  },
+  {
+    "chave": "brex",
+    "board": "brex",
+    "organizacao": "Brex",
+    "publicada": true
+  },
+  {
+    "chave": "sumup",
+    "board": "sumup",
+    "organizacao": "SumUp",
+    "publicada": true
+  },
+  {
+    "chave": "vtex",
+    "board": "vtex",
+    "organizacao": "VTEX",
+    "publicada": true
+  },
+  {
+    "chave": "ebury",
+    "board": "ebury",
+    "organizacao": "Ebury",
+    "publicada": true
+  },
+  {
+    "chave": "datadog",
+    "board": "datadog",
+    "organizacao": "Datadog",
+    "publicada": true
+  },
+  {
+    "chave": "inter",
+    "board": "inter",
+    "organizacao": "Banco Inter",
+    "publicada": true
+  },
+  {
+    "chave": "c6bank",
+    "board": "c6bank",
+    "organizacao": "C6 Bank",
+    "publicada": true
+  },
+  {
+    "chave": "abinbev",
+    "board": "abinbev",
+    "organizacao": "AB InBev",
+    "publicada": true
+  },
+  {
+    "chave": "clara",
+    "board": "clara",
+    "organizacao": "Clara",
+    "publicada": true
+  },
+  {
+    "chave": "ifood",
+    "board": "ifoodcarreiras",
+    "organizacao": "iFood",
+    "publicada": true
+  },
+  {
+    "chave": "sezzle",
+    "board": "sezzle",
+    "organizacao": "Sezzle",
+    "publicada": true
+  },
+  {
+    "chave": "agibank",
+    "board": "agibank",
+    "organizacao": "Agibank",
+    "publicada": true
+  },
+  {
+    "chave": "xpinc",
+    "board": "xpinc",
+    "organizacao": "XP Inc.",
+    "publicada": true
+  },
+  {
+    "chave": "ebanx",
+    "board": "ebanx",
+    "organizacao": "EBANX",
+    "publicada": true
+  },
+  {
+    "chave": "databricks",
+    "board": "databricks",
+    "organizacao": "Databricks",
+    "publicada": true
+  },
+  {
+    "chave": "airbnb",
+    "board": "airbnb",
+    "organizacao": "Airbnb",
+    "publicada": true
+  },
+  {
+    "chave": "knowbe4",
+    "board": "knowbe4",
+    "organizacao": "KnowBe4",
+    "publicada": true
+  },
+  {
+    "chave": "stone",
+    "board": "stone",
+    "organizacao": "Stone",
+    "publicada": true
+  },
+  {
+    "chave": "braze",
+    "board": "braze",
+    "organizacao": "Braze",
+    "publicada": true
+  },
+  {
+    "chave": "netskope",
+    "board": "netskope",
+    "organizacao": "Netskope",
+    "publicada": true
+  },
+  {
+    "chave": "wildlifestudios",
+    "board": "wildlifestudios",
+    "organizacao": "Wildlife Studios",
+    "publicada": true
+  },
+  {
+    "chave": "adyen",
+    "board": "adyen",
+    "organizacao": "Adyen",
+    "publicada": true
+  },
+  {
+    "chave": "epicgames",
+    "board": "epicgames",
+    "organizacao": "Epic Games",
+    "publicada": true
+  },
+  {
+    "chave": "jusbrasil",
+    "board": "jusbrasil",
+    "organizacao": "Jusbrasil",
+    "publicada": true
+  },
+  {
+    "chave": "chainguard",
+    "board": "chainguard",
+    "organizacao": "Chainguard",
+    "publicada": true
+  },
+  {
+    "chave": "mongodb",
+    "board": "mongodb",
+    "organizacao": "MongoDB",
+    "publicada": true
+  },
+  {
+    "chave": "elastic",
+    "board": "elastic",
+    "organizacao": "Elastic",
+    "publicada": true
+  },
+  {
+    "chave": "stripe",
+    "board": "stripe",
+    "organizacao": "Stripe",
+    "publicada": true
+  },
+  {
+    "chave": "coinbase",
+    "board": "coinbase",
+    "organizacao": "Coinbase",
+    "publicada": true
+  },
+  {
+    "chave": "arcoeducacao",
+    "board": "arcoeducacao",
+    "organizacao": "Arco Educação",
+    "publicada": true
+  },
+  {
+    "chave": "incognia",
+    "board": "incognia",
+    "organizacao": "Incognia",
+    "publicada": true
+  },
+  {
+    "chave": "twilio",
+    "board": "twilio",
+    "organizacao": "Twilio",
+    "publicada": true
+  },
+  {
+    "chave": "ciandt",
+    "board": "ciandt",
+    "organizacao": "CI&T",
+    "adaptador": "lever",
+    "publicada": true
+  },
+  {
+    "chave": "handoff",
+    "board": "handoff",
+    "organizacao": "Handoff",
+    "adaptador": "lever",
+    "publicada": true
+  },
+  {
+    "chave": "swile",
+    "board": "swile",
+    "organizacao": "Swile",
+    "adaptador": "lever",
+    "publicada": true
+  },
+  {
+    "chave": "flash",
+    "board": "flashapp",
+    "organizacao": "Flash",
+    "adaptador": "lever",
+    "publicada": true
+  },
+  {
+    "chave": "neon",
+    "board": "neon",
+    "organizacao": "Neon",
+    "adaptador": "lever",
+    "publicada": true
+  },
+  {
+    "chave": "fanatee",
+    "board": "fanatee",
+    "organizacao": "Fanatee",
+    "adaptador": "lever",
+    "publicada": true
+  },
+  {
+    "chave": "backend-br",
+    "repositorio": "backend-br/vagas",
+    "organizacao": "Backend Brasil",
+    "adaptador": "github_issues",
+    "teto": 100,
+    "expiracao_dias": 30,
+    "publicada": true
+  },
+  {
+    "chave": "frontend-br",
+    "repositorio": "frontendbr/vagas",
+    "organizacao": "Frontend Brasil",
+    "adaptador": "github_issues",
+    "teto": 100,
+    "expiracao_dias": 30,
+    "publicada": true
+  },
+  {
+    "chave": "datascience-br",
+    "repositorio": "datascience-br/vagas",
+    "organizacao": "Data Science Brasil",
+    "adaptador": "github_issues",
+    "teto": 100,
+    "expiracao_dias": 30,
+    "publicada": true
+  }
+]
