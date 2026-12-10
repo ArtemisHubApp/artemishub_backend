@@ -47,9 +47,10 @@ jobs:
         env:
           DATABASE_URL: ${{ secrets.OPORTUNIDADES_DATABASE_URL }}
           ARTEMIS_SNAPSHOT: ${{ github.run_id }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -o pipefail
-          docker run --rm --tmpfs /opt/airflow:uid=50000,gid=0,size=128m -e DATABASE_URL -e ARTEMIS_SNAPSHOT artemis-oportunidades | tee coleta.log
+          docker run --rm --tmpfs /opt/airflow:uid=50000,gid=0,size=128m -e DATABASE_URL -e ARTEMIS_SNAPSHOT -e GITHUB_TOKEN artemis-oportunidades | tee coleta.log
       - name: Registrar contagens
         if: always()
         run: |

@@ -89,7 +89,7 @@ def test_lever_reconhece_pais_estruturado_e_created_at():
     assert item.uf is None and item.cbo is None
 
 
-def test_fonte_exige_expiracao_para_feed_limitado_e_config_real_desabilitado():
+def test_fonte_exige_expiracao_para_feed_limitado_e_config_real_habilitado():
     with pytest.raises(ValidationError):
         FonteGreenhouse(chave="x", board="x", organizacao="X", teto=50)
     with pytest.raises(ValidationError):
@@ -102,8 +102,8 @@ def test_fonte_exige_expiracao_para_feed_limitado_e_config_real_desabilitado():
     fontes = TypeAdapter(list[FonteGreenhouse]).validate_json(
         Path("config/oportunidades.json").read_bytes()
     )
-    assert len(fontes) >= 40
-    assert all(not fonte.publicada for fonte in fontes)
+    assert len(fontes) == 43
+    assert all(fonte.publicada for fonte in fontes)
     assert len({fonte.chave for fonte in fontes}) == len(fontes)
 
 

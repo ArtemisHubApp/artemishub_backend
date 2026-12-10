@@ -5,6 +5,7 @@ import re
 import subprocess
 import uuid
 from datetime import UTC, datetime
+from pathlib import Path
 
 import pytest
 import sqlalchemy as sa
@@ -56,8 +57,17 @@ def rede(postgres):
 
 
 async def test_dag_oportunidades(app, cliente, ana, entrar_como, sessao, rede, tmp_path):
+    # No Linux, o pytest cria `tmp_path` como 0700 do runner; o Airflow roda como UID 50000.
+    tmp_path.chmod(0o755)
     url = make_url(app.state.motor.url).set(host="postgres", port=5432)
     historico = json.loads(RELATORIO.read_text(encoding="utf-8"))
+    config_real = json.loads(Path("config/oportunidades.json").read_text(encoding="utf-8"))
+    por_chave = {item["chave"]: item for item in config_real}
+    assert {"quintoandar", "wellhub", "ciandt", "backend-br"}.issubset(por_chave)
+
+    def gravar_fixture(caminho: Path, dados: object) -> None:
+        caminho.write_text(json.dumps(dados), encoding="utf-8")
+        caminho.chmod(0o644)
 
     async def executar(
         etapa,
@@ -69,38 +79,42 @@ async def test_dag_oportunidades(app, cliente, ana, entrar_como, sessao, rede, t
         backend_br=None,
         falha=False,
     ):
+        chaves_etapa = ["quintoandar", "wellhub"]
+        if lever is not None:
+            chaves_etapa.append("ciandt")
+        if backend_br is not None:
+            chaves_etapa.append("backend-br")
+        gravar_fixture(tmp_path / "fontes.json", [por_chave[c] for c in chaves_etapa])
         for fonte, payload in (("quintoandar", quinto), ("wellhub", wellhub)):
-            (tmp_path / f"{fonte}.json").write_text(json.dumps(payload), encoding="utf-8")
+            gravar_fixture(tmp_path / f"{fonte}.json", payload)
         for nome_arq, payload in (("ciandt", lever), ("backend-br", backend_br)):
             caminho = tmp_path / f"{nome_arq}.json"
             if payload is None:
                 caminho.unlink(missing_ok=True)
             else:
-                caminho.write_text(json.dumps(payload), encoding="utf-8")
-        (tmp_path / "academia.json").write_text(
-            json.dumps(
-                [
-                    {
-                        "id_externo": "curso",
-                        "tipo": "curso",
-                        "titulo": "Curso fictício",
-                        "organizacao": "Escola Fictícia",
-                        "formato": "online",
-                        "gratuito": True,
-                        "url": "https://example.com/curso",
-                    },
-                    {
-                        "id_externo": "evento",
-                        "tipo": "evento",
-                        "titulo": "Evento fictício",
-                        "organizacao": "Escola Fictícia",
-                        "formato": "hibrido",
-                        "gratuito": False,
-                        "url": "https://example.com/evento",
-                    },
-                ]
-            ),
-            encoding="utf-8",
+                gravar_fixture(caminho, payload)
+        gravar_fixture(
+            tmp_path / "academia.json",
+            [
+                {
+                    "id_externo": "curso",
+                    "tipo": "curso",
+                    "titulo": "Curso fictício",
+                    "organizacao": "Escola Fictícia",
+                    "formato": "online",
+                    "gratuito": True,
+                    "url": "https://example.com/curso",
+                },
+                {
+                    "id_externo": "evento",
+                    "tipo": "evento",
+                    "titulo": "Evento fictício",
+                    "organizacao": "Escola Fictícia",
+                    "formato": "hibrido",
+                    "gratuito": False,
+                    "url": "https://example.com/evento",
+                },
+            ],
         )
         ambiente = {
             **os.environ,
@@ -124,6 +138,8 @@ async def test_dag_oportunidades(app, cliente, ana, entrar_como, sessao, rede, t
                 "DATABASE_URL",
                 "-e",
                 "ARTEMIS_SNAPSHOT",
+                "-e",
+                "ARTEMIS_FONTES=/fixtures/fontes.json",
                 "-e",
                 "ARTEMIS_FIXTURES=/fixtures",
                 "--mount",
