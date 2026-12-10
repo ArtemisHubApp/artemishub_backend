@@ -58,3 +58,4 @@ jobs:
       azure_client_id: ${{ vars.AZURE_CLIENT_ID }}
       azure_tenant_id: ${{ vars.AZURE_TENANT_ID }}
       azure_subscription_id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      gateway_url: ${{ vars.AZURE_GATEWAY_URL }}
