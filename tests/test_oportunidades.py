@@ -1,4 +1,4 @@
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 import pytest
 
@@ -221,3 +221,122 @@ async def test_importador_academia_rejeita_vaga(app, tmp_path, monkeypatch, caps
     assert await executar("teste", config, None, academia) == 1
     relatorio = json.loads(capsys.readouterr().out.split("RELATORIO_OPORTUNIDADES ", 1)[1])
     assert relatorio["academia-curada"] == {"estado": "falha", "erro": "ValueError"}
+
+
+async def test_chave_quadro_prefere_link_oficial_e_preserva_salvas(app, cliente, ana):
+    catalogo = CatalogoSql(criar_fabrica_de_sessoes(app.state.motor))
+    t1 = datetime(2026, 12, 1, tzinfo=UTC)
+    t2 = datetime(2026, 12, 2, tzinfo=UTC)
+    comunidade = Item(
+        id_externo="999",
+        tipo="vaga",
+        titulo="Engenheira de Software",
+        organizacao="Empresa Alfa",
+        cidade="São Paulo",
+        url="https://job-boards.greenhouse.io/alfa/jobs/123?utm_source=gh",
+    )
+    await catalogo.publicar(
+        "backend-br", "Backend Brasil", t1, "1", [comunidade], set(), completa=False, oficial=False
+    )
+    url = "/v1/oportunidades"
+    (primeira,) = (await cliente.get(url, headers=ana)).json()["oportunidades"]
+    salva = f"{url}/{primeira['id']}/salva"
+    assert (await cliente.put(salva, headers=ana)).status_code == 204
+
+    oficial = Item(
+        id_externo="123",
+        tipo="vaga",
+        titulo="Engenheira de Software",
+        organizacao="Empresa Alfa",
+        cidade="São Paulo",
+        url="https://alfa.example.com/careers?gh_jid=123",
+    )
+    resultado = await catalogo.publicar(
+        "alfa",
+        "Empresa Alfa",
+        t2,
+        "1",
+        [oficial],
+        set(),
+        adaptador="greenhouse",
+        board="alfa",
+        oficial=True,
+    )
+    assert resultado["duplicadas"] == 1
+    assert (await cliente.get(url, headers=ana)).json()["total"] == 1
+    (exibida,) = (await cliente.get(url, headers=ana, params={"salvas": True})).json()[
+        "oportunidades"
+    ]
+    assert exibida["id"] == primeira["id"]
+    assert exibida["vista_pela_primeira_vez_em"] == primeira["vista_pela_primeira_vez_em"]
+    assert exibida["fonte"] == "Empresa Alfa"
+    assert exibida["url"] == oficial.url
+    assert exibida["salva"] is True
+
+
+async def test_mudanca_de_link_e_vagas_legitimas_com_titulo_igual(app, cliente, ana):
+    catalogo = CatalogoSql(criar_fabrica_de_sessoes(app.state.motor))
+    t1 = datetime(2026, 12, 1, tzinfo=UTC)
+    t2 = datetime(2026, 12, 2, tzinfo=UTC)
+    v1 = oportunidade("10", titulo="Engenheira de Dados", url="https://example.com/jobs/10")
+    v2 = oportunidade("11", titulo="Engenheira de Dados", url="https://example.com/jobs/11")
+    r1 = await catalogo.publicar("a", "Fonte A", t1, "1", [v1, v2], set())
+    assert r1["novas"] == 2 and r1["duplicadas"] == 0 and r1["possiveis_duplicadas"] == 0
+    url = "/v1/oportunidades"
+    itens = (await cliente.get(url, headers=ana)).json()["oportunidades"]
+    assert len(itens) == 2
+    alvo = next(i for i in itens if i["url"].endswith("/10"))
+    assert (await cliente.put(f"{url}/{alvo['id']}/salva", headers=ana)).status_code == 204
+    v1_link_novo = v1.model_copy(update={"url": "https://example.com/carreiras/10-novo"})
+    r2 = await catalogo.publicar("a", "Fonte A", t2, "2", [v1_link_novo, v2], set())
+    assert r2["links_alterados"] == 1
+    (atual,) = (await cliente.get(url, headers=ana, params={"salvas": True})).json()[
+        "oportunidades"
+    ]
+    assert atual["id"] == alvo["id"]
+    assert atual["url"] == v1_link_novo.url
+    assert atual["vista_pela_primeira_vez_em"] == alvo["vista_pela_primeira_vez_em"]
+
+
+async def test_feed_limitado_expira_apenas_por_idade_sem_contar_ausencia(app, cliente, ana):
+    catalogo = CatalogoSql(criar_fabrica_de_sessoes(app.state.motor))
+    t0 = datetime(2026, 11, 1, tzinfo=UTC)
+    t1 = t0 + timedelta(days=10)
+    t2 = t0 + timedelta(days=31)
+    antiga = oportunidade("1", titulo="Vaga Antiga")
+    recente = oportunidade("2", titulo="Vaga Recente")
+    await catalogo.publicar(
+        "comunidade", "Comunidade", t0, "1", [antiga], set(), completa=False, expiracao_dias=30
+    )
+    url = "/v1/oportunidades"
+    (item,) = (await cliente.get(url, headers=ana)).json()["oportunidades"]
+    assert (await cliente.put(f"{url}/{item['id']}/salva", headers=ana)).status_code == 204
+    r1 = await catalogo.publicar(
+        "comunidade", "Comunidade", t1, "2", [recente], set(), completa=False, expiracao_dias=30
+    )
+    assert r1["expiradas"] == 0 and r1["arquivadas"] == 0
+    assert (await cliente.get(url, headers=ana)).json()["total"] == 2
+    r2 = await catalogo.publicar(
+        "comunidade", "Comunidade", t2, "3", [recente], set(), completa=False, expiracao_dias=30
+    )
+    assert r2["expiradas"] == 1 and r2["arquivadas"] == 1
+    restantes = (await cliente.get(url, headers=ana)).json()["oportunidades"]
+    assert len(restantes) == 1 and restantes[0]["titulo"] == "Vaga Recente"
+    assert (await cliente.get(url, headers=ana, params={"salvas": True})).json()["total"] == 0
+    assert (await cliente.delete(f"{url}/{item['id']}/salva", headers=ana)).status_code == 204
+
+
+async def test_put_aceita_vaga_vencida_ativa_preservando_decisao_aberta(app, cliente, ana):
+    catalogo = CatalogoSql(criar_fabrica_de_sessoes(app.state.motor))
+    agora = datetime.now(UTC)
+    vencida = oportunidade("vencida", inscricoes_ate="2000-01-01")
+    await catalogo.publicar("a", "Fonte A", agora, "1", [vencida], set())
+    async with app.state.motor.connect() as conexao:
+        import sqlalchemy as sa
+
+        from artemis_backend.adapters.tabelas import oportunidades
+
+        id_ = await conexao.scalar(
+            sa.select(oportunidades.c.id).where(oportunidades.c.id_externo == "vencida")
+        )
+    assert (await cliente.put(f"/v1/oportunidades/{id_}/salva", headers=ana)).status_code == 204

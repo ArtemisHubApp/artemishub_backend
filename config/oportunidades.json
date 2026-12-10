@@ -42,6 +42,168 @@
     "publicada": false
   },
   {
+    "chave": "inter",
+    "board": "inter",
+    "organizacao": "Banco Inter",
+    "publicada": false
+  },
+  {
+    "chave": "c6bank",
+    "board": "c6bank",
+    "organizacao": "C6 Bank",
+    "publicada": false
+  },
+  {
+    "chave": "abinbev",
+    "board": "abinbev",
+    "organizacao": "AB InBev",
+    "publicada": false
+  },
+  {
+    "chave": "clara",
+    "board": "clara",
+    "organizacao": "Clara",
+    "publicada": false
+  },
+  {
+    "chave": "ifood",
+    "board": "ifoodcarreiras",
+    "organizacao": "iFood",
+    "publicada": false
+  },
+  {
+    "chave": "sezzle",
+    "board": "sezzle",
+    "organizacao": "Sezzle",
+    "publicada": false
+  },
+  {
+    "chave": "agibank",
+    "board": "agibank",
+    "organizacao": "Agibank",
+    "publicada": false
+  },
+  {
+    "chave": "xpinc",
+    "board": "xpinc",
+    "organizacao": "XP Inc.",
+    "publicada": false
+  },
+  {
+    "chave": "ebanx",
+    "board": "ebanx",
+    "organizacao": "EBANX",
+    "publicada": false
+  },
+  {
+    "chave": "databricks",
+    "board": "databricks",
+    "organizacao": "Databricks",
+    "publicada": false
+  },
+  {
+    "chave": "airbnb",
+    "board": "airbnb",
+    "organizacao": "Airbnb",
+    "publicada": false
+  },
+  {
+    "chave": "knowbe4",
+    "board": "knowbe4",
+    "organizacao": "KnowBe4",
+    "publicada": false
+  },
+  {
+    "chave": "stone",
+    "board": "stone",
+    "organizacao": "Stone",
+    "publicada": false
+  },
+  {
+    "chave": "braze",
+    "board": "braze",
+    "organizacao": "Braze",
+    "publicada": false
+  },
+  {
+    "chave": "netskope",
+    "board": "netskope",
+    "organizacao": "Netskope",
+    "publicada": false
+  },
+  {
+    "chave": "wildlifestudios",
+    "board": "wildlifestudios",
+    "organizacao": "Wildlife Studios",
+    "publicada": false
+  },
+  {
+    "chave": "adyen",
+    "board": "adyen",
+    "organizacao": "Adyen",
+    "publicada": false
+  },
+  {
+    "chave": "epicgames",
+    "board": "epicgames",
+    "organizacao": "Epic Games",
+    "publicada": false
+  },
+  {
+    "chave": "jusbrasil",
+    "board": "jusbrasil",
+    "organizacao": "Jusbrasil",
+    "publicada": false
+  },
+  {
+    "chave": "chainguard",
+    "board": "chainguard",
+    "organizacao": "Chainguard",
+    "publicada": false
+  },
+  {
+    "chave": "mongodb",
+    "board": "mongodb",
+    "organizacao": "MongoDB",
+    "publicada": false
+  },
+  {
+    "chave": "elastic",
+    "board": "elastic",
+    "organizacao": "Elastic",
+    "publicada": false
+  },
+  {
+    "chave": "stripe",
+    "board": "stripe",
+    "organizacao": "Stripe",
+    "publicada": false
+  },
+  {
+    "chave": "coinbase",
+    "board": "coinbase",
+    "organizacao": "Coinbase",
+    "publicada": false
+  },
+  {
+    "chave": "arcoeducacao",
+    "board": "arcoeducacao",
+    "organizacao": "Arco Educação",
+    "publicada": false
+  },
+  {
+    "chave": "incognia",
+    "board": "incognia",
+    "organizacao": "Incognia",
+    "publicada": false
+  },
+  {
+    "chave": "twilio",
+    "board": "twilio",
+    "organizacao": "Twilio",
+    "publicada": false
+  },
+  {
     "chave": "ciandt",
     "board": "ciandt",
     "organizacao": "CI&T",
@@ -53,6 +215,61 @@
     "board": "handoff",
     "organizacao": "Handoff",
     "adaptador": "lever",
+    "publicada": false
+  },
+  {
+    "chave": "swile",
+    "board": "swile",
+    "organizacao": "Swile",
+    "adaptador": "lever",
+    "publicada": false
+  },
+  {
+    "chave": "flash",
+    "board": "flashapp",
+    "organizacao": "Flash",
+    "adaptador": "lever",
+    "publicada": false
+  },
+  {
+    "chave": "neon",
+    "board": "neon",
+    "organizacao": "Neon",
+    "adaptador": "lever",
+    "publicada": false
+  },
+  {
+    "chave": "fanatee",
+    "board": "fanatee",
+    "organizacao": "Fanatee",
+    "adaptador": "lever",
+    "publicada": false
+  },
+  {
+    "chave": "backend-br",
+    "repositorio": "backend-br/vagas",
+    "organizacao": "Backend Brasil",
+    "adaptador": "github_issues",
+    "teto": 100,
+    "expiracao_dias": 30,
+    "publicada": false
+  },
+  {
+    "chave": "frontend-br",
+    "repositorio": "frontendbr/vagas",
+    "organizacao": "Frontend Brasil",
+    "adaptador": "github_issues",
+    "teto": 100,
+    "expiracao_dias": 30,
+    "publicada": false
+  },
+  {
+    "chave": "datascience-br",
+    "repositorio": "datascience-br/vagas",
+    "organizacao": "Data Science Brasil",
+    "adaptador": "github_issues",
+    "teto": 100,
+    "expiracao_dias": 30,
     "publicada": false
   }
 ]

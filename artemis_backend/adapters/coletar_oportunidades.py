@@ -8,7 +8,7 @@ from pathlib import Path
 import httpx
 from pydantic import TypeAdapter
 
-from artemis_backend.adapters import lever
+from artemis_backend.adapters import github_vagas, lever
 from artemis_backend.adapters.banco import criar_fabrica_de_sessoes, criar_motor
 from artemis_backend.adapters.greenhouse import FonteGreenhouse, interpretar
 from artemis_backend.adapters.oportunidades_sql import CatalogoSql
@@ -45,6 +45,16 @@ async def executar(
             )
             itens, lidas, completa = lever.interpretar_lever(fonte, paginas)
             encerrados = set()
+        elif fonte.adaptador == "github_issues":
+            paginas = (
+                json.loads(arquivo.read_bytes())
+                if arquivo
+                else await github_vagas.coletar(cliente, fonte)
+            )
+            itens, lidas, completa = github_vagas.interpretar_github(
+                fonte, paginas, observada_em=observada_em
+            )
+            encerrados = set()
         else:
             if arquivo:
                 payload = json.loads(arquivo.read_bytes())
@@ -70,6 +80,10 @@ async def executar(
             encerrados,
             completa=completa,
             lidas=lidas,
+            adaptador=fonte.adaptador,
+            board=fonte.board,
+            oficial=fonte.adaptador in {"greenhouse", "lever"},
+            expiracao_dias=fonte.expiracao_dias,
         )
         return {
             "estado": "ok",

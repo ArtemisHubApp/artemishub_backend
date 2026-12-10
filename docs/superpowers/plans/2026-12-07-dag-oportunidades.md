@@ -30,3 +30,11 @@ Payload vazio ou parcial, reexecução de snapshot, isolamento por fonte e por u
 - [x] Registrar o contrato vigente e as decisões pendentes de recentes e de PUT com prazo vencido.
 - [x] Distinguir variável do repositório ou organização do secret do environment.
 - [ ] Validar o workflow no GitHub Actions após autorização para publicar.
+
+## Expansão do catálogo
+
+- [ ] Escrever testes de regressão antes da implementação (URL tracking vs. identidade, `chave_quadro`, preferência por link oficial, mudança de link, vagas legítimas com título igual, encerramento parcial entre fontes, paginação Lever e GitHub Issues, feed limitado com `expiracao_dias`, vazio inesperado, extração de cidade/UF e validação do `config/oportunidades.json`).
+- [ ] Atualizar `domain/oportunidades.py`, criar migração `0013` (`chave_quadro` e `oficial`), atualizar `oportunidades_sql.py` e `rotas_oportunidades.py` preservando OpenAPI, Academia curada e decisões abertas.
+- [ ] Ampliar `greenhouse.py`, atualizar `lever.py` (`createdAt`), implementar `github_vagas.py` e integrar em `coletar_oportunidades.py` e `config/oportunidades.json` (43 fontes com `publicada: false`).
+- [ ] Atualizar `docs/fontes-oportunidades.md`, `README.md` e os docs no PR `artemishub_docs#99` com a matriz de fontes, comparativo Antes vs. Depois e avaliação de Gupy, Adzuna, Jooble e comunidades.
+- [ ] Expandir `tests/test_harness_oportunidades.py` e executar suíte, Ruff, `uv lock --check`, `git diff --check` e harness completa com Airflow, PostgreSQL e API.

@@ -62,3 +62,39 @@ def test_quadro_aceita_content_nulo_e_ausente():
     itens, _, ids = interpretar(FONTE, {"jobs": [nula, ausente], "meta": {"total": 2}})
     assert ids == {"1", "2"}
     assert [item.afirmativa for item in itens] == [True, False]
+
+
+@pytest.mark.parametrize(
+    ("local", "cidade_esperada", "uf_esperada"),
+    [
+        ("Americana, São Paulo, Brazil", "Americana", "SP"),
+        ("Campinas, SP; Brasil", "Campinas", "SP"),
+        ("Sorriso, São Paulo, Brazil", None, "SP"),
+        ("Belo Horizonte, MG; Curitiba, PR", None, None),
+        ("Curitiba or São Paulo | Hybrid", None, None),
+        ("Curitiba | Hybrid", "Curitiba", "PR"),
+        ("Brazil (Remote)", None, None),
+    ],
+)
+def test_extrai_cidade_e_uf_sem_falso_positivo(local, cidade_esperada, uf_esperada):
+    itens, _, _ = interpretar(
+        FONTE, {"jobs": [vaga(location={"name": local})], "meta": {"total": 1}}
+    )
+    (item,) = itens
+    assert (item.cidade, item.uf) == (cidade_esperada, uf_esperada)
+
+
+@pytest.mark.parametrize(
+    ("titulo", "nivel_esperado"),
+    [
+        ("Estágio em Engenharia de Dados", "estagio"),
+        ("Data Intern - Brasil", "estagio"),
+        ("Desenvolvedora Backend Júnior", "junior"),
+        ("Engenheira de Software Plena", "pleno"),
+        ("Staff Backend Software Engineer", "senior"),
+    ],
+)
+def test_reconhece_novos_cargos_stem_e_niveis(titulo, nivel_esperado):
+    itens, _, _ = interpretar(FONTE, {"jobs": [vaga(title=titulo)], "meta": {"total": 1}})
+    (item,) = itens
+    assert item.nivel == nivel_esperado

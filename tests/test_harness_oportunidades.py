@@ -4,6 +4,7 @@ import os
 import re
 import subprocess
 import uuid
+from datetime import UTC, datetime
 
 import pytest
 import sqlalchemy as sa
@@ -58,14 +59,24 @@ async def test_dag_oportunidades(app, cliente, ana, entrar_como, sessao, rede, t
     url = make_url(app.state.motor.url).set(host="postgres", port=5432)
     historico = json.loads(RELATORIO.read_text(encoding="utf-8"))
 
-    async def executar(etapa, snapshot, quinto, wellhub, *, lever=None, falha=False):
+    async def executar(
+        etapa,
+        snapshot,
+        quinto,
+        wellhub,
+        *,
+        lever=None,
+        backend_br=None,
+        falha=False,
+    ):
         for fonte, payload in (("quintoandar", quinto), ("wellhub", wellhub)):
             (tmp_path / f"{fonte}.json").write_text(json.dumps(payload), encoding="utf-8")
-        lever_path = tmp_path / "ciandt.json"
-        if lever is None:
-            lever_path.unlink(missing_ok=True)
-        else:
-            lever_path.write_text(json.dumps(lever), encoding="utf-8")
+        for nome_arq, payload in (("ciandt", lever), ("backend-br", backend_br)):
+            caminho = tmp_path / f"{nome_arq}.json"
+            if payload is None:
+                caminho.unlink(missing_ok=True)
+            else:
+                caminho.write_text(json.dumps(payload), encoding="utf-8")
         (tmp_path / "academia.json").write_text(
             json.dumps(
                 [
@@ -146,6 +157,8 @@ async def test_dag_oportunidades(app, cliente, ana, entrar_como, sessao, rede, t
 
     bia = await entrar_como("bia@example.com")
     q = vaga(1, "Engenheira de software sênior", descricao="<p>Vaga exclusiva para mulheres.</p>")
+    q["absolute_url"] = "https://job-boards.greenhouse.io/quintoandar/jobs/1"
+    q_homonima = vaga(4, "Engenheira de software sênior", descricao="<p>Time de dados.</p>")
     w = vaga(1, "Software Engineer", descricao="Women are encouraged to apply.")
     w["absolute_url"] = "https://example.com/wellhub/1"
     lever = [
@@ -160,17 +173,53 @@ async def test_dag_oportunidades(app, cliente, ana, entrar_como, sessao, rede, t
             }
         ]
     ]
+    hoje_iso = datetime.now(UTC).strftime("%Y-%m-%dT12:00:00Z")
+    comunidade = [
+        [
+            {
+                "number": 500,
+                "state": "open",
+                "title": "[São Paulo] Engenheira de Dados na Empresa Fictícia",
+                "body": "Inscreva-se em https://example.com/comunidade/500?utm_source=gh",
+                "created_at": hoje_iso,
+                "labels": [{"name": "Pleno"}],
+            }
+        ]
+    ]
+    comunidade_sem_vaga = [
+        [
+            {
+                "number": 501,
+                "state": "open",
+                "title": "[São Paulo] Recrutadora na Empresa X",
+                "body": "",
+                "created_at": hoje_iso,
+                "labels": [],
+            }
+        ]
+    ]
     inelegivel = quadro(vaga(9, "Recrutadora"))
-    primeira = quadro(q, vaga(2, "Recrutadora"), vaga(3, "Software Engineer", local="USA"))
-    publicacao = await executar("publicação", "um", primeira, quadro(w), lever=lever)
-    assert publicacao["quintoandar"]["novas"] == 1
+    primeira = quadro(
+        q, q_homonima, vaga(2, "Recrutadora"), vaga(3, "Software Engineer", local="USA")
+    )
+    publicacao = await executar(
+        "publicação", "um", primeira, quadro(w), lever=lever, backend_br=comunidade
+    )
+    assert publicacao["quintoandar"]["novas"] == 2
     assert publicacao["ciandt"]["duplicadas"] == 1
-    assert len(await listar(tipo="vaga")) == 2
+    assert publicacao["backend-br"]["novas"] == 1
+    assert publicacao["backend-br"]["completa"] is False
+    assert len(await listar(tipo="vaga")) == 4
     (vaga_publicada,) = await listar(
-        tipo="vaga", busca="engenheira", uf="SP", modelo="remoto", nivel="senior", afirmativa="true"
+        tipo="vaga",
+        busca="engenheira de software",
+        uf="SP",
+        modelo="remoto",
+        nivel="senior",
+        afirmativa="true",
     )
     assert all(vaga_publicada[c] is None for c in ("cbo", "inscricoes_ate", "publicada_em"))
-    assert len(await listar(tipo="vaga", afirmativa="false")) == 1
+    assert len(await listar(tipo="vaga", afirmativa="false")) == 3
     (curso,) = await listar(
         tipo=["curso", "evento"], gratuito="true", formato=["online", "hibrido"]
     )
@@ -180,22 +229,42 @@ async def test_dag_oportunidades(app, cliente, ana, entrar_como, sessao, rede, t
     id_ = vaga_publicada["id"]
     assert (await cliente.put(f"{LISTA}/{id_}/salva", headers=ana)).status_code == 204
     assert (await cliente.get(LISTA, params={"salvas": "true"}, headers=bia)).json()["total"] == 0
-    repetida = await executar("reexecução", "um", primeira, quadro(w), lever=lever)
+    repetida = await executar(
+        "reexecução", "um", primeira, quadro(w), lever=lever, backend_br=comunidade
+    )
     assert repetida["quintoandar"]["repetida"] == 1
-    assert await sessao.scalar(sa.select(sa.func.count()).select_from(oportunidades)) == 5
+    assert await sessao.scalar(sa.select(sa.func.count()).select_from(oportunidades)) == 7
     q["title"] += " II"
-    await executar("atualização e primeira ausência", "dois", quadro(q), inelegivel)
+    q["absolute_url"] = "https://job-boards.greenhouse.io/quintoandar/jobs/1-atualizada"
+    atualizacao = await executar(
+        "atualização e mudança de link",
+        "dois",
+        quadro(q, q_homonima),
+        inelegivel,
+        lever=lever,
+        backend_br=comunidade_sem_vaga,
+    )
+    assert atualizacao["quintoandar"]["links_alterados"] == 1
+    assert atualizacao["backend-br"]["arquivadas"] == 0
     vazio = await executar("vazio inesperado", "vazio", quadro(), quadro(w), lever=[[]], falha=True)
     assert vazio["quintoandar"]["erro"] == "SnapshotVazio"
     assert vazio["ciandt"]["erro"] == "SnapshotVazio"
-    assert len(await listar(tipo="vaga")) == 2
-    parcial = await executar(
-        "falha parcial", "tres", quadro(total=1), quadro({**w, "status": "closed"}), falha=True
+    assert len(await listar(tipo="vaga")) == 4
+    falha_pag = await executar(
+        "falha de paginação e parcial",
+        "tres",
+        quadro(total=1),
+        quadro({**w, "status": "closed"}),
+        lever=[[{"id": "x"}], [{"id": "x"}]],
+        falha=True,
     )
-    assert parcial["quintoandar"]["estado"] == "falha"
-    assert parcial["wellhub"]["arquivadas"] == 1
+    assert falha_pag["quintoandar"]["estado"] == "falha"
+    assert falha_pag["ciandt"]["estado"] == "falha"
+    assert falha_pag["wellhub"]["arquivadas"] == 1
+    assert len(await listar(tipo="vaga")) == 3
     (atual,) = await listar(tipo="vaga", salvas="true")
     assert atual["id"] == id_ and atual["titulo"].endswith(" II")
+    assert atual["url"] == q["absolute_url"]
     assert atual["vista_pela_primeira_vez_em"] == vaga_publicada["vista_pela_primeira_vez_em"]
     lever_sem_vaga = [
         [
@@ -209,12 +278,42 @@ async def test_dag_oportunidades(app, cliente, ana, entrar_como, sessao, rede, t
         ]
     ]
     await executar(
-        "primeira ausência completa", "quatro", inelegivel, inelegivel, lever=lever_sem_vaga
+        "primeira ausência completa",
+        "quatro",
+        inelegivel,
+        inelegivel,
+        lever=lever,
+        backend_br=comunidade_sem_vaga,
     )
-    assert len(await listar(tipo="vaga")) == 1
+    assert len(await listar(tipo="vaga")) == 3
     arquivos = await executar(
-        "segunda ausência completa", "cinco", inelegivel, inelegivel, lever=lever_sem_vaga
+        "segunda ausência completa",
+        "cinco",
+        inelegivel,
+        inelegivel,
+        lever=lever,
+        backend_br=comunidade_sem_vaga,
     )
-    assert arquivos["quintoandar"]["arquivadas"] == 1
-    assert await listar(tipo="vaga") == []
+    assert arquivos["quintoandar"]["arquivadas"] == 2
+    assert len(await listar(tipo="vaga")) == 2
+    (sobrevivente,) = await listar(tipo="vaga", salvas="true")
+    assert sobrevivente["id"] == id_ and sobrevivente["fonte"] == "CI&T"
+    await executar(
+        "primeira ausência da segunda fonte",
+        "seis",
+        inelegivel,
+        inelegivel,
+        lever=lever_sem_vaga,
+        backend_br=comunidade_sem_vaga,
+    )
+    ultima_ausencia = await executar(
+        "segunda ausência da segunda fonte",
+        "sete",
+        inelegivel,
+        inelegivel,
+        lever=lever_sem_vaga,
+        backend_br=comunidade_sem_vaga,
+    )
+    assert ultima_ausencia["ciandt"]["arquivadas"] == 1
+    assert len(await listar(tipo="vaga")) == 1
     assert await sessao.scalar(sa.select(sa.func.count()).select_from(oportunidades_salvas)) == 1

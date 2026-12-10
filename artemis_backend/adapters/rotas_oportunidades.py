@@ -68,6 +68,7 @@ async def listar(usuaria_id: Usuaria, catalogo: Catalogo, filtros: Annotated[Fil
     tabela = sa.select(
         oportunidades.c.dados,
         oportunidades.c.fonte,
+        oportunidades.c.oficial,
         oportunidades.c.arquivada,
         oportunidades.c.canonica_id,
         oportunidades.c.primeira.label("primeira_da_fonte"),
@@ -93,6 +94,7 @@ async def listar(usuaria_id: Usuaria, catalogo: Catalogo, filtros: Annotated[Fil
     preferencia = sa.func.row_number().over(
         partition_by=tabela.c.id,
         order_by=(
+            tabela.c.oficial.desc(),
             tabela.c.canonica_id.is_not(None),
             tabela.c.primeira_da_fonte,
             tabela.c.id_da_fonte,

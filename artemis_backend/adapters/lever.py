@@ -1,5 +1,7 @@
 """Lever Postings API (listas públicas com paginação por skip/limit)."""
 
+from datetime import UTC, datetime
+
 import httpx
 from pydantic import BaseModel, Field, TypeAdapter
 
@@ -23,6 +25,7 @@ class VagaLever(BaseModel):
     descriptionPlain: str
     country: str | None = None
     workplaceType: str | None = None
+    createdAt: int | None = Field(default=None, gt=0)
 
 
 VAGAS = TypeAdapter(list[VagaLever])
@@ -90,6 +93,11 @@ def interpretar_lever(
                 "absolute_url": vaga.hostedUrl,
                 "location": {"name": "; ".join([*locais, vaga.workplaceType or ""])},
                 "content": vaga.descriptionPlain,
+                "first_published": (
+                    datetime.fromtimestamp(vaga.createdAt / 1000, tz=UTC).date()
+                    if vaga.createdAt
+                    else None
+                ),
             }
         )
     itens, _, _ = interpretar(fonte, {"jobs": convertidas, "meta": {"total": len(vagas)}})
