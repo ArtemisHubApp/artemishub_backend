@@ -28,9 +28,9 @@ LEMBRANCA = {
     "uf": "SP",
 }
 # SHA-256 de contratos/responder.v1.schema.json no artemishub_agents (com os campos
-# `pergunta_pendente` e `salario_informado`). Os agents ficam em outro repo e o CI não o tem:
-# ao mudar o schema lá, copie para cá e atualize este valor no mesmo PR.
-SHA256_DO_SCHEMA_DOS_AGENTS = "a6bc793dafbc71ad74cd5f8be927213e764a87b3f22866e69a7c838c9fa810a1"
+# `pergunta_pendente`, `salario_informado` e o perfil do #53). Os agents ficam em outro repo e
+# o CI não o tem: ao mudar o schema lá, copie para cá e atualize este valor no mesmo PR.
+SHA256_DO_SCHEMA_DOS_AGENTS = "8b26e162c9b11422c85afa6c05a20cd299edf6230967cb41ab4922e18278689d"
 VALIDA = {
     "resposta": "Olá\n",
     "aprovada": True,
@@ -66,6 +66,15 @@ VALIDAS = [
     com_lembranca(pergunta_pendente=None, salario_informado=0.01),
     com_lembranca(pergunta_pendente=None),
     com_lembranca(salario_informado=3000),
+    # perfil do modelo salarial (#53): todos, alguns, nulos e os limites
+    com_lembranca(
+        cbo="212405", horas_semanais=30, experiencia_anos=1.5, escolaridade="superior_completo"
+    ),
+    com_lembranca(cbo=None, horas_semanais=None, experiencia_anos=None, escolaridade=None),
+    com_lembranca(cbo="212405"),
+    com_lembranca(horas_semanais=1, experiencia_anos=0),
+    com_lembranca(horas_semanais=80, experiencia_anos=60, escolaridade="doutorado"),
+    com_lembranca(escolaridade="analfabeto"),
     com(resposta="á" * 20_000),
     com(trace_id=""),
     com(trace_id=None),
@@ -110,6 +119,13 @@ INVALIDAS = [
     com_lembranca(ocupacao="\x00"),
     com_lembranca(cbo_familia_nome="\ud83d"),
     com_lembranca(cbo_familia_nome="n" * 201),
+    *(com_lembranca(cbo=v) for v in ("21240", "2124055", "21240a", " 212405", 212405, "")),
+    *(com_lembranca(horas_semanais=v) for v in (0, 0.5, 81, -1, "30", True)),
+    *(com_lembranca(experiencia_anos=v) for v in (-0.1, 61, "1", False)),
+    *(
+        com_lembranca(escolaridade=v)
+        for v in ("pos_graduacao", "Superior_completo", "", 1, ["mestrado"])
+    ),
     [],
     None,
     "texto",

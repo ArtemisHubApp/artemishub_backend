@@ -36,6 +36,21 @@ class _Contrato(BaseModel):
     model_config = ConfigDict(strict=True, extra="forbid", hide_input_in_errors=True)
 
 
+_Escolaridade = Literal[
+    "analfabeto",
+    "fundamental_i_incompleto",
+    "fundamental_i_completo",
+    "fundamental_ii_incompleto",
+    "fundamental_completo",
+    "medio_incompleto",
+    "medio_completo",
+    "superior_incompleto",
+    "superior_completo",
+    "mestrado",
+    "doutorado",
+]
+
+
 class _Lembranca(_Contrato):
     salario: bool
     direitos: bool
@@ -47,6 +62,11 @@ class _Lembranca(_Contrato):
     pergunta_pendente: Literal["cargo", "uf", "cargo_uf"] | None = None
     # Dado pessoal: só vai para o jsonb da conversa e de volta aos agents; nunca para log nem erro.
     salario_informado: Annotated[float, Field(gt=0, allow_inf_nan=False)] | None = None
+    # Perfil do modelo salarial (#53): mesma regra do salário (jsonb da conversa e agents).
+    cbo: Annotated[str, Field(pattern=r"^[0-9]{6}$")] | None = None
+    horas_semanais: Annotated[float, Field(ge=1, le=80, allow_inf_nan=False)] | None = None
+    experiencia_anos: Annotated[float, Field(ge=0, le=60, allow_inf_nan=False)] | None = None
+    escolaridade: _Escolaridade | None = None
 
 
 class _Resposta(_Contrato):

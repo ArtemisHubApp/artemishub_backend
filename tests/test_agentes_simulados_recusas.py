@@ -10,6 +10,13 @@ from tests.apoio.conversas import LEMBRANCA
 from tests.apoio.simulador import AUTORIZADA, TOKEN, pedido, simulador_no_ar
 
 ROTA = "/v1/responder"
+# perfil do modelo salarial na lembrança (#53)
+PERFIL = {
+    "cbo": "212405",
+    "horas_semanais": 30,
+    "experiencia_anos": 1.5,
+    "escolaridade": "superior_completo",
+}
 TROCA = {"pergunta": "p", "resposta": "r"}
 VALIDOS = [
     pedido(),
@@ -22,6 +29,9 @@ VALIDOS = [
     pedido(lembranca={**LEMBRANCA, "pergunta_pendente": "cargo_uf", "salario_informado": 5000}),
     pedido(lembranca={**LEMBRANCA, "pergunta_pendente": None, "salario_informado": 0.5}),
     pedido(lembranca={**LEMBRANCA, "salario_informado": None}),
+    pedido(lembranca={**LEMBRANCA, **PERFIL}),
+    pedido(lembranca={**LEMBRANCA, **{campo: None for campo in PERFIL}}),
+    pedido(lembranca={**LEMBRANCA, "horas_semanais": 80, "experiencia_anos": 0}),
     pedido(usuaria_ref=None, nome=None),
     pedido(usuaria_ref="0f" * 32, nome="n" * 80),
     pedido(sessao="s" * 200),
@@ -66,6 +76,10 @@ INVALIDOS = [
     pedido(lembranca={**LEMBRANCA, "pergunta_pendente": ["cargo"]}),
     pedido(lembranca={**LEMBRANCA, "salario_informado": []}),
     *(pedido(lembranca={**LEMBRANCA, "salario_informado": v}) for v in (0, -1, "5000", True)),
+    *(pedido(lembranca={**LEMBRANCA, "cbo": v}) for v in ("21240", "21240a", 212405)),
+    *(pedido(lembranca={**LEMBRANCA, "horas_semanais": v}) for v in (0, 81, "30", True)),
+    *(pedido(lembranca={**LEMBRANCA, "experiencia_anos": v}) for v in (-1, 61, "1")),
+    *(pedido(lembranca={**LEMBRANCA, "escolaridade": v}) for v in ("pos", "", 1)),
     [],
     None,
     "texto",

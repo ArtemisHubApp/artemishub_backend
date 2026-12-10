@@ -171,3 +171,37 @@ async def test_422_e_500_nao_ecoam_o_salario_guardado(
     )
     assert r500.status_code == 500
     assert "7777" not in r422.text + r500.text + caplog.text
+
+
+# #53: o perfil do modelo salarial segue a mesma regra do salário
+COM_PERFIL = {
+    **COM_SALARIO,
+    "cbo": "212405",
+    "horas_semanais": 30,
+    "experiencia_anos": 1,
+    "escolaridade": "superior_completo",
+}
+
+
+async def test_perfil_na_lembranca_e_guardado_e_volta_aos_agents(
+    app, perguntar, sessao, conversa, fechar_agentes
+):
+    agentes = _Agentes(app, com_lembranca(COM_PERFIL), com_lembranca(COM_PERFIL))
+    fechar_agentes.append(agentes)
+    await perguntar("primeira")
+    assert (await linha(sessao, conversa)).lembranca == COM_PERFIL
+    await perguntar("segunda")
+    assert agentes.lembrancas_enviadas == [None, COM_PERFIL]
+
+
+async def test_perfil_lembrado_nao_aparece_no_log(
+    app, perguntar, sessao, conversa, caplog, fechar_agentes
+):
+    caplog.set_level(logging.DEBUG)
+    invalida = com_lembranca({**COM_PERFIL, "escolaridade": "pos_doc_superior_completo"})
+    agentes = _Agentes(app, com_lembranca(COM_PERFIL), invalida)
+    fechar_agentes.append(agentes)
+    await perguntar()
+    assert (await perguntar()).json()["resposta"]["aprovada"] is False  # fora do contrato
+    assert "Agentes indisponíveis" in caplog.text
+    assert "superior_completo" not in caplog.text and "212405" not in caplog.text
