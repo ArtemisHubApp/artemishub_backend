@@ -1,6 +1,6 @@
 from datetime import date
 from typing import Annotated, Literal
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit, urlunsplit
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
@@ -49,3 +49,14 @@ class DadosOportunidade(BaseModel):
 
 class Item(DadosOportunidade):
     id_externo: str = Field(min_length=1)
+
+
+def identidade_url(url: str) -> str:
+    """Remove apenas parâmetros reconhecidos de atribuição e o fragmento."""
+    partes = urlsplit(validar_https(url))
+    consultas = []
+    for parametro in partes.query.split("&"):
+        nome = unquote(parametro.partition("=")[0]).lower()
+        if parametro and not nome.startswith("utm_") and nome not in {"gh_src", "lever-via"}:
+            consultas.append(parametro)
+    return urlunsplit(("https", partes.netloc.lower(), partes.path, "&".join(consultas), ""))

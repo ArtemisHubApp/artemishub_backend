@@ -224,6 +224,8 @@ oportunidades = sa.Table(
     "oportunidades",
     Base.metadata,
     sa.Column("id", sa.Uuid(), primary_key=True),
+    sa.Column("chave_url", sa.Text(), index=True),
+    sa.Column("canonica_id", sa.Uuid(), sa.ForeignKey("oportunidades.id"), index=True),
     sa.Column("fonte_id", sa.Text(), nullable=False),
     sa.Column("id_externo", sa.Text(), nullable=False),
     sa.Column("fonte", sa.Text(), nullable=False),

@@ -58,9 +58,14 @@ async def test_dag_oportunidades(app, cliente, ana, entrar_como, sessao, rede, t
     url = make_url(app.state.motor.url).set(host="postgres", port=5432)
     historico = json.loads(RELATORIO.read_text(encoding="utf-8"))
 
-    async def executar(etapa, snapshot, quinto, wellhub, *, falha=False):
+    async def executar(etapa, snapshot, quinto, wellhub, *, lever=None, falha=False):
         for fonte, payload in (("quintoandar", quinto), ("wellhub", wellhub)):
             (tmp_path / f"{fonte}.json").write_text(json.dumps(payload), encoding="utf-8")
+        lever_path = tmp_path / "ciandt.json"
+        if lever is None:
+            lever_path.unlink(missing_ok=True)
+        else:
+            lever_path.write_text(json.dumps(lever), encoding="utf-8")
         (tmp_path / "academia.json").write_text(
             json.dumps(
                 [
@@ -142,8 +147,25 @@ async def test_dag_oportunidades(app, cliente, ana, entrar_como, sessao, rede, t
     bia = await entrar_como("bia@example.com")
     q = vaga(1, "Engenheira de software sênior", descricao="<p>Vaga exclusiva para mulheres.</p>")
     w = vaga(1, "Software Engineer", descricao="Women are encouraged to apply.")
+    w["absolute_url"] = "https://example.com/wellhub/1"
+    lever = [
+        [
+            {
+                "id": "fixture-alias",
+                "text": q["title"],
+                "hostedUrl": q["absolute_url"] + "?utm_source=fixture",
+                "categories": {"location": "São Paulo, Brasil"},
+                "workplaceType": "remote",
+                "descriptionPlain": "Vaga exclusiva para mulheres.",
+            }
+        ]
+    ]
+    inelegivel = quadro(vaga(9, "Recrutadora"))
     primeira = quadro(q, vaga(2, "Recrutadora"), vaga(3, "Software Engineer", local="USA"))
-    assert (await executar("publicação", "um", primeira, quadro(w)))["quintoandar"]["novas"] == 1
+    publicacao = await executar("publicação", "um", primeira, quadro(w), lever=lever)
+    assert publicacao["quintoandar"]["novas"] == 1
+    assert publicacao["ciandt"]["duplicadas"] == 1
+    assert len(await listar(tipo="vaga")) == 2
     (vaga_publicada,) = await listar(
         tipo="vaga", busca="engenheira", uf="SP", modelo="remoto", nivel="senior", afirmativa="true"
     )
@@ -158,11 +180,15 @@ async def test_dag_oportunidades(app, cliente, ana, entrar_como, sessao, rede, t
     id_ = vaga_publicada["id"]
     assert (await cliente.put(f"{LISTA}/{id_}/salva", headers=ana)).status_code == 204
     assert (await cliente.get(LISTA, params={"salvas": "true"}, headers=bia)).json()["total"] == 0
-    repetida = await executar("reexecução", "um", primeira, quadro(w))
+    repetida = await executar("reexecução", "um", primeira, quadro(w), lever=lever)
     assert repetida["quintoandar"]["repetida"] == 1
-    assert await sessao.scalar(sa.select(sa.func.count()).select_from(oportunidades)) == 4
+    assert await sessao.scalar(sa.select(sa.func.count()).select_from(oportunidades)) == 5
     q["title"] += " II"
-    await executar("atualização e primeira ausência", "dois", quadro(q), quadro())
+    await executar("atualização e primeira ausência", "dois", quadro(q), inelegivel)
+    vazio = await executar("vazio inesperado", "vazio", quadro(), quadro(w), lever=[[]], falha=True)
+    assert vazio["quintoandar"]["erro"] == "SnapshotVazio"
+    assert vazio["ciandt"]["erro"] == "SnapshotVazio"
+    assert len(await listar(tipo="vaga")) == 2
     parcial = await executar(
         "falha parcial", "tres", quadro(total=1), quadro({**w, "status": "closed"}), falha=True
     )
@@ -171,9 +197,24 @@ async def test_dag_oportunidades(app, cliente, ana, entrar_como, sessao, rede, t
     (atual,) = await listar(tipo="vaga", salvas="true")
     assert atual["id"] == id_ and atual["titulo"].endswith(" II")
     assert atual["vista_pela_primeira_vez_em"] == vaga_publicada["vista_pela_primeira_vez_em"]
-    await executar("primeira ausência completa", "quatro", quadro(), quadro())
+    lever_sem_vaga = [
+        [
+            {
+                "id": "não-stem",
+                "text": "Recrutadora",
+                "hostedUrl": "https://example.com/recrutamento",
+                "descriptionPlain": "",
+                "categories": {"location": "São Paulo"},
+            }
+        ]
+    ]
+    await executar(
+        "primeira ausência completa", "quatro", inelegivel, inelegivel, lever=lever_sem_vaga
+    )
     assert len(await listar(tipo="vaga")) == 1
-    arquivos = await executar("segunda ausência completa", "cinco", quadro(), quadro())
+    arquivos = await executar(
+        "segunda ausência completa", "cinco", inelegivel, inelegivel, lever=lever_sem_vaga
+    )
     assert arquivos["quintoandar"]["arquivadas"] == 1
     assert await listar(tipo="vaga") == []
     assert await sessao.scalar(sa.select(sa.func.count()).select_from(oportunidades_salvas)) == 1

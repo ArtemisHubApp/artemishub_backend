@@ -20,6 +20,8 @@ class FonteGreenhouse(BaseModel):
     chave: str = Field(pattern=r"^[a-z0-9_-]+$")
     board: str = Field(pattern=r"^[a-zA-Z0-9_-]+$")
     organizacao: str = Field(min_length=1)
+    adaptador: Literal["greenhouse", "lever"] = "greenhouse"
+    teto: int | None = Field(default=None, ge=1)
     publicada: bool = False
     locais_brasil: list[str] = Field(
         default_factory=lambda: [
@@ -68,7 +70,7 @@ class VagaGreenhouse(BaseModel):
     title: str = Field(min_length=1)
     absolute_url: LinkHttps
     location: Local
-    content: str
+    content: str | None = None
     first_published: date | datetime | None = None
     application_deadline: date | datetime | None = None
     internal_job_id: int | None = 0
@@ -160,7 +162,7 @@ def interpretar(fonte: FonteGreenhouse, payload: object) -> tuple[list[Item], se
                 publicada_em=data_da_fonte(vaga.first_published),
                 inscricoes_ate=data_da_fonte(vaga.application_deadline),
                 afirmativa=bool(
-                    EVIDENCIA.search(cargo) or EVIDENCIA.search(normalizar(vaga.content))
+                    EVIDENCIA.search(cargo) or EVIDENCIA.search(normalizar(vaga.content or ""))
                 ),
             )
         )

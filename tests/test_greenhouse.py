@@ -53,3 +53,12 @@ def test_link_invalido_invalida_snapshot(url):
 def test_total_incompativel_invalida_snapshot(total):
     with pytest.raises(ValueError, match="incompleto"):
         interpretar(FONTE, {"jobs": [vaga()], "meta": {"total": total}})
+
+
+def test_quadro_aceita_content_nulo_e_ausente():
+    nula = vaga(content=None, title="Vaga exclusiva para mulheres: Engenheira de software")
+    ausente = vaga(id=2)
+    del ausente["content"]
+    itens, _, ids = interpretar(FONTE, {"jobs": [nula, ausente], "meta": {"total": 2}})
+    assert ids == {"1", "2"}
+    assert [item.afirmativa for item in itens] == [True, False]

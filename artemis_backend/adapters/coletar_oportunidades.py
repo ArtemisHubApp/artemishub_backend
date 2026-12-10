@@ -8,6 +8,7 @@ from pathlib import Path
 import httpx
 from pydantic import TypeAdapter
 
+from artemis_backend.adapters import lever
 from artemis_backend.adapters.banco import criar_fabrica_de_sessoes, criar_motor
 from artemis_backend.adapters.greenhouse import FonteGreenhouse, interpretar
 from artemis_backend.adapters.oportunidades_sql import CatalogoSql
@@ -30,18 +31,36 @@ async def executar(
     relatorio = {}
 
     async def importar(fonte: FonteGreenhouse, cliente: httpx.AsyncClient) -> dict:
-        if fixtures is None:
-            if not fonte.publicada:
-                return {"estado": "desabilitada"}
-            resposta = await cliente.get(
-                f"https://boards-api.greenhouse.io/v1/boards/{fonte.board}/jobs",
-                params={"content": "true"},
+        arquivo = fixtures / f"{fonte.chave}.json" if fixtures else None
+        if arquivo is None and not fonte.publicada:
+            return {"estado": "desabilitada"}
+        if arquivo is not None and not arquivo.is_file():
+            if fonte.publicada:
+                raise ValueError("Fixture da fonte ausente")
+            return {"estado": "sem_fixture"}
+
+        if fonte.adaptador == "lever":
+            paginas = (
+                json.loads(arquivo.read_bytes()) if arquivo else await lever.coletar(cliente, fonte)
             )
-            resposta.raise_for_status()
-            payload = resposta.json()
+            itens, lidas, completa = lever.interpretar_lever(fonte, paginas)
+            encerrados = set()
         else:
-            payload = json.loads((fixtures / f"{fonte.chave}.json").read_bytes())
-        itens, encerrados, observados = interpretar(fonte, payload)
+            if arquivo:
+                payload = json.loads(arquivo.read_bytes())
+            else:
+                resposta = await cliente.get(
+                    f"https://boards-api.greenhouse.io/v1/boards/{fonte.board}/jobs",
+                    params={"content": "true"},
+                )
+                resposta.raise_for_status()
+                payload = resposta.json()
+            itens, encerrados, observados = interpretar(fonte, payload)
+            lidas = len(observados)
+            completa = fonte.teto is None
+            if fonte.teto is not None:
+                itens = itens[: fonte.teto]
+                encerrados = set()
         resultado = await catalogo.publicar(
             fonte.chave,
             fonte.organizacao,
@@ -49,10 +68,13 @@ async def executar(
             snapshot,
             itens,
             encerrados,
+            completa=completa,
+            lidas=lidas,
         )
         return {
             "estado": "ok",
-            "lidas": len(observados),
+            "lidas": lidas,
+            "completa": completa,
             "elegiveis": len(itens),
             "encerradas": len(encerrados),
             **resultado,
@@ -77,7 +99,12 @@ async def executar(
                     "estado": "ok",
                     "lidas": len(itens),
                     **await catalogo.publicar(
-                        "academia-curada", "Academia Artemis", observada_em, snapshot, itens, set()
+                        "academia-curada",
+                        "Academia Artemis",
+                        observada_em,
+                        snapshot,
+                        itens,
+                        set(),
                     ),
                 }
             except Exception as erro:

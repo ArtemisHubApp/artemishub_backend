@@ -1,4 +1,58 @@
 [
-  {"chave":"quintoandar","board":"quintoandar","organizacao":"QuintoAndar","publicada":false},
-  {"chave":"wellhub","board":"wellhub","organizacao":"Wellhub","publicada":false}
+  {
+    "chave": "quintoandar",
+    "board": "quintoandar",
+    "organizacao": "QuintoAndar",
+    "publicada": false
+  },
+  {
+    "chave": "wellhub",
+    "board": "gympass",
+    "organizacao": "Wellhub",
+    "publicada": false
+  },
+  {
+    "chave": "brex",
+    "board": "brex",
+    "organizacao": "Brex",
+    "publicada": false
+  },
+  {
+    "chave": "sumup",
+    "board": "sumup",
+    "organizacao": "SumUp",
+    "publicada": false
+  },
+  {
+    "chave": "vtex",
+    "board": "vtex",
+    "organizacao": "VTEX",
+    "publicada": false
+  },
+  {
+    "chave": "ebury",
+    "board": "ebury",
+    "organizacao": "Ebury",
+    "publicada": false
+  },
+  {
+    "chave": "datadog",
+    "board": "datadog",
+    "organizacao": "Datadog",
+    "publicada": false
+  },
+  {
+    "chave": "ciandt",
+    "board": "ciandt",
+    "organizacao": "CI&T",
+    "adaptador": "lever",
+    "publicada": false
+  },
+  {
+    "chave": "handoff",
+    "board": "handoff",
+    "organizacao": "Handoff",
+    "adaptador": "lever",
+    "publicada": false
+  }
 ]
