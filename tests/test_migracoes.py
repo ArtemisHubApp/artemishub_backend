@@ -63,6 +63,9 @@ async def test_migracao_sobe_desce_e_bate_com_os_modelos(criar_banco_vazio):
         "curtidas_da_rede",
         "salvas_da_rede",
         "etapas_do_alvo",
+        "oportunidades",
+        "oportunidades_salvas",
+        "coletas_de_oportunidades",
     }
 
     await asyncio.to_thread(command.downgrade, alembic, "base")
@@ -325,3 +328,100 @@ async def test_apagar_usuaria_apaga_as_etapas(banco):
     await banco.commit()
 
     assert await banco.scalar(select(func.count()).select_from(EtapaDoAlvo)) == 0
+
+
+async def test_migracao_0012_para_0013_preserva_vaga_salva(criar_banco_vazio):
+    url = await criar_banco_vazio()
+    alembic = config_alembic(url)
+    await asyncio.to_thread(command.upgrade, alembic, "0012")
+    motor = create_async_engine(url)
+    usuaria_id = uuid.uuid4()
+    vaga_id = uuid.uuid4()
+    primeira = datetime(2026, 12, 8, 12, 0, tzinfo=UTC)
+    dados = (
+        '{"tipo": "vaga", "titulo": "Engenheira de Software", "organizacao": "Empresa Alfa", '
+        '"url": "https://example.com/vagas/salva-0012", "afirmativa": false, "gratuito": false}'
+    )
+    async with motor.begin() as conexao:
+        await conexao.execute(
+            text(
+                "INSERT INTO usuarias (id, nome, email, senha_hash, consentiu_em) "
+                "VALUES (:id, 'Ana', 'salva0012@example.com', 'hash', now())"
+            ),
+            {"id": usuaria_id},
+        )
+        await conexao.execute(
+            text(
+                "INSERT INTO oportunidades "
+                "(id, chave_url, canonica_id, fonte_id, id_externo, fonte, dados, primeira, "
+                "ultima, ausencias, arquivada) "
+                "VALUES (:id, :chave_url, NULL, 'alfa', '12', 'Empresa Alfa', "
+                "CAST(:dados AS jsonb), :primeira, :primeira, 0, false)"
+            ),
+            {
+                "id": vaga_id,
+                "chave_url": "https://example.com/vagas/salva-0012",
+                "dados": dados,
+                "primeira": primeira,
+            },
+        )
+        await conexao.execute(
+            text("INSERT INTO oportunidades_salvas (usuaria_id, oportunidade_id) VALUES (:u, :o)"),
+            {"u": usuaria_id, "o": vaga_id},
+        )
+
+    await asyncio.to_thread(command.upgrade, alembic, "head")
+
+    async with motor.connect() as conexao:
+        colunas = await conexao.run_sync(
+            lambda c: {col["name"] for col in inspect(c).get_columns("oportunidades")}
+        )
+        indices = await conexao.run_sync(lambda c: inspect(c).get_indexes("oportunidades"))
+        linha = (
+            await conexao.execute(
+                text(
+                    "SELECT id, chave_url, chave_quadro, oficial, primeira "
+                    "FROM oportunidades WHERE id = :id"
+                ),
+                {"id": vaga_id},
+            )
+        ).one()
+        salva = (
+            await conexao.execute(
+                text(
+                    "SELECT usuaria_id, oportunidade_id "
+                    "FROM oportunidades_salvas WHERE oportunidade_id = :id"
+                ),
+                {"id": vaga_id},
+            )
+        ).one()
+
+    assert {"chave_quadro", "oficial"} <= colunas
+    assert any(i["name"] == "ix_oportunidades_chave_quadro" for i in indices)
+    assert linha.id == vaga_id
+    assert linha.chave_url == "https://example.com/vagas/salva-0012"
+    assert linha.chave_quadro is None
+    assert linha.oficial is True
+    assert linha.primeira == primeira
+    assert (salva.usuaria_id, salva.oportunidade_id) == (usuaria_id, vaga_id)
+
+    await asyncio.to_thread(command.downgrade, alembic, "0012")
+    async with motor.connect() as conexao:
+        colunas_pos_downgrade = await conexao.run_sync(
+            lambda c: {col["name"] for col in inspect(c).get_columns("oportunidades")}
+        )
+        salva_pos_downgrade = (
+            await conexao.execute(
+                text(
+                    "SELECT count(*) FROM oportunidades_salvas "
+                    "WHERE usuaria_id = :u AND oportunidade_id = :o"
+                ),
+                {"u": usuaria_id, "o": vaga_id},
+            )
+        ).scalar_one()
+    assert "chave_quadro" not in colunas_pos_downgrade
+    assert "oficial" not in colunas_pos_downgrade
+    assert salva_pos_downgrade == 1
+
+    await asyncio.to_thread(command.upgrade, alembic, "head")
+    await motor.dispose()

@@ -264,3 +264,36 @@ Desenvolvido pelo **Grupo 11**. Todas somos **AI Builders**, cada uma com uma fr
 <p align="center">
   <i>Artemis — Mais conhecimento, confiança e oportunidades para mulheres em STEM.</i> 💜
 </p>
+
+## Coleta de oportunidades
+
+Com Docker Linux em execução, rode da raiz:
+
+```sh
+uv run --locked python -m ferramentas.harness_oportunidades
+```
+
+A harness constrói a imagem do Airflow, migra um PostgreSQL 16 descartável e
+chama a DAG com fixtures de Vagas e Academia. Ela confere dados no banco e
+na API e grava `relatorio-oportunidades.json`. A rede de teste da DAG é interna.
+
+O workflow **Oportunidades** agenda a DAG diariamente às 06:00 em
+`America/Sao_Paulo` e oferece disparo manual. O modo manual padrão roda a
+harness. Para publicação, as migrações 0011, 0012 e 0013 precisam estar aplicadas
+e cada fonte precisa de autorização registrada em `config/oportunidades.json`.
+Defina `ARTEMIS_PUBLICAR_OPORTUNIDADES=true` como variável do repositório
+ou da organização com acesso a este repositório. O `if` do job é avaliado
+antes de entrar no environment. O secret `OPORTUNIDADES_DATABASE_URL`
+fica no environment `oportunidades` e fornece o acesso do job ao banco.
+As 43 fontes reais configuradas (34 Greenhouse, 6 Lever e 3 comunidades no
+GitHub via adaptador `github_issues`) começam desabilitadas. As contagens
+ficam no resumo da execução. A falha de uma fonte não desfaz o resultado das
+demais.
+
+As rotas autenticadas `GET /v1/oportunidades` e `PUT` e `DELETE
+/v1/oportunidades/{id}/salva` seguem o OpenAPI. Academia usa `gratuito`
+e `formato`. A coleta arquiva pela segunda ausência em snapshots completos,
+por expiração temporal configurada em feeds limitados (`expiracao_dias`)
+ou pelo encerramento informado, mantendo os vínculos de salvas.
+
+O [registro de fontes e métricas](docs/fontes-oportunidades.md) descreve Greenhouse, Lever, comunidades GitHub, a investigação de Gupy, Adzuna e Jooble, as autorizações pendentes e a medição de vagas únicas. As migrações 0012 e 0013 agrupam identidades verificáveis (URL canônica e ID no quadro ATS), preferem o link oficial na API e preservam observações e salvas. Enquanto a publicação estiver desabilitada, o agendamento diário valida as fixtures.

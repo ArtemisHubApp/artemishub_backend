@@ -41,6 +41,39 @@
         "title": "CadastroSaida",
         "type": "object"
       },
+      "CatalogoSaida": {
+        "properties": {
+          "oportunidades": {
+            "items": {
+              "$ref": "#/components/schemas/OportunidadeSaida"
+            },
+            "title": "Oportunidades",
+            "type": "array"
+          },
+          "proximo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proximo"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "oportunidades",
+          "proximo",
+          "total"
+        ],
+        "title": "CatalogoSaida",
+        "type": "object"
+      },
       "ComentarioSaida": {
         "properties": {
           "autora": {
@@ -871,6 +904,207 @@
           "ocupacoes"
         ],
         "title": "OcupacoesSaida",
+        "type": "object"
+      },
+      "OportunidadeSaida": {
+        "additionalProperties": false,
+        "properties": {
+          "afirmativa": {
+            "default": false,
+            "title": "Afirmativa",
+            "type": "boolean"
+          },
+          "cbo": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9]{6}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cbo"
+          },
+          "cidade": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cidade"
+          },
+          "data_do_evento": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data Do Evento"
+          },
+          "fonte": {
+            "title": "Fonte",
+            "type": "string"
+          },
+          "formato": {
+            "anyOf": [
+              {
+                "enum": [
+                  "online",
+                  "presencial",
+                  "hibrido"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Formato"
+          },
+          "gratuito": {
+            "default": false,
+            "title": "Gratuito",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "inscricoes_ate": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inscricoes Ate"
+          },
+          "modelo": {
+            "anyOf": [
+              {
+                "enum": [
+                  "remoto",
+                  "hibrido",
+                  "presencial"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modelo"
+          },
+          "nivel": {
+            "anyOf": [
+              {
+                "enum": [
+                  "estagio",
+                  "junior",
+                  "pleno",
+                  "senior"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nivel"
+          },
+          "organizacao": {
+            "minLength": 1,
+            "title": "Organizacao",
+            "type": "string"
+          },
+          "publicada_em": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publicada Em"
+          },
+          "salva": {
+            "title": "Salva",
+            "type": "boolean"
+          },
+          "tipo": {
+            "enum": [
+              "vaga",
+              "curso",
+              "programa",
+              "projeto",
+              "evento"
+            ],
+            "title": "Tipo",
+            "type": "string"
+          },
+          "titulo": {
+            "minLength": 1,
+            "title": "Titulo",
+            "type": "string"
+          },
+          "uf": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Z]{2}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uf"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          },
+          "vista_pela_primeira_vez_em": {
+            "format": "date",
+            "title": "Vista Pela Primeira Vez Em",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tipo",
+          "titulo",
+          "organizacao",
+          "uf",
+          "cidade",
+          "modelo",
+          "nivel",
+          "formato",
+          "afirmativa",
+          "gratuito",
+          "inscricoes_ate",
+          "publicada_em",
+          "data_do_evento",
+          "url",
+          "cbo",
+          "id",
+          "fonte",
+          "vista_pela_primeira_vez_em",
+          "salva"
+        ],
+        "title": "OportunidadeSaida",
         "type": "object"
       },
       "PaginaDeConversasSaida": {
@@ -3422,6 +3656,407 @@
         "summary": "Ocupacoes",
         "tags": [
           "mercado"
+        ]
+      }
+    },
+    "/v1/oportunidades": {
+      "get": {
+        "operationId": "listar_v1_oportunidades_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "tipo",
+            "required": false,
+            "schema": {
+              "items": {
+                "enum": [
+                  "vaga",
+                  "curso",
+                  "programa",
+                  "projeto",
+                  "evento"
+                ],
+                "type": "string"
+              },
+              "title": "Tipo",
+              "type": "array"
+            }
+          },
+          {
+            "in": "query",
+            "name": "busca",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 150,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Busca"
+            }
+          },
+          {
+            "in": "query",
+            "name": "uf",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[A-Z]{2}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Uf"
+            }
+          },
+          {
+            "in": "query",
+            "name": "modelo",
+            "required": false,
+            "schema": {
+              "items": {
+                "enum": [
+                  "remoto",
+                  "hibrido",
+                  "presencial"
+                ],
+                "type": "string"
+              },
+              "title": "Modelo",
+              "type": "array"
+            }
+          },
+          {
+            "in": "query",
+            "name": "nivel",
+            "required": false,
+            "schema": {
+              "items": {
+                "enum": [
+                  "estagio",
+                  "junior",
+                  "pleno",
+                  "senior"
+                ],
+                "type": "string"
+              },
+              "title": "Nivel",
+              "type": "array"
+            }
+          },
+          {
+            "in": "query",
+            "name": "formato",
+            "required": false,
+            "schema": {
+              "items": {
+                "enum": [
+                  "online",
+                  "presencial",
+                  "hibrido"
+                ],
+                "type": "string"
+              },
+              "title": "Formato",
+              "type": "array"
+            }
+          },
+          {
+            "in": "query",
+            "name": "afirmativa",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Afirmativa"
+            }
+          },
+          {
+            "in": "query",
+            "name": "gratuito",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Gratuito"
+            }
+          },
+          {
+            "in": "query",
+            "name": "salvas",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Salvas"
+            }
+          },
+          {
+            "in": "query",
+            "name": "ordem",
+            "required": false,
+            "schema": {
+              "default": "prazo",
+              "enum": [
+                "prazo",
+                "recentes"
+              ],
+              "title": "Ordem",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[0-9]{1,9}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogoSaida"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Sem sessão válida"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeValidacao"
+                }
+              }
+            },
+            "description": "Pedido inválido"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Banco indisponível"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Listar",
+        "tags": [
+          "oportunidades"
+        ]
+      }
+    },
+    "/v1/oportunidades/{id}/salva": {
+      "delete": {
+        "operationId": "remover_v1_oportunidades__id__salva_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Sem sessão válida"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Origem não permitida"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeValidacao"
+                }
+              }
+            },
+            "description": "Pedido inválido"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Banco indisponível"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Remover",
+        "tags": [
+          "oportunidades"
+        ]
+      },
+      "put": {
+        "operationId": "salvar_v1_oportunidades__id__salva_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Sem sessão válida"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Origem não permitida"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Oportunidade não encontrada"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeValidacao"
+                }
+              }
+            },
+            "description": "Pedido inválido"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Banco indisponível"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Salvar",
+        "tags": [
+          "oportunidades"
         ]
       }
     },

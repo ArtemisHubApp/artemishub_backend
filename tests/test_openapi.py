@@ -8,6 +8,9 @@ from tests.apoio.sessao import rotas_protegidas
 from tests.apoio.valores import ORIGEM_DE_TESTE
 
 ERROS = {
+    ("GET", "/v1/oportunidades"): {"401", "422", "503"},
+    ("PUT", "/v1/oportunidades/{id}/salva"): {"401", "403", "404", "422", "503"},
+    ("DELETE", "/v1/oportunidades/{id}/salva"): {"401", "403", "422", "503"},
     ("GET", "/health"): set(),
     ("POST", "/v1/auth/cadastro"): {"403", "409", "422", "503"},
     ("POST", "/v1/auth/login"): {"401", "403", "422", "503"},

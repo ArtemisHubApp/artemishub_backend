@@ -29,24 +29,35 @@ from tests.apoio.valores import (
 
 @pytest.fixture(scope="session")
 def postgres():
-    with PostgresContainer("postgres:16", driver="asyncpg") as container:
+    banco = PostgresContainer("postgres:16", driver="asyncpg").with_tmpfs_mount(
+        "/var/lib/postgresql/data",
+    )
+    with banco as container:
         yield container
 
 
-@pytest_asyncio.fixture(scope="session")
+@pytest_asyncio.fixture
 async def criar_banco_vazio(postgres):
     """Devolve uma função que cria um banco novo e vazio e responde com a URL dele."""
     url_admin = postgres.get_connection_url()
     motor = create_async_engine(url_admin, isolation_level="AUTOCOMMIT")
 
+    bancos: list[str] = []
+
     async def criar() -> str:
         nome = f"teste_{uuid.uuid4().hex}"
         async with motor.connect() as conexao:
             await conexao.execute(text(f'CREATE DATABASE "{nome}"'))
+        bancos.append(nome)
         return url_admin.rsplit("/", 1)[0] + "/" + nome
 
-    yield criar
-    await motor.dispose()
+    try:
+        yield criar
+    finally:
+        async with motor.connect() as conexao:
+            for nome in bancos:
+                await conexao.execute(text(f'DROP DATABASE "{nome}" WITH (FORCE)'))
+        await motor.dispose()
 
 
 @pytest_asyncio.fixture
