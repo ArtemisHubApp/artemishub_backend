@@ -5,6 +5,7 @@ import re
 import subprocess
 import uuid
 from datetime import UTC, datetime
+from pathlib import Path
 
 import pytest
 import sqlalchemy as sa
@@ -58,6 +59,9 @@ def rede(postgres):
 async def test_dag_oportunidades(app, cliente, ana, entrar_como, sessao, rede, tmp_path):
     url = make_url(app.state.motor.url).set(host="postgres", port=5432)
     historico = json.loads(RELATORIO.read_text(encoding="utf-8"))
+    config_real = json.loads(Path("config/oportunidades.json").read_text(encoding="utf-8"))
+    por_chave = {item["chave"]: item for item in config_real}
+    assert {"quintoandar", "wellhub", "ciandt", "backend-br"}.issubset(por_chave)
 
     async def executar(
         etapa,
@@ -69,6 +73,14 @@ async def test_dag_oportunidades(app, cliente, ana, entrar_como, sessao, rede, t
         backend_br=None,
         falha=False,
     ):
+        chaves_etapa = ["quintoandar", "wellhub"]
+        if lever is not None:
+            chaves_etapa.append("ciandt")
+        if backend_br is not None:
+            chaves_etapa.append("backend-br")
+        (tmp_path / "fontes.json").write_text(
+            json.dumps([por_chave[c] for c in chaves_etapa]), encoding="utf-8"
+        )
         for fonte, payload in (("quintoandar", quinto), ("wellhub", wellhub)):
             (tmp_path / f"{fonte}.json").write_text(json.dumps(payload), encoding="utf-8")
         for nome_arq, payload in (("ciandt", lever), ("backend-br", backend_br)):
@@ -124,6 +136,8 @@ async def test_dag_oportunidades(app, cliente, ana, entrar_como, sessao, rede, t
                 "DATABASE_URL",
                 "-e",
                 "ARTEMIS_SNAPSHOT",
+                "-e",
+                "ARTEMIS_FONTES=/fixtures/fontes.json",
                 "-e",
                 "ARTEMIS_FIXTURES=/fixtures",
                 "--mount",

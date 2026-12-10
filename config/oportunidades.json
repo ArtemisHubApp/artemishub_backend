@@ -3,247 +3,247 @@
     "chave": "quintoandar",
     "board": "quintoandar",
     "organizacao": "QuintoAndar",
-    "publicada": false
+    "publicada": true
   },
   {
     "chave": "wellhub",
     "board": "gympass",
     "organizacao": "Wellhub",
-    "publicada": false
+    "publicada": true
   },
   {
     "chave": "brex",
     "board": "brex",
     "organizacao": "Brex",
-    "publicada": false
+    "publicada": true
   },
   {
     "chave": "sumup",
     "board": "sumup",
     "organizacao": "SumUp",
-    "publicada": false
+    "publicada": true
   },
   {
     "chave": "vtex",
     "board": "vtex",
     "organizacao": "VTEX",
-    "publicada": false
+    "publicada": true
   },
   {
     "chave": "ebury",
     "board": "ebury",
     "organizacao": "Ebury",
-    "publicada": false
+    "publicada": true
   },
   {
     "chave": "datadog",
     "board": "datadog",
     "organizacao": "Datadog",
-    "publicada": false
+    "publicada": true
   },
   {
     "chave": "inter",
     "board": "inter",
     "organizacao": "Banco Inter",
-    "publicada": false
+    "publicada": true
   },
   {
     "chave": "c6bank",
     "board": "c6bank",
     "organizacao": "C6 Bank",
-    "publicada": false
+    "publicada": true
   },
   {
     "chave": "abinbev",
     "board": "abinbev",
     "organizacao": "AB InBev",
-    "publicada": false
+    "publicada": true
   },
   {
     "chave": "clara",
     "board": "clara",
     "organizacao": "Clara",
-    "publicada": false
+    "publicada": true
   },
   {
     "chave": "ifood",
     "board": "ifoodcarreiras",
     "organizacao": "iFood",
-    "publicada": false
+    "publicada": true
   },
   {
     "chave": "sezzle",
     "board": "sezzle",
     "organizacao": "Sezzle",
-    "publicada": false
+    "publicada": true
   },
   {
     "chave": "agibank",
     "board": "agibank",
     "organizacao": "Agibank",
-    "publicada": false
+    "publicada": true
   },
   {
     "chave": "xpinc",
     "board": "xpinc",
     "organizacao": "XP Inc.",
-    "publicada": false
+    "publicada": true
   },
   {
     "chave": "ebanx",
     "board": "ebanx",
     "organizacao": "EBANX",
-    "publicada": false
+    "publicada": true
   },
   {
     "chave": "databricks",
     "board": "databricks",
     "organizacao": "Databricks",
-    "publicada": false
+    "publicada": true
   },
   {
     "chave": "airbnb",
     "board": "airbnb",
     "organizacao": "Airbnb",
-    "publicada": false
+    "publicada": true
   },
   {
     "chave": "knowbe4",
     "board": "knowbe4",
     "organizacao": "KnowBe4",
-    "publicada": false
+    "publicada": true
   },
   {
     "chave": "stone",
     "board": "stone",
     "organizacao": "Stone",
-    "publicada": false
+    "publicada": true
   },
   {
     "chave": "braze",
     "board": "braze",
     "organizacao": "Braze",
-    "publicada": false
+    "publicada": true
   },
   {
     "chave": "netskope",
     "board": "netskope",
     "organizacao": "Netskope",
-    "publicada": false
+    "publicada": true
   },
   {
     "chave": "wildlifestudios",
     "board": "wildlifestudios",
     "organizacao": "Wildlife Studios",
-    "publicada": false
+    "publicada": true
   },
   {
     "chave": "adyen",
     "board": "adyen",
     "organizacao": "Adyen",
-    "publicada": false
+    "publicada": true
   },
   {
     "chave": "epicgames",
     "board": "epicgames",
     "organizacao": "Epic Games",
-    "publicada": false
+    "publicada": true
   },
   {
     "chave": "jusbrasil",
     "board": "jusbrasil",
     "organizacao": "Jusbrasil",
-    "publicada": false
+    "publicada": true
   },
   {
     "chave": "chainguard",
     "board": "chainguard",
     "organizacao": "Chainguard",
-    "publicada": false
+    "publicada": true
   },
   {
     "chave": "mongodb",
     "board": "mongodb",
     "organizacao": "MongoDB",
-    "publicada": false
+    "publicada": true
   },
   {
     "chave": "elastic",
     "board": "elastic",
     "organizacao": "Elastic",
-    "publicada": false
+    "publicada": true
   },
   {
     "chave": "stripe",
     "board": "stripe",
     "organizacao": "Stripe",
-    "publicada": false
+    "publicada": true
   },
   {
     "chave": "coinbase",
     "board": "coinbase",
     "organizacao": "Coinbase",
-    "publicada": false
+    "publicada": true
   },
   {
     "chave": "arcoeducacao",
     "board": "arcoeducacao",
     "organizacao": "Arco Educação",
-    "publicada": false
+    "publicada": true
   },
   {
     "chave": "incognia",
     "board": "incognia",
     "organizacao": "Incognia",
-    "publicada": false
+    "publicada": true
   },
   {
     "chave": "twilio",
     "board": "twilio",
     "organizacao": "Twilio",
-    "publicada": false
+    "publicada": true
   },
   {
     "chave": "ciandt",
     "board": "ciandt",
     "organizacao": "CI&T",
     "adaptador": "lever",
-    "publicada": false
+    "publicada": true
   },
   {
     "chave": "handoff",
     "board": "handoff",
     "organizacao": "Handoff",
     "adaptador": "lever",
-    "publicada": false
+    "publicada": true
   },
   {
     "chave": "swile",
     "board": "swile",
     "organizacao": "Swile",
     "adaptador": "lever",
-    "publicada": false
+    "publicada": true
   },
   {
     "chave": "flash",
     "board": "flashapp",
     "organizacao": "Flash",
     "adaptador": "lever",
-    "publicada": false
+    "publicada": true
   },
   {
     "chave": "neon",
     "board": "neon",
     "organizacao": "Neon",
     "adaptador": "lever",
-    "publicada": false
+    "publicada": true
   },
   {
     "chave": "fanatee",
     "board": "fanatee",
     "organizacao": "Fanatee",
     "adaptador": "lever",
-    "publicada": false
+    "publicada": true
   },
   {
     "chave": "backend-br",
@@ -252,7 +252,7 @@
     "adaptador": "github_issues",
     "teto": 100,
     "expiracao_dias": 30,
-    "publicada": false
+    "publicada": true
   },
   {
     "chave": "frontend-br",
@@ -261,7 +261,7 @@
     "adaptador": "github_issues",
     "teto": 100,
     "expiracao_dias": 30,
-    "publicada": false
+    "publicada": true
   },
   {
     "chave": "datascience-br",
@@ -270,6 +270,6 @@
     "adaptador": "github_issues",
     "teto": 100,
     "expiracao_dias": 30,
-    "publicada": false
+    "publicada": true
   }
 ]
