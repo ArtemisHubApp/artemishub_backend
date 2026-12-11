@@ -18,9 +18,7 @@ FONTES = TypeAdapter(list[FonteGreenhouse])
 CURADORIA = TypeAdapter(list[Item])
 
 
-async def executar(
-    snapshot: str, config: Path, fixtures: Path | None
-) -> int:
+async def executar(snapshot: str, config: Path, fixtures: Path | None) -> int:
     fontes = FONTES.validate_json(config.read_bytes())
     chaves = {fonte.chave for fonte in fontes}
     if len(chaves) != len(fontes) or any(chave.startswith("academia-") for chave in chaves):
