@@ -218,7 +218,7 @@ async def test_importador_academia_rejeita_vaga(app, tmp_path, monkeypatch, caps
     config.write_text("[]", encoding="utf-8")
     academia = tmp_path / "academia.json"
     academia.write_text(f"[{oportunidade('vaga').model_dump_json()}]", encoding="utf-8")
-    assert await executar("teste", config, None, academia) == 1
+    assert await executar("teste", config, tmp_path) == 1
     relatorio = json.loads(capsys.readouterr().out.split("RELATORIO_OPORTUNIDADES ", 1)[1])
     assert relatorio["academia-curada"] == {"estado": "falha", "erro": "ValueError"}
 
