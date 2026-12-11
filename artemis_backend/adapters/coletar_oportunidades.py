@@ -8,7 +8,7 @@ from pathlib import Path
 import httpx
 from pydantic import TypeAdapter
 
-from artemis_backend.adapters import github_vagas, lever
+from artemis_backend.adapters import academia, github_vagas, lever
 from artemis_backend.adapters.banco import criar_fabrica_de_sessoes, criar_motor
 from artemis_backend.adapters.greenhouse import FonteGreenhouse, interpretar
 from artemis_backend.adapters.oportunidades_sql import CatalogoSql
@@ -19,11 +19,11 @@ CURADORIA = TypeAdapter(list[Item])
 
 
 async def executar(
-    snapshot: str, config: Path, fixtures: Path | None, academia: Path | None = None
+    snapshot: str, config: Path, fixtures: Path | None
 ) -> int:
     fontes = FONTES.validate_json(config.read_bytes())
     chaves = {fonte.chave for fonte in fontes}
-    if len(chaves) != len(fontes) or "academia-curada" in chaves:
+    if len(chaves) != len(fontes) or any(chave.startswith("academia-") for chave in chaves):
         raise ValueError("Chaves de fontes duplicadas ou reservadas")
     observada_em = datetime.now(UTC)
     motor = criar_motor(os.environ["DATABASE_URL"])
@@ -103,8 +103,31 @@ async def executar(
                     relatorio[fonte.chave] = await importar(fonte, cliente)
                 except Exception as erro:
                     relatorio[fonte.chave] = {"estado": "falha", "erro": type(erro).__name__}
-        arquivo = fixtures / "academia.json" if fixtures else academia
-        if arquivo is not None and (academia is not None or arquivo.exists()):
+            if fixtures is None:
+                for chave, organizacao, descobrir in academia.FONTES:
+                    try:
+                        itens = await descobrir(cliente)
+                        if not itens:
+                            raise ValueError("Catálogo da Academia sem cursos elegíveis")
+                        relatorio[chave] = {
+                            "estado": "ok",
+                            "lidas": len(itens),
+                            "completa": False,
+                            **await catalogo.publicar(
+                                chave,
+                                organizacao,
+                                observada_em,
+                                snapshot,
+                                itens,
+                                set(),
+                                completa=False,
+                                lidas=len(itens),
+                            ),
+                        }
+                    except Exception as erro:
+                        relatorio[chave] = {"estado": "falha", "erro": type(erro).__name__}
+        arquivo = fixtures / "academia.json" if fixtures else None
+        if arquivo is not None and arquivo.exists():
             try:
                 itens = CURADORIA.validate_json(arquivo.read_bytes())
                 if any(item.tipo == "vaga" for item in itens):
@@ -134,9 +157,8 @@ def main() -> int:
     parser.add_argument("--snapshot", required=True)
     parser.add_argument("--config", type=Path, required=True)
     parser.add_argument("--fixtures", type=Path)
-    parser.add_argument("--academia", type=Path)
     args = parser.parse_args()
-    return asyncio.run(executar(args.snapshot, args.config, args.fixtures, args.academia))
+    return asyncio.run(executar(args.snapshot, args.config, args.fixtures))
 
 
 if __name__ == "__main__":

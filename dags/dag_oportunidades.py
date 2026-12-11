@@ -26,8 +26,6 @@ def oportunidades():
         ]
         if fixtures := os.environ.get("ARTEMIS_FIXTURES"):
             comando.extend(["--fixtures", fixtures])
-        elif academia := os.environ.get("ARTEMIS_ACADEMIA"):
-            comando.extend(["--academia", academia])
         subprocess.run(comando, check=True)
 
     coletar()
