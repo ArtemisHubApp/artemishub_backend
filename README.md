@@ -298,4 +298,8 @@ e `formato`. A coleta arquiva pela segunda ausência em snapshots completos,
 por expiração temporal configurada em feeds limitados (`expiracao_dias`)
 ou pelo encerramento informado, mantendo os vínculos de salvas.
 
+O job de publicação define `ARTEMIS_ACADEMIA` com o caminho de
+`config/academia.json` dentro da imagem Airflow. O importador carrega os
+itens como a fonte `academia-curada`.
+
 O [registro de fontes e métricas](docs/fontes-oportunidades.md) descreve Greenhouse, Lever, comunidades GitHub, a investigação e pendências de Gupy, Adzuna e Jooble e a medição de vagas únicas. As migrações 0012 e 0013 agrupam identidades verificáveis (URL canônica e ID no quadro ATS), preferem o link oficial na API e preservam observações e salvas. Enquanto a publicação estiver desabilitada, o agendamento diário valida as fixtures.

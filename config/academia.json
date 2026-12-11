@@ -313,5 +313,68 @@
     "url": "https://www.netacad.com/courses/linux-unhatched",
     "formato": "online",
     "gratuito": true
+  },
+  {
+    "id_externo": "microsoft-learn-get-started-c-sharp-part-2",
+    "tipo": "curso",
+    "titulo": "Criar e executar aplicativos de console C# simples",
+    "organizacao": "Microsoft Learn",
+    "url": "https://learn.microsoft.com/pt-br/training/paths/get-started-c-sharp-part-2/",
+    "formato": "online",
+    "gratuito": true
+  },
+  {
+    "id_externo": "microsoft-learn-get-started-c-sharp-part-3",
+    "tipo": "curso",
+    "titulo": "Adicionar lógica a aplicativos de console C#",
+    "organizacao": "Microsoft Learn",
+    "url": "https://learn.microsoft.com/pt-br/training/paths/get-started-c-sharp-part-3/",
+    "formato": "online",
+    "gratuito": true
+  },
+  {
+    "id_externo": "harvard-r",
+    "tipo": "curso",
+    "titulo": "CS50’s Introduction to Programming with R",
+    "organizacao": "Harvard University",
+    "url": "https://cs50.harvard.edu/r/",
+    "formato": "online",
+    "gratuito": true
+  },
+  {
+    "id_externo": "cursoemvideo-wordpress-modulo-1",
+    "tipo": "curso",
+    "titulo": "WordPress Módulo 1 – Criando um site do zero",
+    "organizacao": "Curso em Vídeo",
+    "url": "https://www.cursoemvideo.com/curso/wordpress-2019-profissional-com-gutenberg/",
+    "formato": "online",
+    "gratuito": true
+  },
+  {
+    "id_externo": "mit-ocw-6-0001",
+    "tipo": "curso",
+    "titulo": "Introduction to Computer Science and Programming in Python",
+    "organizacao": "MIT OpenCourseWare",
+    "url": "https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016/",
+    "formato": "online",
+    "gratuito": true
+  },
+  {
+    "id_externo": "mit-ocw-6-006",
+    "tipo": "curso",
+    "titulo": "Introduction to Algorithms",
+    "organizacao": "MIT OpenCourseWare",
+    "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/",
+    "formato": "online",
+    "gratuito": true
+  },
+  {
+    "id_externo": "mit-ocw-18-06",
+    "tipo": "curso",
+    "titulo": "Linear Algebra",
+    "organizacao": "MIT OpenCourseWare",
+    "url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/",
+    "formato": "online",
+    "gratuito": true
   }
 ]
