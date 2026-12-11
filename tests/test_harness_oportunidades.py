@@ -20,6 +20,7 @@ pytestmark = pytest.mark.skipif(
 
 LISTA = "/v1/oportunidades"
 MARCADOR = "RELATORIO_OPORTUNIDADES "
+CATALOGO_ACADEMIA = Path(__file__).resolve().parents[1] / "config" / "academia.json"
 
 
 def vaga(id_, titulo, *, local="São Paulo, Brasil (Remote)", descricao=""):
@@ -69,6 +70,8 @@ async def test_dag_oportunidades(app, cliente, ana, entrar_como, sessao, rede, t
         caminho.write_text(json.dumps(dados), encoding="utf-8")
         caminho.chmod(0o644)
 
+    academia_real = json.loads(CATALOGO_ACADEMIA.read_text(encoding="utf-8"))
+
     async def executar(
         etapa,
         snapshot,
@@ -114,6 +117,7 @@ async def test_dag_oportunidades(app, cliente, ana, entrar_como, sessao, rede, t
                     "gratuito": False,
                     "url": "https://example.com/evento",
                 },
+                *academia_real,
             ],
         )
         ambiente = {
@@ -236,8 +240,11 @@ async def test_dag_oportunidades(app, cliente, ana, entrar_como, sessao, rede, t
     )
     assert all(vaga_publicada[c] is None for c in ("cbo", "inscricoes_ate", "publicada_em"))
     assert len(await listar(tipo="vaga", afirmativa="false")) == 3
+    assert publicacao["academia-curada"]["novas"] == len(academia_real) + 2
+    (curso_real,) = await listar(tipo="curso", busca="CS50x", gratuito="true", formato="online")
+    assert curso_real["url"] == "https://cs50.harvard.edu/x/"
     (curso,) = await listar(
-        tipo=["curso", "evento"], gratuito="true", formato=["online", "hibrido"]
+        tipo=["curso", "evento"], busca="Curso fictício", gratuito="true", formato=["online", "hibrido"]
     )
     assert curso["tipo"] == "curso"
     (evento,) = await listar(tipo=["curso", "evento"], gratuito="false", formato="hibrido")
@@ -249,7 +256,7 @@ async def test_dag_oportunidades(app, cliente, ana, entrar_como, sessao, rede, t
         "reexecução", "um", primeira, quadro(w), lever=lever, backend_br=comunidade
     )
     assert repetida["quintoandar"]["repetida"] == 1
-    assert await sessao.scalar(sa.select(sa.func.count()).select_from(oportunidades)) == 7
+    assert await sessao.scalar(sa.select(sa.func.count()).select_from(oportunidades)) == 7 + len(academia_real)
     q["title"] += " II"
     q["absolute_url"] = "https://job-boards.greenhouse.io/quintoandar/jobs/1-atualizada"
     atualizacao = await executar(
