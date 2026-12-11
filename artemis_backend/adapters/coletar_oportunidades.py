@@ -18,7 +18,9 @@ FONTES = TypeAdapter(list[FonteGreenhouse])
 CURADORIA = TypeAdapter(list[Item])
 
 
-async def executar(snapshot: str, config: Path, fixtures: Path | None) -> int:
+async def executar(
+    snapshot: str, config: Path, fixtures: Path | None, catalogo_academia: Path | None = None
+) -> int:
     fontes = FONTES.validate_json(config.read_bytes())
     chaves = {fonte.chave for fonte in fontes}
     if len(chaves) != len(fontes) or any(chave.startswith("academia-") for chave in chaves):
@@ -124,8 +126,8 @@ async def executar(snapshot: str, config: Path, fixtures: Path | None) -> int:
                         }
                     except Exception as erro:
                         relatorio[chave] = {"estado": "falha", "erro": type(erro).__name__}
-        arquivo = fixtures / "academia.json" if fixtures else None
-        if arquivo is not None and arquivo.exists():
+        arquivo = fixtures / "academia.json" if fixtures else catalogo_academia
+        if arquivo is not None and (fixtures is None or arquivo.exists()):
             try:
                 itens = CURADORIA.validate_json(arquivo.read_bytes())
                 if any(item.tipo == "vaga" for item in itens):
@@ -155,8 +157,9 @@ def main() -> int:
     parser.add_argument("--snapshot", required=True)
     parser.add_argument("--config", type=Path, required=True)
     parser.add_argument("--fixtures", type=Path)
+    parser.add_argument("--academia", type=Path)
     args = parser.parse_args()
-    return asyncio.run(executar(args.snapshot, args.config, args.fixtures))
+    return asyncio.run(executar(args.snapshot, args.config, args.fixtures, args.academia))
 
 
 if __name__ == "__main__":

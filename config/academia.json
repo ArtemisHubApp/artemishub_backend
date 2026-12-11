@@ -1,0 +1,380 @@
+[
+  {
+    "id_externo": "ev-python-basico",
+    "tipo": "curso",
+    "titulo": "Linguagem de Programação Python – Básico",
+    "organizacao": "Fundação Bradesco — Escola Virtual",
+    "url": "https://www.ev.org.br/cursos/linguagem-de-programacao-python-basico",
+    "formato": "online",
+    "gratuito": true
+  },
+  {
+    "id_externo": "ev-introducao-poo",
+    "tipo": "curso",
+    "titulo": "Introdução à Programação Orientada a Objetos (POO)",
+    "organizacao": "Fundação Bradesco — Escola Virtual",
+    "url": "https://www.ev.org.br/cursos/introducao-a-programacao-orientada-a-objetos-poo",
+    "formato": "online",
+    "gratuito": true
+  },
+  {
+    "id_externo": "cursoemvideo-python-mundo-1",
+    "tipo": "curso",
+    "titulo": "Python 3 – Mundo 1",
+    "organizacao": "Curso em Vídeo",
+    "url": "https://www.cursoemvideo.com/curso/python-3-mundo-1/",
+    "formato": "online",
+    "gratuito": true
+  },
+  {
+    "id_externo": "cursoemvideo-algoritmo",
+    "tipo": "curso",
+    "titulo": "Algoritmo",
+    "organizacao": "Curso em Vídeo",
+    "url": "https://www.cursoemvideo.com/curso/algoritmo/",
+    "formato": "online",
+    "gratuito": true
+  },
+  {
+    "id_externo": "cursoemvideo-git-e-github",
+    "tipo": "curso",
+    "titulo": "Git e GitHub",
+    "organizacao": "Curso em Vídeo",
+    "url": "https://www.cursoemvideo.com/curso/git-e-github/",
+    "formato": "online",
+    "gratuito": true
+  },
+  {
+    "id_externo": "cursoemvideo-mysql",
+    "tipo": "curso",
+    "titulo": "MySQL",
+    "organizacao": "Curso em Vídeo",
+    "url": "https://www.cursoemvideo.com/curso/mysql/",
+    "formato": "online",
+    "gratuito": true
+  },
+  {
+    "id_externo": "cursoemvideo-html5-css3-modulo1",
+    "tipo": "curso",
+    "titulo": "HTML5 e CSS3 – Módulo 1",
+    "organizacao": "Curso em Vídeo",
+    "url": "https://www.cursoemvideo.com/curso/html5-css3-modulo1/",
+    "formato": "online",
+    "gratuito": true
+  },
+  {
+    "id_externo": "cursoemvideo-javascript",
+    "tipo": "curso",
+    "titulo": "JavaScript",
+    "organizacao": "Curso em Vídeo",
+    "url": "https://www.cursoemvideo.com/curso/javascript/",
+    "formato": "online",
+    "gratuito": true
+  },
+  {
+    "id_externo": "cursoemvideo-linux",
+    "tipo": "curso",
+    "titulo": "Linux",
+    "organizacao": "Curso em Vídeo",
+    "url": "https://www.cursoemvideo.com/curso/linux/",
+    "formato": "online",
+    "gratuito": true
+  },
+  {
+    "id_externo": "cursoemvideo-redes-de-computadores",
+    "tipo": "curso",
+    "titulo": "Redes de Computadores",
+    "organizacao": "Curso em Vídeo",
+    "url": "https://www.cursoemvideo.com/curso/redes-de-computadores/",
+    "formato": "online",
+    "gratuito": true
+  },
+  {
+    "id_externo": "cisco-introduction-to-cybersecurity",
+    "tipo": "curso",
+    "titulo": "Introduction to Cybersecurity",
+    "organizacao": "Cisco Networking Academy",
+    "url": "https://www.netacad.com/courses/introduction-to-cybersecurity",
+    "formato": "online",
+    "gratuito": true
+  },
+  {
+    "id_externo": "cisco-networking-basics",
+    "tipo": "curso",
+    "titulo": "Networking Basics",
+    "organizacao": "Cisco Networking Academy",
+    "url": "https://www.netacad.com/courses/networking-basics",
+    "formato": "online",
+    "gratuito": true
+  },
+  {
+    "id_externo": "cisco-python-essentials-1",
+    "tipo": "curso",
+    "titulo": "Python Essentials 1",
+    "organizacao": "Cisco Networking Academy",
+    "url": "https://www.netacad.com/courses/python-essentials-1",
+    "formato": "online",
+    "gratuito": true
+  },
+  {
+    "id_externo": "freecodecamp-responsive-web-design",
+    "tipo": "curso",
+    "titulo": "Design Responsivo para a Web",
+    "organizacao": "freeCodeCamp",
+    "url": "https://www.freecodecamp.org/portuguese/learn/responsive-web-design/",
+    "formato": "online",
+    "gratuito": true
+  },
+  {
+    "id_externo": "freecodecamp-javascript-algorithms-and-data-structures-v8",
+    "tipo": "curso",
+    "titulo": "Algoritmos e Estruturas de Dados em JavaScript",
+    "organizacao": "freeCodeCamp",
+    "url": "https://www.freecodecamp.org/portuguese/learn/javascript-algorithms-and-data-structures-v8/",
+    "formato": "online",
+    "gratuito": true
+  },
+  {
+    "id_externo": "cursoemvideo-python-mundo-2",
+    "tipo": "curso",
+    "titulo": "Python 3 – Mundo 2",
+    "organizacao": "Curso em Vídeo",
+    "url": "https://www.cursoemvideo.com/curso/python-3-mundo-2/",
+    "formato": "online",
+    "gratuito": true
+  },
+  {
+    "id_externo": "cursoemvideo-python-mundo-3",
+    "tipo": "curso",
+    "titulo": "Python 3 – Mundo 3",
+    "organizacao": "Curso em Vídeo",
+    "url": "https://www.cursoemvideo.com/curso/python-3-mundo-3/",
+    "formato": "online",
+    "gratuito": true
+  },
+  {
+    "id_externo": "cursoemvideo-java-basico",
+    "tipo": "curso",
+    "titulo": "Java Básico",
+    "organizacao": "Curso em Vídeo",
+    "url": "https://www.cursoemvideo.com/curso/java-basico/",
+    "formato": "online",
+    "gratuito": true
+  },
+  {
+    "id_externo": "cursoemvideo-php-basico",
+    "tipo": "curso",
+    "titulo": "PHP Básico",
+    "organizacao": "Curso em Vídeo",
+    "url": "https://www.cursoemvideo.com/curso/php-basico/",
+    "formato": "online",
+    "gratuito": true
+  },
+  {
+    "id_externo": "cisco-data-analytics-essentials",
+    "tipo": "curso",
+    "titulo": "Data Analytics Essentials",
+    "organizacao": "Cisco Networking Academy",
+    "url": "https://www.netacad.com/courses/data-analytics-essentials",
+    "formato": "online",
+    "gratuito": true
+  },
+  {
+    "id_externo": "cisco-javascript-essentials-1",
+    "tipo": "curso",
+    "titulo": "JavaScript Essentials 1",
+    "organizacao": "Cisco Networking Academy",
+    "url": "https://www.netacad.com/courses/javascript-essentials-1",
+    "formato": "online",
+    "gratuito": true
+  },
+  {
+    "id_externo": "cisco-python-essentials-2",
+    "tipo": "curso",
+    "titulo": "Python Essentials 2",
+    "organizacao": "Cisco Networking Academy",
+    "url": "https://www.netacad.com/courses/python-essentials-2",
+    "formato": "online",
+    "gratuito": true
+  },
+  {
+    "id_externo": "cisco-operating-systems-basics",
+    "tipo": "curso",
+    "titulo": "Operating Systems Basics",
+    "organizacao": "Cisco Networking Academy",
+    "url": "https://www.netacad.com/courses/operating-systems-basics",
+    "formato": "online",
+    "gratuito": true
+  },
+  {
+    "id_externo": "harvard-cs50x",
+    "tipo": "curso",
+    "titulo": "CS50x: Introduction to Computer Science",
+    "organizacao": "Harvard University",
+    "url": "https://cs50.harvard.edu/x/",
+    "formato": "online",
+    "gratuito": true
+  },
+  {
+    "id_externo": "harvard-cs50-python",
+    "tipo": "curso",
+    "titulo": "CS50’s Introduction to Programming with Python",
+    "organizacao": "Harvard University",
+    "url": "https://cs50.harvard.edu/python/",
+    "formato": "online",
+    "gratuito": true
+  },
+  {
+    "id_externo": "harvard-cs50-sql",
+    "tipo": "curso",
+    "titulo": "CS50’s Introduction to Databases with SQL",
+    "organizacao": "Harvard University",
+    "url": "https://cs50.harvard.edu/sql/",
+    "formato": "online",
+    "gratuito": true
+  },
+  {
+    "id_externo": "harvard-web",
+    "tipo": "curso",
+    "titulo": "CS50’s Web Programming with Python and JavaScript",
+    "organizacao": "Harvard University",
+    "url": "https://cs50.harvard.edu/web/",
+    "formato": "online",
+    "gratuito": true
+  },
+  {
+    "id_externo": "harvard-ai",
+    "tipo": "curso",
+    "titulo": "CS50’s Introduction to Artificial Intelligence with Python",
+    "organizacao": "Harvard University",
+    "url": "https://cs50.harvard.edu/ai/",
+    "formato": "online",
+    "gratuito": true
+  },
+  {
+    "id_externo": "harvard-cybersecurity",
+    "tipo": "curso",
+    "titulo": "CS50’s Introduction to Cybersecurity",
+    "organizacao": "Harvard University",
+    "url": "https://cs50.harvard.edu/cybersecurity/",
+    "formato": "online",
+    "gratuito": true
+  },
+  {
+    "id_externo": "harvard-scratch",
+    "tipo": "curso",
+    "titulo": "CS50’s Introduction to Programming with Scratch",
+    "organizacao": "Harvard University",
+    "url": "https://cs50.harvard.edu/scratch/",
+    "formato": "online",
+    "gratuito": true
+  },
+  {
+    "id_externo": "microsoft-learn-get-started-c-sharp-part-1",
+    "tipo": "curso",
+    "titulo": "Escreva seu primeiro código usando C#",
+    "organizacao": "Microsoft Learn",
+    "url": "https://learn.microsoft.com/pt-br/training/paths/get-started-c-sharp-part-1/",
+    "formato": "online",
+    "gratuito": true
+  },
+  {
+    "id_externo": "microsoft-learn-github-foundations",
+    "tipo": "curso",
+    "titulo": "GitHub Foundations – Parte 1 de 2",
+    "organizacao": "Microsoft Learn",
+    "url": "https://learn.microsoft.com/pt-br/training/paths/github-foundations/",
+    "formato": "online",
+    "gratuito": true
+  },
+  {
+    "id_externo": "microsoft-learn-az-900-describe-cloud-concepts",
+    "tipo": "curso",
+    "titulo": "Introdução à infraestrutura de nuvem: descrever conceitos de nuvem",
+    "organizacao": "Microsoft Learn",
+    "url": "https://learn.microsoft.com/pt-br/training/paths/az-900-describe-cloud-concepts/",
+    "formato": "online",
+    "gratuito": true
+  },
+  {
+    "id_externo": "microsoft-learn-get-started-power-bi",
+    "tipo": "curso",
+    "titulo": "Introdução à análise de dados da Microsoft",
+    "organizacao": "Microsoft Learn",
+    "url": "https://learn.microsoft.com/pt-br/training/paths/get-started-power-bi/",
+    "formato": "online",
+    "gratuito": true
+  },
+  {
+    "id_externo": "cisco-linux-unhatched",
+    "tipo": "curso",
+    "titulo": "Linux Unhatched",
+    "organizacao": "Cisco Networking Academy",
+    "url": "https://www.netacad.com/courses/linux-unhatched",
+    "formato": "online",
+    "gratuito": true
+  },
+  {
+    "id_externo": "microsoft-learn-get-started-c-sharp-part-2",
+    "tipo": "curso",
+    "titulo": "Criar e executar aplicativos de console C# simples",
+    "organizacao": "Microsoft Learn",
+    "url": "https://learn.microsoft.com/pt-br/training/paths/get-started-c-sharp-part-2/",
+    "formato": "online",
+    "gratuito": true
+  },
+  {
+    "id_externo": "microsoft-learn-get-started-c-sharp-part-3",
+    "tipo": "curso",
+    "titulo": "Adicionar lógica a aplicativos de console C#",
+    "organizacao": "Microsoft Learn",
+    "url": "https://learn.microsoft.com/pt-br/training/paths/get-started-c-sharp-part-3/",
+    "formato": "online",
+    "gratuito": true
+  },
+  {
+    "id_externo": "harvard-r",
+    "tipo": "curso",
+    "titulo": "CS50’s Introduction to Programming with R",
+    "organizacao": "Harvard University",
+    "url": "https://cs50.harvard.edu/r/",
+    "formato": "online",
+    "gratuito": true
+  },
+  {
+    "id_externo": "cursoemvideo-wordpress-modulo-1",
+    "tipo": "curso",
+    "titulo": "WordPress Módulo 1 – Criando um site do zero",
+    "organizacao": "Curso em Vídeo",
+    "url": "https://www.cursoemvideo.com/curso/wordpress-2019-profissional-com-gutenberg/",
+    "formato": "online",
+    "gratuito": true
+  },
+  {
+    "id_externo": "mit-ocw-6-0001",
+    "tipo": "curso",
+    "titulo": "Introduction to Computer Science and Programming in Python",
+    "organizacao": "MIT OpenCourseWare",
+    "url": "https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016/",
+    "formato": "online",
+    "gratuito": true
+  },
+  {
+    "id_externo": "mit-ocw-6-006",
+    "tipo": "curso",
+    "titulo": "Introduction to Algorithms",
+    "organizacao": "MIT OpenCourseWare",
+    "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/",
+    "formato": "online",
+    "gratuito": true
+  },
+  {
+    "id_externo": "mit-ocw-18-06",
+    "tipo": "curso",
+    "titulo": "Linear Algebra",
+    "organizacao": "MIT OpenCourseWare",
+    "url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/",
+    "formato": "online",
+    "gratuito": true
+  }
+]

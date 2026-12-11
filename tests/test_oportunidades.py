@@ -223,6 +223,22 @@ async def test_importador_academia_rejeita_vaga(app, tmp_path, monkeypatch, caps
     assert relatorio["academia-curada"] == {"estado": "falha", "erro": "ValueError"}
 
 
+async def test_academia_agrupa_curso_curado_e_coletado(app, cliente, ana):
+    catalogo = CatalogoSql(criar_fabrica_de_sessoes(app.state.motor))
+    agora = datetime(2026, 12, 11, tzinfo=UTC)
+    url = "https://example.org/curso/"
+    curado = oportunidade("curado", tipo="curso", url=url)
+    coletado = oportunidade("coletado", tipo="curso", url=url + "?utm_source=lista")
+    await catalogo.publicar("academia-curada", "Curadoria", agora, "um", [curado], set())
+    resultado = await catalogo.publicar(
+        "academia-coleta", "Coleta", agora, "um", [coletado], set(), completa=False
+    )
+    assert resultado["duplicadas"] == 1
+    resposta = await cliente.get("/v1/oportunidades", params={"tipo": "curso"}, headers=ana)
+    assert resposta.status_code == 200
+    assert resposta.json()["total"] == 1
+
+
 async def test_chave_quadro_prefere_link_oficial_e_preserva_salvas(app, cliente, ana):
     catalogo = CatalogoSql(criar_fabrica_de_sessoes(app.state.motor))
     t1 = datetime(2026, 12, 1, tzinfo=UTC)

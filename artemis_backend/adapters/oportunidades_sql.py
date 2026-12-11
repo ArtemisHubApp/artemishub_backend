@@ -102,7 +102,7 @@ class CatalogoSql:
             )
             for item in itens:
                 dados = item.model_dump(mode="json", exclude={"id_externo"})
-                chave = identidade_url(item.url) if item.tipo == "vaga" else None
+                chave = identidade_url(item.url) if item.tipo in {"vaga", "curso"} else None
                 quadro_chave = (
                     identidade_quadro(
                         item.url,
@@ -123,7 +123,10 @@ class CatalogoSql:
                     if criterios:
                         canonica = await sessao.scalar(
                             sa.select(identidade(oportunidades))
-                            .where(sa.or_(*criterios))
+                            .where(
+                                sa.or_(*criterios),
+                                oportunidades.c.dados["tipo"].as_string() == item.tipo,
+                            )
                             .order_by(oportunidades.c.primeira, oportunidades.c.id)
                             .limit(1)
                         )
