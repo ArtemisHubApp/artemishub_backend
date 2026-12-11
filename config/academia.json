@@ -232,5 +232,86 @@
     "url": "https://cs50.harvard.edu/sql/",
     "formato": "online",
     "gratuito": true
+  },
+  {
+    "id_externo": "harvard-web",
+    "tipo": "curso",
+    "titulo": "CS50’s Web Programming with Python and JavaScript",
+    "organizacao": "Harvard University",
+    "url": "https://cs50.harvard.edu/web/",
+    "formato": "online",
+    "gratuito": true
+  },
+  {
+    "id_externo": "harvard-ai",
+    "tipo": "curso",
+    "titulo": "CS50’s Introduction to Artificial Intelligence with Python",
+    "organizacao": "Harvard University",
+    "url": "https://cs50.harvard.edu/ai/",
+    "formato": "online",
+    "gratuito": true
+  },
+  {
+    "id_externo": "harvard-cybersecurity",
+    "tipo": "curso",
+    "titulo": "CS50’s Introduction to Cybersecurity",
+    "organizacao": "Harvard University",
+    "url": "https://cs50.harvard.edu/cybersecurity/",
+    "formato": "online",
+    "gratuito": true
+  },
+  {
+    "id_externo": "harvard-scratch",
+    "tipo": "curso",
+    "titulo": "CS50’s Introduction to Programming with Scratch",
+    "organizacao": "Harvard University",
+    "url": "https://cs50.harvard.edu/scratch/",
+    "formato": "online",
+    "gratuito": true
+  },
+  {
+    "id_externo": "microsoft-learn-get-started-c-sharp-part-1",
+    "tipo": "curso",
+    "titulo": "Escreva seu primeiro código usando C#",
+    "organizacao": "Microsoft Learn",
+    "url": "https://learn.microsoft.com/pt-br/training/paths/get-started-c-sharp-part-1/",
+    "formato": "online",
+    "gratuito": true
+  },
+  {
+    "id_externo": "microsoft-learn-github-foundations",
+    "tipo": "curso",
+    "titulo": "GitHub Foundations – Parte 1 de 2",
+    "organizacao": "Microsoft Learn",
+    "url": "https://learn.microsoft.com/pt-br/training/paths/github-foundations/",
+    "formato": "online",
+    "gratuito": true
+  },
+  {
+    "id_externo": "microsoft-learn-az-900-describe-cloud-concepts",
+    "tipo": "curso",
+    "titulo": "Introdução à infraestrutura de nuvem: descrever conceitos de nuvem",
+    "organizacao": "Microsoft Learn",
+    "url": "https://learn.microsoft.com/pt-br/training/paths/az-900-describe-cloud-concepts/",
+    "formato": "online",
+    "gratuito": true
+  },
+  {
+    "id_externo": "microsoft-learn-get-started-power-bi",
+    "tipo": "curso",
+    "titulo": "Introdução à análise de dados da Microsoft",
+    "organizacao": "Microsoft Learn",
+    "url": "https://learn.microsoft.com/pt-br/training/paths/get-started-power-bi/",
+    "formato": "online",
+    "gratuito": true
+  },
+  {
+    "id_externo": "cisco-linux-unhatched",
+    "tipo": "curso",
+    "titulo": "Linux Unhatched",
+    "organizacao": "Cisco Networking Academy",
+    "url": "https://www.netacad.com/courses/linux-unhatched",
+    "formato": "online",
+    "gratuito": true
   }
 ]
