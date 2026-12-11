@@ -6,6 +6,10 @@ on:
       timezone: America/Sao_Paulo
   workflow_dispatch:
     inputs:
+      testar_banco:
+        description: Testar a conexão e o esquema do PostgreSQL em somente leitura
+        type: boolean
+        default: false
       publicar:
         description: Executar coleta com fontes autorizadas
         type: boolean
@@ -21,7 +25,7 @@ concurrency:
 jobs:
   validar:
     if: >
-      (github.event_name == 'workflow_dispatch' && !inputs.publicar) ||
+      (github.event_name == 'workflow_dispatch' && !inputs.publicar && !inputs.testar_banco) ||
       (github.event_name == 'schedule' && vars.ARTEMIS_PUBLICAR_OPORTUNIDADES != 'true')
     runs-on: ubuntu-latest
     steps:
@@ -36,8 +40,57 @@ jobs:
           name: relatorio-oportunidades
           path: relatorio-oportunidades.json
 
+  testar_banco:
+    if: github.event_name == 'workflow_dispatch' && inputs.testar_banco
+    runs-on: ubuntu-latest
+    environment: oportunidades
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.12'
+      - name: Conferir conexão e tabelas em somente leitura
+        env:
+          DATABASE_URL: ${{ secrets.OPORTUNIDADES_DATABASE_URL }}
+        run: |
+          uv run --locked python - <<'PYTHON'
+          import asyncio
+          import os
+
+          from sqlalchemy import text
+          from sqlalchemy.ext.asyncio import create_async_engine
+
+          async def verificar():
+              url = os.environ.get("DATABASE_URL")
+              if not url:
+                  raise SystemExit("Secret OPORTUNIDADES_DATABASE_URL ausente.")
+              if url.startswith("postgresql://"):
+                  url = url.replace("postgresql://", "postgresql+asyncpg://", 1)
+              engine = create_async_engine(url, connect_args={"timeout": 15})
+              try:
+                  async with engine.begin() as conexao:
+                      await conexao.execute(text("SET TRANSACTION READ ONLY"))
+                      await conexao.execute(text("SELECT 1"))
+                      await conexao.execute(text(
+                          "SELECT chave_url, canonica_id, chave_quadro, oficial "
+                          "FROM oportunidades LIMIT 0"
+                      ))
+                      await conexao.execute(text("SELECT 1 FROM oportunidades_salvas LIMIT 0"))
+                      await conexao.execute(text("SELECT 1 FROM coletas_de_oportunidades LIMIT 0"))
+              finally:
+                  await engine.dispose()
+
+          try:
+              asyncio.run(verificar())
+          except Exception as erro:
+              categoria = type(getattr(erro, "orig", erro)).__name__
+              raise SystemExit(f"Falha na verificação do banco ({categoria}).") from None
+          print("Conexão PostgreSQL e esquema de Oportunidades verificados em somente leitura.")
+          PYTHON
+
   publicar:
-    if: vars.ARTEMIS_PUBLICAR_OPORTUNIDADES == 'true' && (github.event_name == 'schedule' || inputs.publicar)
+    if: vars.ARTEMIS_PUBLICAR_OPORTUNIDADES == 'true' && (github.event_name == 'schedule' || (inputs.publicar && !inputs.testar_banco))
     runs-on: ubuntu-latest
     environment: oportunidades
     steps:
