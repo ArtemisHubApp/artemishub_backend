@@ -244,7 +244,10 @@ async def test_dag_oportunidades(app, cliente, ana, entrar_como, sessao, rede, t
     (curso_real,) = await listar(tipo="curso", busca="CS50x", gratuito="true", formato="online")
     assert curso_real["url"] == "https://cs50.harvard.edu/x/"
     (curso,) = await listar(
-        tipo=["curso", "evento"], busca="Curso fictício", gratuito="true", formato=["online", "hibrido"]
+        tipo=["curso", "evento"],
+        busca="Curso fictício",
+        gratuito="true",
+        formato=["online", "hibrido"],
     )
     assert curso["tipo"] == "curso"
     (evento,) = await listar(tipo=["curso", "evento"], gratuito="false", formato="hibrido")
@@ -256,7 +259,8 @@ async def test_dag_oportunidades(app, cliente, ana, entrar_como, sessao, rede, t
         "reexecução", "um", primeira, quadro(w), lever=lever, backend_br=comunidade
     )
     assert repetida["quintoandar"]["repetida"] == 1
-    assert await sessao.scalar(sa.select(sa.func.count()).select_from(oportunidades)) == 7 + len(academia_real)
+    total = await sessao.scalar(sa.select(sa.func.count()).select_from(oportunidades))
+    assert total == 7 + len(academia_real)
     q["title"] += " II"
     q["absolute_url"] = "https://job-boards.greenhouse.io/quintoandar/jobs/1-atualizada"
     atualizacao = await executar(
