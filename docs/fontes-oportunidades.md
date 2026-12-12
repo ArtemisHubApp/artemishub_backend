@@ -64,7 +64,7 @@ Legenda de contratos e limites:
 | **Adzuna** | [Search API](https://developer.adzuna.com/docs/search) (`GET /v1/api/jobs/br/search/{page}` com `app_id` e `app_key`) retorna `id`, `title`, `description`, `redirect_url`, `created`, `company.display_name`, `location.area` e `category`. [Termos](https://developer.adzuna.com/docs/terms_of_service) restringem uso comercial/institucional contínuo a avaliação de 14 dias sem licença paga. | **Dado indisponível** neste ambiente (sem `app_id`/`app_key`). | Credenciais (`app_id`/`app_key`), validação da licença para uso contínuo após 14 dias, obrigações de atribuição e verificação se `redirect_url` pode ser exibido no lugar de link direto do empregador. | Sem adaptador ativado até obtenção de credenciais e aprovação jurídica/licença. |
 | **Jooble** | [REST API](https://help.jooble.org/en/support/solutions/articles/60001448238) (`POST https://br.jooble.org/api/{key}`) retorna `totalCount` e `jobs[]` (`id`, `title`, `location`, `snippet`, `salary`, `source`, `type`, `link`, `company`, `updated`). Cota gratuita documentada de 100 requisições/dia por chave regional. | **Dado indisponível** neste ambiente (sem chave regional BR). | Chave regional específica para o Brasil, revisão de termos de republicação, verificação se `link` aponta para o anúncio original ou intermediário e impacto da cota de 100 req/dia na paginação. | Sem adaptador ativado até emissão de chave regional e validação dos termos. |
 | **Comunidades GitHub** | `backend-br/vagas`, `frontendbr/vagas` e `datascience-br/vagas` têm issues ativas em dez/2026. Outras comunidades (`qa-brasil/vagas` com 2 issues, `react-brasil/vagas` sem licença declarada, `phpdevbr/vagas` e `CocoaHeadsBrasil/vagas` com maioria antiga/stale; `pythonbrasil/vagas`, `devops-br/vagas` e `golang-br/vagas` retornaram HTTP 404). | **Observado:** +9 vagas únicas (11 elegíveis, 2 duplicadas entre `backend-br` e `datascience-br`), acrescentando júnior (+2), estágio (+1) e Pernambuco (+1). | Licença MIT no repositório; monitoramento de cota REST com `GITHUB_TOKEN` repassado pelo workflow. | Adaptador `github_issues` implementado e testado por contrato/fixture, com as 3 comunidades ativas configuradas com `publicada=true`. |
-| **Academia Artemis** | Microsoft Learn (API JSON, trilhas pt-br) e Curso em Vídeo (catálogo público), além de `config/academia.json` com 42 cursos de sete fontes. | Contagens separadas por fonte. | A coleta externa incompleta não arquiva cursos. A API agrupa cursos pela URL oficial. | Santander e SENAI seguem candidatos até verificar ofertas individuais. |
+| **Academia Artemis** | Microsoft Learn (API JSON, trilhas pt-br) e Curso em Vídeo (catálogo público), além de `config/academia.json` com 42 cursos, 5 programas, 5 projetos e 4 eventos. | Contagens separadas por fonte. | A coleta externa incompleta não arquiva cursos. A API agrupa cursos pela URL oficial. | Santander e SENAI seguem candidatos até verificar ofertas individuais. |
 
 ## Comparativo Antes vs. Depois (medição ao vivo em 10/12/2026)
 
@@ -120,3 +120,30 @@ WHERE NOT a.arquivada AND NOT b.arquivada
   AND lower(unaccent(a.dados->>'titulo')) = lower(unaccent(b.dados->>'titulo'))
   AND lower(unaccent(a.dados->>'cidade')) = lower(unaccent(b.dados->>'cidade'));
 ```
+
+
+## Curadoria de programas, projetos e eventos
+
+Conferência em 12/12/2026. As ofertas abaixo entram no catálogo versionado da Academia.
+
+| Tipo | Fonte | Participação |
+| --- | --- | --- |
+| Programa | [IBM SkillsBuild](https://skillsbuild.org/pt-br/adult-learners) | Cadastro para formação gratuita de pessoas adultas. |
+| Programa | [GitHub Education](https://education.github.com/pack/) | Benefícios para estudantes que comprovem elegibilidade. |
+| Programa | [Google Summer of Code](https://developers.google.com/open-source/gsoc/timeline#2027_timeline) | Candidaturas de participantes previstas para 15 a 30 de março de 2027. |
+| Projeto | [OpenStreetMap](https://www.openstreetmap.org/fixthemap) | Edição voluntária de dados do mapa. |
+| Projeto | [Wikidata](https://www.wikidata.org/wiki/Wikidata:Contribute) | Contribuição voluntária à base de dados aberta. |
+| Projeto | [Galaxy Zoo](https://www.zooniverse.org/projects/zooniverse/galaxy-zoo) | Classificação de imagens astronômicas no Zooniverse. |
+| Evento | [Brazilian ICPC Summer School](https://maratona.ic.unicamp.br/MaratonaVerao2027/registration.html) | 18 a 30 de janeiro em Campinas. Pré-inscrição e seleção exigidas. Há cobrança geral e isenção para mulheres. |
+| Evento | [FOSDEM](https://fosdem.org/2027/) | 30 e 31 de janeiro em Bruxelas. Entrada gratuita, sem inscrição. |
+| Programa | [IBM SkillsBuild para universitários](https://skillsbuild.org/pt-br/university/students) | Formação online gratuita para estudantes universitários. |
+| Programa | [GitHub Education para docentes](https://github.com/education/teachers) | Ferramentas de ensino gratuitas para docentes elegíveis. |
+| Projeto | [Planet Hunters TESS](https://www.zooniverse.org/projects/nora-dot-eisner/planet-hunters-tess) | Classificação de curvas de luz para procurar exoplanetas no Zooniverse. |
+| Projeto | [WikiProject Medicine](https://www.wikidata.org/wiki/Wikidata:WikiProject_Medicine) | Curadoria colaborativa de dados de saúde no Wikidata. |
+| Evento | [CentOS Connect](https://www.centos.org/events/connect/) | 28 e 29 de janeiro. Evento gratuito em Bruxelas com transmissão pública. |
+| Evento | [FOSDEM PGDay](https://2027.fosdempgday.org/registration/) | 28 e 29 de janeiro, presencial em Bruxelas e com inscrição paga. |
+
+Os dois eventos adicionais foram encontrados no [calendário FOSDEM Fringe](https://fosdem.org/2027/fringe/).
+
+Datas de inscrição são informadas somente quando publicadas pelo ofertante.
+A curadoria revisa eventos após a edição e remove as entradas encerradas.

@@ -376,5 +376,141 @@
     "url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/",
     "formato": "online",
     "gratuito": true
+  },
+  {
+    "id_externo": "ibm-skillsbuild-adultos",
+    "tipo": "programa",
+    "titulo": "IBM SkillsBuild para pessoas adultas",
+    "organizacao": "IBM",
+    "url": "https://skillsbuild.org/pt-br/adult-learners",
+    "formato": "online",
+    "gratuito": true
+  },
+  {
+    "id_externo": "github-student-developer-pack",
+    "tipo": "programa",
+    "titulo": "GitHub Student Developer Pack para estudantes elegíveis",
+    "organizacao": "GitHub Education",
+    "url": "https://education.github.com/pack/",
+    "formato": "online",
+    "gratuito": true
+  },
+  {
+    "id_externo": "google-summer-of-code-2027",
+    "tipo": "programa",
+    "titulo": "Google Summer of Code 2027 — candidaturas a partir de 15 de março",
+    "organizacao": "Google",
+    "url": "https://developers.google.com/open-source/gsoc/timeline#2027_timeline",
+    "formato": "online",
+    "gratuito": true,
+    "inscricoes_ate": "2027-03-30"
+  },
+  {
+    "id_externo": "openstreetmap-fixthemap",
+    "tipo": "projeto",
+    "titulo": "Melhore o mapa do OpenStreetMap",
+    "organizacao": "OpenStreetMap",
+    "url": "https://www.openstreetmap.org/fixthemap",
+    "formato": "online",
+    "gratuito": true
+  },
+  {
+    "id_externo": "wikidata-contribua",
+    "tipo": "projeto",
+    "titulo": "Contribua com dados abertos no Wikidata",
+    "organizacao": "Wikidata",
+    "url": "https://www.wikidata.org/wiki/Wikidata:Contribute",
+    "formato": "online",
+    "gratuito": true
+  },
+  {
+    "id_externo": "zooniverse-galaxy-zoo",
+    "tipo": "projeto",
+    "titulo": "Galaxy Zoo — classifique galáxias em um projeto de ciência cidadã",
+    "organizacao": "Zooniverse",
+    "url": "https://www.zooniverse.org/projects/zooniverse/galaxy-zoo",
+    "formato": "online",
+    "gratuito": true
+  },
+  {
+    "id_externo": "unicamp-icpc-summer-school-2027",
+    "tipo": "evento",
+    "titulo": "Brazilian ICPC Summer School 2027 — inscrição gratuita para mulheres",
+    "organizacao": "SBC e Unicamp",
+    "url": "https://maratona.ic.unicamp.br/MaratonaVerao2027/registration.html",
+    "formato": "presencial",
+    "cidade": "Campinas",
+    "uf": "SP",
+    "gratuito": false,
+    "data_do_evento": "2027-01-18"
+  },
+  {
+    "id_externo": "fosdem-2027",
+    "tipo": "evento",
+    "titulo": "FOSDEM 2027 — encontro de software livre",
+    "organizacao": "FOSDEM",
+    "url": "https://fosdem.org/2027/",
+    "formato": "presencial",
+    "cidade": "Bruxelas",
+    "gratuito": true,
+    "data_do_evento": "2027-01-30"
+  },
+  {
+    "id_externo": "ibm-skillsbuild-universitarios",
+    "tipo": "programa",
+    "titulo": "IBM SkillsBuild para estudantes universitários",
+    "organizacao": "IBM",
+    "url": "https://skillsbuild.org/pt-br/university/students",
+    "formato": "online",
+    "gratuito": true
+  },
+  {
+    "id_externo": "github-education-docentes",
+    "tipo": "programa",
+    "titulo": "GitHub Education para docentes — ferramentas para ensinar programação",
+    "organizacao": "GitHub Education",
+    "url": "https://github.com/education/teachers",
+    "formato": "online",
+    "gratuito": true
+  },
+  {
+    "id_externo": "zooniverse-planet-hunters-tess",
+    "tipo": "projeto",
+    "titulo": "Planet Hunters TESS — ajude a identificar exoplanetas",
+    "organizacao": "Zooniverse",
+    "url": "https://www.zooniverse.org/projects/nora-dot-eisner/planet-hunters-tess",
+    "formato": "online",
+    "gratuito": true
+  },
+  {
+    "id_externo": "wikidata-wikiprojeto-medicina",
+    "tipo": "projeto",
+    "titulo": "Wikidata WikiProject Medicine — organize dados abertos de saúde",
+    "organizacao": "Wikidata",
+    "url": "https://www.wikidata.org/wiki/Wikidata:WikiProject_Medicine",
+    "formato": "online",
+    "gratuito": true
+  },
+  {
+    "id_externo": "centos-connect-2027",
+    "tipo": "evento",
+    "titulo": "CentOS Connect 2027 — conferência da comunidade CentOS",
+    "organizacao": "CentOS Project",
+    "url": "https://www.centos.org/events/connect/",
+    "formato": "hibrido",
+    "cidade": "Bruxelas",
+    "gratuito": true,
+    "data_do_evento": "2027-01-28"
+  },
+  {
+    "id_externo": "fosdem-pgday-2027",
+    "tipo": "evento",
+    "titulo": "FOSDEM PGDay 2027 — encontro sobre PostgreSQL",
+    "organizacao": "PostgreSQL Europe",
+    "url": "https://2027.fosdempgday.org/registration/",
+    "formato": "presencial",
+    "cidade": "Bruxelas",
+    "gratuito": false,
+    "data_do_evento": "2027-01-28"
   }
 ]
