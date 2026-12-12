@@ -8,7 +8,7 @@ from pathlib import Path
 import httpx
 from pydantic import TypeAdapter
 
-from artemis_backend.adapters import academia, github_vagas, lever
+from artemis_backend.adapters import academia, descobrir_academia, github_vagas, lever
 from artemis_backend.adapters.banco import criar_fabrica_de_sessoes, criar_motor
 from artemis_backend.adapters.greenhouse import FonteGreenhouse, interpretar
 from artemis_backend.adapters.oportunidades_sql import CatalogoSql
@@ -127,11 +127,13 @@ async def executar(
                     except Exception as erro:
                         relatorio[chave] = {"estado": "falha", "erro": type(erro).__name__}
         arquivo = fixtures / "academia.json" if fixtures else catalogo_academia
+        itens_curados: list[Item] = []
         if arquivo is not None and (fixtures is None or arquivo.exists()):
             try:
                 itens = CURADORIA.validate_json(arquivo.read_bytes())
                 if any(item.tipo == "vaga" for item in itens):
                     raise ValueError("Catálogo da Academia não admite vagas")
+                itens_curados = itens
                 relatorio["academia-curada"] = {
                     "estado": "ok",
                     "lidas": len(itens),
@@ -145,7 +147,14 @@ async def executar(
                     ),
                 }
             except Exception as erro:
+                itens_curados = itens
                 relatorio["academia-curada"] = {"estado": "falha", "erro": type(erro).__name__}
+        if fixtures is None:
+            async with httpx.AsyncClient(follow_redirects=False, trust_env=False) as cliente:
+                descoberta = await descobrir_academia.descobrir(
+                    cliente, itens_curados, observada_em.date()
+                )
+            relatorio["academia-descoberta"] = {"estado": "informativo", "fontes": descoberta}
     finally:
         await motor.dispose()
     print("RELATORIO_OPORTUNIDADES " + json.dumps(relatorio, ensure_ascii=True), flush=True)
