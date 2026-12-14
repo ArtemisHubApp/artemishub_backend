@@ -441,7 +441,7 @@
     "formato": "presencial",
     "cidade": "Campinas",
     "uf": "SP",
-    "gratuito": false,
+    "gratuito": true,
     "data_do_evento": "2027-01-18"
   },
   {

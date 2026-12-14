@@ -147,14 +147,19 @@ async def executar(
                     ),
                 }
             except Exception as erro:
-                itens_curados = itens
                 relatorio["academia-curada"] = {"estado": "falha", "erro": type(erro).__name__}
         if fixtures is None:
-            async with httpx.AsyncClient(follow_redirects=False, trust_env=False) as cliente:
-                descoberta = await descobrir_academia.descobrir(
-                    cliente, itens_curados, observada_em.date()
-                )
-            relatorio["academia-descoberta"] = {"estado": "informativo", "fontes": descoberta}
+            try:
+                async with httpx.AsyncClient(follow_redirects=False, trust_env=False) as cliente:
+                    descoberta = await descobrir_academia.descobrir(
+                        cliente, itens_curados, observada_em.date()
+                    )
+                relatorio["academia-descoberta"] = {"estado": "informativo", "fontes": descoberta}
+            except Exception as erro:
+                relatorio["academia-descoberta"] = {
+                    "estado": "informativo",
+                    "diagnostico": {"estado": "falha", "erro": type(erro).__name__},
+                }
     finally:
         await motor.dispose()
     print("RELATORIO_OPORTUNIDADES " + json.dumps(relatorio, ensure_ascii=True), flush=True)
